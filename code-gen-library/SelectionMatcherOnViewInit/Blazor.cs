@@ -20,7 +20,9 @@ public class SelectionMatcherOnViewInit
 	private void addSelection()
 	{
 		// Shared by the category chart and data chart samples, which bind the same data.
-		var content = CodeGenHelper.GetDescription<object>("content");
+		// Typed as object: the emitter gives the content its concrete chart type, and a direct
+		// cast from IgbCategoryChart to IgbDataChart would not compile.
+		object content = CodeGenHelper.GetDescription<object>("content");
 		var selectedItems = content is IgbCategoryChart categoryChart
 			? categoryChart.SelectedSeriesItems
 			: ((IgbDataChart)content).SelectedSeriesItems;
