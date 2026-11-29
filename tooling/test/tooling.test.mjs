@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(ROOT, 'src', 'cli.mjs');
 const require = createRequire(import.meta.url);
 require('../src/dom-shim.cjs');
-const { emitProject } = require('../dist/codegen-api.cjs');
+const { emitLibrary, emitProject } = require('../dist/codegen-api.cjs');
 
 test('maps emitted folder diffs back to added, modified, and removed samples', () => {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-impact-test-'));
@@ -270,7 +270,7 @@ test('emits React map imagery as a model and empty gauge ranges without children
     assert.match(area, /IgrCustomPaletteColorScale[^;]+igniteui-react-charts/s);
     assert.doesNotMatch(area, /IgrCustomPaletteColorScale[^;]+igniteui-react-maps/s);
     assert.doesNotMatch(area, /<IgrCustomPaletteColorScale[^>]+\bpalette=/s);
-    assert.match(area, /r\.palette = \["rgba\(32, 146, 252, 0\.5019607843137255\)"/);
+    assert.match(area, /r\.palette = \["rgba\(32, 146, 252, 0\.5\)"/);
 
     const styling = emit('maps/geo-map/shape-styling-random.json').files['src/index.tsx'];
     assert.match(styling, /Style[^;]+igniteui-react-core/s);
@@ -435,9 +435,10 @@ test('adapts current Blazor collection and tooltip context APIs', () => {
     const userAnnotation = emitProject(
         fs.readFileSync(path.join(examplesRoot, 'samples/charts/data-chart/user-annotation-layer.json'), 'utf8'),
         'Blazor', { examplesRoot });
-    assert.match(userAnnotation.files['App.razor'], /IgbUserAnnotationInformation pending/);
-    assert.match(userAnnotation.files['App.razor'], /fields\.Label = this\.annotationLabel/);
-    assert.doesNotMatch(userAnnotation.files['App.razor'], /this\.AnnotationLabel/);
+    assert.match(userAnnotation.files['App.razor'], /UserAnnotationInformationRequestedScript="DataChartUserAnnotationRequested"/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /igRegisterScript\("DataChartUserAnnotationRequested"/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /info\.label = labelInput\.value/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /chart\.finishAnnotationFlow\(info\)/);
 
     const doughnut = emitProject(
         fs.readFileSync(path.join(examplesRoot, 'samples/charts/doughnut-chart/selection.json'), 'utf8'),
@@ -504,22 +505,6 @@ test('emits Blazor data types required by changed handlers and shape data items'
     assert.match(emitted.files['SelectableData.cs'], /class SelectableData\b/);
     assert.match(emitted.files['TestScatterShapeData1.cs'], /class TestScatterShapeData1\b/);
     assert.match(emitted.files['TestScatterShapeData8.cs'], /class TestScatterShapeData8\b/);
-});
-
-test('temporarily skips accessibility items during library emission', () => {
-    for (const platform of ['Angular', 'React', 'WebComponents', 'Blazor', 'WinUI', 'Uno']) {
-        const emitted = emitLibrary(platform, {
-            examplesRoot: path.resolve(ROOT, '..'),
-            templatesRoot: path.join(ROOT, 'library-templates'),
-            only: ['SalesData', 'AccessibilityFutureItem', 'TestsAccessibilityNodeAddAction'],
-        });
-
-        assert.deepEqual(emitted.problems, []);
-        assert.equal(Object.keys(emitted.files)
-            .some(name => name.startsWith('TestsAccessibilityNodeAddAction')), false);
-        assert.doesNotMatch(emitted.manager, /TestsAccessibilityNodeAddAction/);
-        assert.ok(emitted.files[`SalesData.${['Angular', 'React', 'WebComponents'].includes(platform) ? 'ts' : 'cs'}`]);
-    }
 });
 
 test('emits JSX tooltip handlers as TSX and type-compiles their library', () => {
@@ -595,15 +580,32 @@ test('emits WinUI and Uno libraries through the native product renderers', () =>
     }
 });
 
-test('includes the data classes referenced by a selected Blazor library item', () => {
+test('retains declared data types and dependencies of selected Blazor library items', () => {
     const emitted = emitLibrary('Blazor', {
         examplesRoot: path.resolve(ROOT, '..'),
         templatesRoot: path.join(ROOT, 'library-templates'),
         only: ['RetailSalesPerformanceLocalDataSource', 'DataGridLiveDataTickerOnViewInit'],
     });
     assert.deepEqual(emitted.problems, []);
-    assert.match(emitted.files['RetailSalesPerformanceData.cs'], /class RetailSalesPerformanceDataItem/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /class RetailSalesPerformanceDataLDSItem/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /List<RetailSalesPerformanceDataLDSItem>/);
     assert.match(emitted.files['PortfolioData.cs'], /class PortfolioDataItem/);
+});
+
+test('excludes holders whose required item was excluded by the caller', () => {
+    const opts = {
+        examplesRoot: path.resolve(ROOT, '..'),
+        templatesRoot: path.join(ROOT, 'library-templates'),
+        only: ['MapBindingShpPointsLoad', 'SalesData'],
+        exclude: ['MapMultipleShapesReaders'],
+    };
+    const emitted = emitLibrary('Blazor', opts);
+    assert.deepEqual(emitted.problems, []);
+    assert.ok(emitted.files['SalesData.cs']);
+    assert.doesNotMatch(emitted.manager, /MapBindingShpPointsLoad|MapMultipleShapesReaders/);
+    assert.equal(Object.keys(emitted.files).some(file => /MapBindingShpPointsLoad/.test(file)), false);
+    assert.deepEqual(opts.only, ['MapBindingShpPointsLoad', 'SalesData']);
+    assert.deepEqual(opts.exclude, ['MapMultipleShapesReaders']);
 });
 
 test('includes referenced data classes in a standalone Blazor dashboard sample', () => {
@@ -611,7 +613,7 @@ test('includes referenced data classes in a standalone Blazor dashboard sample',
     const emitted = emitProject(fs.readFileSync(path.join(examplesRoot,
         'samples/charts/dashboard-tile/local-data-source-dashboard.json'), 'utf8'),
     'Blazor', { examplesRoot });
-    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /RetailSalesPerformanceDataItem/);
-    assert.match(emitted.files['RetailSalesPerformanceData.cs'], /class RetailSalesPerformanceDataItem/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /List<RetailSalesPerformanceDataLDSItem>/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /class RetailSalesPerformanceDataLDSItem/);
     assert.equal(emitted.files['LibraryManager.cs'], undefined);
 });

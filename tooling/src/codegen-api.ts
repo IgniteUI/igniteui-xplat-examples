@@ -17,6 +17,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+export { resolveTestingSections, resolveTestingSectionsInFile } from "./testing-sections";
+
 import {
     CodeGeneratingComponentRenderer,
     CodeGenerationFolderTemplate,
@@ -1103,11 +1105,30 @@ export function emitLibrary(platformName: string, opts: {
     if (platform === undefined) {
         throw new Error(`unknown platform: ${platformName}`);
     }
+    const library: any = libraryFor(opts.examplesRoot);
+    // A caller's excluded dependency cannot be supplied to its requiring item.
+    // Match LibraryProjectEmitter's closure rather than emitting a broken holder.
+    const excluded = new Set(opts.exclude ?? []);
+    const allNames: string[] = library.getItemNames?.() ?? library.getKeys();
+    let expanded: boolean;
+    do {
+        expanded = false;
+        for (const name of allNames) {
+            if (excluded.has(name)) continue;
+            const required: string[] = library.getItem(name).getRequiresForPlatform(platform) ?? [];
+            const missing = required.find(dependency => excluded.has(dependency));
+            if (missing === undefined) continue;
+            excluded.add(name);
+            expanded = true;
+            console.warn(`[${platformName}] excluding library item '${name}' (requires excluded '${missing}')`);
+        }
+    } while (expanded);
+    opts = { ...opts, exclude: [...excluded], only: (opts.only ?? allNames).filter(name => !excluded.has(name)) };
     if (platformName === "Blazor") {
-        return emitBlazorLibrary(platform, opts, libraryFor(opts.examplesRoot));
+        return emitBlazorLibrary(platform, opts, library);
     }
     if (platformName === "WinUI" || platformName === "Uno") {
-        return emitNativeXamlLibrary(platformName, platform, opts, libraryFor(opts.examplesRoot));
+        return emitNativeXamlLibrary(platformName, platform, opts, library);
     }
     if (platformName !== "WebComponents" && platformName !== "React" && platformName !== "Angular") {
         // The item templates and the shape of the lookup are per platform.
@@ -1115,7 +1136,6 @@ export function emitLibrary(platformName: string, opts: {
     }
 
     const templateDir = itemTemplateDirFor(platformName, opts.templatesRoot);
-    const library: any = libraryFor(opts.examplesRoot);
     const names: string[] = opts.only ?? (library.getItemNames?.() ?? library.getKeys());
 
     // A renderer per item, sharing one registered context — which is what the library project
@@ -1154,6 +1174,7 @@ export function emitLibrary(platformName: string, opts: {
 
     while (queue.length > 0) {
         const name = queue.shift() as string;
+        if (excluded.has(name)) continue;
         if (!library.hasItem(name)) {
             problems.push({ item: name, reason: "no such library item" });
             continue;
@@ -1554,7 +1575,7 @@ function enqueueDotNetSiblings(content: string, library: any, seen: Set<string>,
         // `excluded` carries the caller's opts.exclude. A sibling pulled in here is added to the
         // same compilation as the item that named it, so an excluded item reached this way would
         // be emitted anyway and defeat the exclusion.
-        if (excluded.has(name) || isAccessibilityLibraryItem(name) || seen.has(name) ||
+        if (excluded.has(name) || seen.has(name) ||
             !new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(content)) continue;
         seen.add(name);
         queue.push(name);
@@ -1582,10 +1603,6 @@ function includeBlazorProjectDataDependencies(files: Record<string, string>, exa
     for (const [file, content] of Object.entries(dependencies.files)) {
         if (file.endsWith('.cs') && file !== 'LibraryManager.cs') files[file] = content;
     }
-}
-
-function isAccessibilityLibraryItem(name: string): boolean {
-    return name.startsWith("Accessibility") || name.startsWith("TestsAccessibility");
 }
 
 /** Where the per-item templates live: the library project emitter's own copy of them. */
