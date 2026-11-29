@@ -1,0 +1,17 @@
+[
+  {
+    "platform": "Angular",
+    "sample": "charts/category-chart/marker-templates.json",
+    "reason": "Uses MarkerTemplateSVG, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/category-chart/marker-templates.json",
+    "reason": "Uses MarkerTemplateSVG, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "WebComponents",
+    "sample": "charts/category-chart/marker-templates.json",
+    "reason": "Uses MarkerTemplateSVG, which no published igniteui-webcomponents-charts package (7.1.1-beta.19 included) exposes yet."
+  }
+]
