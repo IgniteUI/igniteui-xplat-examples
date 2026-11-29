@@ -1136,7 +1136,7 @@ export function emitLibrary(platformName: string, opts: {
     }
 
     const templateDir = itemTemplateDirFor(platformName, opts.templatesRoot);
-    const library: any = libraryFor(opts.examplesRoot);
+    
     const names: string[] = opts.only ?? (library.getItemNames?.() ?? library.getKeys());
 
     // A renderer per item, sharing one registered context — which is what the library project
