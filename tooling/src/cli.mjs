@@ -577,6 +577,21 @@ async function main() {
         }
         let files = buildSourcesFrom(opts);
         if (opts['include-web-grids'] !== true) files = files.filter(file => !usesWebComponentTier(file));
+        if (opts['include-known-issues'] !== true) {
+            // Samples that cannot compile against the pinned packages yet (the API they use is not
+            // published) are quarantined from this check only; export and the docs still carry them.
+            const issueFile = path.join(TOOLING_ROOT, 'sample-build-known-issues.json');
+            const knownIssues = fs.existsSync(issueFile) ? readJson(issueFile) : [];
+            const quarantined = new Set(knownIssues
+                .filter(one => one.platform === opts.platform)
+                .map(one => String(one.sample).replace(/^samples\//, '').toLowerCase()));
+            const before = files.length;
+            files = files.filter(file => !quarantined.has(`${sampleRelative(file)}.json`.toLowerCase()));
+            if (files.length < before) {
+                console.log(`[${opts.platform}] skipping ${before - files.length} sample(s) listed in ` +
+                    'sample-build-known-issues.json; use --include-known-issues to re-audit them');
+            }
+        }
         files = shardSources(files, opts);
         if (opts.limit) files = files.slice(0, Number(opts.limit));
         if (files.length === 0) {
@@ -620,7 +635,13 @@ async function main() {
         for (const destination of destinations) {
             console.log(`[${opts.platform}] building ${path.relative(output, destination)}`);
             if (['Blazor', 'WPF', 'WinUI', 'Uno'].includes(opts.platform)) {
-                execFileSync('dotnet', ['build', '--configuration', 'Release', '--nologo'], { cwd: destination, stdio: 'inherit' });
+                const buildArguments = ['build', '--configuration', 'Release', '--nologo'];
+                // WinUI samples reference the product packages unless pointed at a dev-tools build.
+                if (opts.platform === 'WinUI' && process.env.DEV_TOOLS_ROOT) {
+                    const winUIBuild = path.join(process.env.DEV_TOOLS_ROOT, 'XPlatform', 'Main', 'Source', 'Build', 'WinUI');
+                    buildArguments.push(`-p:InfragisticsWinUIBuild=${winUIBuild}`);
+                }
+                execFileSync('dotnet', buildArguments, { cwd: destination, stdio: 'inherit' });
             } else {
                 // The shard has one superset install. Each sample still compiles in its own project,
                 // against precisely the package versions its manifest requested.
@@ -664,7 +685,7 @@ async function main() {
         }
         return;
     }
-    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
+    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
 }
 
 main().catch(error => fail(error.stack ?? error.message));
