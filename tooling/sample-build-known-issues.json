@@ -13,5 +13,215 @@
     "platform": "WebComponents",
     "sample": "charts/category-chart/marker-templates.json",
     "reason": "Uses MarkerTemplateSVG, which no published igniteui-webcomponents-charts package (7.1.1-beta.19 included) exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/radial-sankey-budget-flow.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/radial-sankey-highlighted-overlay.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/radial-sankey-proportional-stages.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/radial-sankey-showcase.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-alluvial.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-budget-flow.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-budget-showcase.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-edge-list.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-highlighted-overlay.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-highlighted-values.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-monthly-flow.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/sankey-styling.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-area-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-chart-combined.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-line-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-point-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-spline-area-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-spline-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-step-area-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-step-line-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "sample": "charts/data-chart/vertical-waterfall-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/radial-sankey-budget-flow.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/radial-sankey-highlighted-overlay.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/radial-sankey-proportional-stages.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/radial-sankey-showcase.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-alluvial.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-budget-flow.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-budget-showcase.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-edge-list.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-highlighted-overlay.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-highlighted-values.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-monthly-flow.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/sankey-styling.json",
+    "reason": "Uses the Sankey/Flow series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-area-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-chart-combined.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-line-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-point-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-spline-area-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-spline-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-step-area-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-step-line-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "sample": "charts/data-chart/vertical-waterfall-chart.json",
+    "reason": "Uses the vertical series, which no published igniteui-react-charts package exposes yet."
   }
 ]
