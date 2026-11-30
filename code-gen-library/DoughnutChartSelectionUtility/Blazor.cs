@@ -21,7 +21,7 @@ public static class DoughnutChartSelectionReadout
             field.PrimitiveValue = "No Selection";
             return;
         }
-        dynamic item = data[index];
+        var item = (EnergyGlobalDemandItem)data[index];
         field.PrimitiveValue = item.Category + " — " + item.Value + "%";
     }
 }

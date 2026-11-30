@@ -37,9 +37,9 @@ public abstract class ShapeStyling
 
     public abstract ShapeStyle Generate(object record);
 
-    public object GetValue(string itemMemberPath, dynamic item)
+    public object GetValue(string itemMemberPath, object item)
     {
-        var fields = item.FieldValues as Dictionary<string, object>;
+        var fields = (item as IgbShapefileRecord)?.FieldValues as Dictionary<string, object>;
         if (fields != null && fields.ContainsKey(itemMemberPath))
         {
             return fields[itemMemberPath];
@@ -73,7 +73,7 @@ public class ShapeRandomStyling : ShapeStyling
         return new Random().Next;
     }
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var id = (string)(GetValue("Name", record) ?? _next(0, 1000).ToString());
 
@@ -108,7 +108,7 @@ public class ShapeScaleStyling : ShapeStyling
     public double ItemMaximumValue = 1000;
     public bool IsLogarithmic = true;
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var itemValue = GetValue(ItemMemberPath, record);
         if (itemValue == null)
@@ -183,7 +183,7 @@ public class ShapeRangeStyling : ShapeStyling
         new ShapeRange() { Minimum = 0, Maximum = 100, Fill = "red" }
     };
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var itemValue = GetValue(ItemMemberPath, record);
         if (itemValue == null)
@@ -223,7 +223,7 @@ public class ShapeComparisonStyling : ShapeStyling
     public string ItemMemberPath = "";
     public List<ShapeComparison> ItemMappings = new List<ShapeComparison>();
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var itemValue = GetValue(ItemMemberPath, record) as string;
         if (string.IsNullOrEmpty(itemValue))
