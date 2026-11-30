@@ -1,0 +1,67 @@
+[
+  {
+    "platform": "Angular",
+    "item": "MapOfflineImagerySourceChanged",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published igniteui-angular-maps package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "item": "MapOfflineImageryResponse",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published igniteui-angular-maps package exposes yet."
+  },
+  {
+    "platform": "React",
+    "item": "MapOfflineImagerySourceChanged",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published igniteui-react-maps package exposes yet."
+  },
+  {
+    "platform": "React",
+    "item": "MapOfflineImageryResponse",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published igniteui-react-maps package exposes yet."
+  },
+  {
+    "platform": "WebComponents",
+    "item": "MapOfflineImagerySourceChanged",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published igniteui-webcomponents-maps package exposes yet."
+  },
+  {
+    "platform": "WebComponents",
+    "item": "MapOfflineImageryResponse",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published igniteui-webcomponents-maps package exposes yet."
+  },
+  {
+    "platform": "Blazor",
+    "item": "MapOfflineImagerySourceChanged",
+    "reason": "Uses ImageryRequestEventArgs and the imagery IsDryRun/DryRunRequest members, which no published IgniteUI.Blazor package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "item": "CategoryChartMarkerTemplateSeriesAdded",
+    "reason": "Uses MarkerTemplateSVG, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "item": "CategoryChartMarkerTemplateSeriesAdded",
+    "reason": "Uses MarkerTemplateSVG, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "WebComponents",
+    "item": "CategoryChartMarkerTemplateSeriesAdded",
+    "reason": "Uses MarkerTemplateSVG, which no published igniteui-webcomponents-charts package exposes yet."
+  },
+  {
+    "platform": "Angular",
+    "item": "EditorChangeSankeyMonth",
+    "reason": "Uses SankeySeries, which no published igniteui-angular-charts package exposes yet."
+  },
+  {
+    "platform": "React",
+    "item": "EditorChangeSankeyMonth",
+    "reason": "Uses SankeySeries, which no published igniteui-react-charts package exposes yet."
+  },
+  {
+    "platform": "Blazor",
+    "item": "DataChartProductionTooltipTemplate",
+    "reason": "Reads IgbDataContext.Series, which IgniteUI.Blazor.Trial 26.2.16-beta.0 does not expose yet."
+  }
+]

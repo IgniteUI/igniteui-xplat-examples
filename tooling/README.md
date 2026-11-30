@@ -71,6 +71,13 @@ compilation runs in the private Windows tier described below. Full-library manua
 expose existing source debt, so the required PR lane checks changed items while retaining a manual
 `--all` audit.
 
+Two lists keep items out of `library-check`. `library-build-known-issues.json` lists items that cannot
+build for a platform at all; the dev-tools test hosts read it too and leave those items out of their
+libraries. `library-check-package-gaps.json` lists items that fail only because the pinned published
+package does not expose an API the product already has; only `library-check` reads it, so the tests,
+which build against the product source, still run those items. Remove an entry from it once a package
+with the API ships.
+
 `library` also emits WinUI and Uno projects from the same npm product renderer. Their project files
 reference the native product source tree, so the manual Windows tier writes them into the checked-out
 private `dev-tools` layout and performs real .NET builds there. This ports the provider/template work
