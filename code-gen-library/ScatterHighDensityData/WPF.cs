@@ -13,10 +13,20 @@ namespace Infragistics.Samples
 
     public class ScatterHighDensityData : List<ScatterHighDensityItem>
     {
-        public static Random random = new Random();
+        // What this data set draws from.
+        private Func<double> nextDouble = new Random().NextDouble;
 
         public ScatterHighDensityData()
         {
+            //begin testing
+            // The test hosts install a seeded randomness source, so that every run on every platform
+            // generates the same data.
+            var source = TestRandomness.Instance.TestRandomnessSource;
+            if (source != null)
+            {
+                nextDouble = source.GetGenerator("ScatterHighDensityData").NextDouble;
+            }
+            //end testing
             var amount = 25000;
 
             Generate(amount / 2, 0, 0, 75000, 20000);
@@ -29,9 +39,9 @@ namespace Infragistics.Samples
 
             for (var i = 0; i <= count; i++)
             {
-                var rangeX = random.NextDouble() * spreadX;
-                var rangeY = random.NextDouble() * spreadY;
-                var prop = random.NextDouble();
+                var rangeX = nextDouble() * spreadX;
+                var rangeY = nextDouble() * spreadY;
+                var prop = nextDouble();
                 var flip = 1;
 
                 if (prop < .25) {
@@ -51,8 +61,8 @@ namespace Infragistics.Samples
                     rangeY *= - flip;
                 }
 
-                var dispersionX = random.NextDouble() + 0.12;
-                var dispersionY = random.NextDouble() + 0.12;
+                var dispersionX = nextDouble() + 0.12;
+                var dispersionY = nextDouble() + 0.12;
                 var x = Math.Round(centerX + (rangeX * dispersionX));
                 var y = Math.Round(centerY + (rangeY * dispersionY));
 

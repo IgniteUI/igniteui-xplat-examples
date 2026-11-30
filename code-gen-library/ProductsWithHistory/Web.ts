@@ -2,6 +2,9 @@
 //end imports
 
 //begin data
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 export class ProductsWithHistory extends Array<any> {
 
     public constructor(count?: number) {
@@ -28,7 +31,27 @@ export class ProductsWithHistory extends Array<any> {
 
     public static status: string[] = [ "Packing", "Shipped", "Delivered"]
 
+    // What the data set being generated draws from; reset starts each one.
+    public static nextDouble: () => number = Math.random;
+    public static today: Date = new Date();
+
+    public static reset(): void {
+        this.nextDouble = Math.random;
+        this.today = new Date();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        const source = TestRandomness.instance.testRandomnessSource;
+        if (source != null) {
+            const generator = source.getGenerator("ProductsWithHistory");
+            this.nextDouble = () => generator.nextDouble();
+            this.today = new Date(2025, 0, 1);
+        }
+        //end testing
+    }
+
     private static buildRows(count?: number): any[] {
+        this.reset();
         if (count === undefined) {
             count = 20;
         }
@@ -38,17 +61,12 @@ export class ProductsWithHistory extends Array<any> {
             const price = this.getRandomNumber(10000, 90000) / 100;
             const orderCount = this.getRandomNumber(4, 30);
             const orderValue = Math.round(price * orderCount);
-            const orderShipped = this.getRandomNumber(30, 100);
             const margin = this.getRandomNumber(5, 10);
             const profit = Math.round(orderValue * (margin / 100));
             const country = this.getRandomItem(this.countries);
 
-            // sales per month for sparkline chart
-            const sales: any[] = [];
-            for (let m = 0; m < 12; m++) {
-                const sale = this.getRandomNumber(20, 90);
-                sales.push({Value: sale, Month: m});
-            }
+            // Drawn in the order the other platforms draw them, so that a seeded run generates the
+            // same products everywhere.
             items.push({
                 CountryFlag: this.getCountryFlag(country),
                 CountryName: country,
@@ -56,7 +74,7 @@ export class ProductsWithHistory extends Array<any> {
                 // data source for embedded sparklines
                 OrderCount: orderCount,
                 OrderHistory: this.getOrderHistory(26),
-                OrderShipped: orderShipped,
+                OrderShipped: this.getRandomNumber(30, 100),
                 OrderValue: orderValue,
                 OrderDate: this.getRandomDate(),
                 ProductID: id,
@@ -101,15 +119,14 @@ export class ProductsWithHistory extends Array<any> {
     }
 
     public static getRandomDate(): Date {
-        const today: Date = new Date();
-        const year: number = today.getFullYear();
+        const year: number = this.today.getFullYear();
         const month: number = this.getRandomNumber(0, 8);
         const day: number = this.getRandomNumber(10, 27);
         return new Date(year, month, day);
     }
 
     public static getRandomNumber(min: number, max: number): number {
-        return Math.round(min + Math.random() * (max - min));
+        return Math.round(min + this.nextDouble() * (max - min));
     }
 
     public static getRandomItem(array: any[]): any {

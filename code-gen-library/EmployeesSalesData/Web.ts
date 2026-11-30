@@ -2,12 +2,16 @@
 //end imports
 
 //begin data
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 export class EmployeesSalesData extends Array<EmployeesSalesDataItem> {
 
     public constructor(count?: number, useProductivity?: boolean) {
         super();
         if (count === undefined) count = 100;
         if (useProductivity === undefined) useProductivity = false;
+        EmployeesSalesDataGenerator.reset();
 
         for (let i = 0; i < count; i++) {
             const age = Math.round(EmployeesSalesDataGenerator.getNumber(20, 40));
@@ -113,9 +117,30 @@ class EmployeesSalesDataGenerator {
     static readonly roadSuffixes = ["Road", "Street", "Way"];
     static readonly roadNames = ["Main", "Garden", "Broad", "Oak", "Cedar", "Park", "Pine", "Elm", "Market", "Hill"];
 
+    // What the data set being generated draws from; reset starts each one.
+    public static nextDouble: () => number = Math.random;
+    public static today: Date = new Date();
+
+    public static reset(): void {
+        this.nextDouble = Math.random;
+        this.today = new Date();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        const source = TestRandomness.instance.testRandomnessSource;
+        if (source != null) {
+            const generator = source.getGenerator("EmployeesSalesData");
+            this.nextDouble = () => generator.nextDouble();
+            this.today = new Date(2025, 0, 1);
+        }
+        //end testing
+        this.maleCount = 0;
+        this.femaleCount = 0;
+    }
+
     public static getWebsite(): string { return this.getItem(this.websites); }
     public static getEmail(): string { return this.getItem(this.emails); }
-    public static getNumber(min: number, max: number): number { return Math.round(min + Math.random() * (max - min)); }
+    public static getNumber(min: number, max: number): number { return Math.round(min + this.nextDouble() * (max - min)); }
     public static getInteger(min: number, max: number): number { return Math.round(this.getNumber(min, max)); }
 
     public static getPhone(): string {
@@ -154,7 +179,7 @@ class EmployeesSalesDataGenerator {
     }
 
     public static getBirthday(): Date {
-        const year = new Date().getFullYear() - this.getInteger(30, 50);
+        const year = this.today.getFullYear() - this.getInteger(30, 50);
         const month = this.getNumber(10, 12);
         const day = this.getNumber(20, 27);
         return new Date(year, month - 1, day);

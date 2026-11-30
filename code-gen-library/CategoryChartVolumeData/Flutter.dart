@@ -1,5 +1,8 @@
 //begin imports
 import 'dart:math' as math;
+//begin testing
+import 'package:igniteui_flutter_core/src/TestRandomness.dart' show TestRandomness;
+//end testing
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show TypeInfo, String_$type, Double_$type;
 //end imports
@@ -32,10 +35,19 @@ abstract class CategoryChartVolumeData {
     static int count = 500000;
 
     static List<CategoryChartVolumeItem?> generate(int count, [double startValue = 0]) {
+        // Unseeded, except that the test hosts install a seeded randomness source, so that every run on
+        // every platform generates the same walk.
+        var nextDouble = _random.nextDouble;
+        //begin testing
+        var source = TestRandomness.instance!.testRandomnessSource;
+        if (source != null) {
+            nextDouble = source.getGenerator("CategoryChartVolumeData")!.nextDouble;
+        }
+        //end testing
         final result = List<CategoryChartVolumeItem?>.filled(count + 1, null);
         var value = startValue;
         for (var index = 0; index <= count; index++) {
-            value += _random.nextDouble() * 4 - 2;
+            value += nextDouble() * 4 - 2;
             result[index] = CategoryChartVolumeItem()
                 ..label = toShortString(index)
                 ..value = value.roundToDouble();

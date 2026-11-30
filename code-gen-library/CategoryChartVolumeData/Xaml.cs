@@ -28,11 +28,21 @@ public static class CategoryChartVolumeData
     // that looks like a signal rather than noise, at any length.
     public static List<CategoryChartVolumeItem> Generate(int count, double startValue = 0)
     {
+        // Unseeded, except that the test hosts install a seeded randomness source, so that every run on
+        // every platform generates the same walk.
+        Func<double> nextDouble = random.NextDouble;
+        //begin testing
+        var source = TestRandomness.Instance.TestRandomnessSource;
+        if (source != null)
+        {
+            nextDouble = source.GetGenerator("CategoryChartVolumeData").NextDouble;
+        }
+        //end testing
         var data = new List<CategoryChartVolumeItem>();
         var value = startValue;
         for (var i = 0; i <= count; i++)
         {
-            value += random.NextDouble() * 4.0 - 2.0;
+            value += nextDouble() * 4.0 - 2.0;
             var item = new CategoryChartVolumeItem();
             item.Label = ToShortString(i);
             item.Value = Math.Round(value);

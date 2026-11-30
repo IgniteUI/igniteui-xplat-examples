@@ -1,4 +1,7 @@
 //begin imports
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 import { Style } from 'igniteui-webcomponents-core';
 //end imports
 
@@ -51,6 +54,21 @@ export class ShapeRandomStyling extends ShapeStyling {
 
   public styleMappings = new Map<string, Style>();
 
+  // What this styling draws from: unseeded, except that the test hosts install a seeded
+  // randomness source, so that every run gives each shape the same colors.
+  private nextDouble: () => number = ShapeRandomStyling.createNextDouble();
+
+  private static createNextDouble(): () => number {
+    //begin testing
+    const source = TestRandomness.instance.testRandomnessSource;
+    if (source != null) {
+      const generator = source.getGenerator("ShapeRandomStyling");
+      return () => generator.nextDouble();
+    }
+    //end testing
+    return Math.random;
+  }
+
   public generate(record: any): Style {
     const id = record.fieldValues.Name || this.getRandomValue(0, 1000);
 
@@ -72,7 +90,7 @@ export class ShapeRandomStyling extends ShapeStyling {
   }
 
   public getRandomValue(min: number, max: number): number {
-      return Math.round(min + (Math.random() * (max - min)));
+      return Math.round(min + (this.nextDouble() * (max - min)));
   }
   public getRandomItem(array: any[]): any {
     return this.getRandomValue(0, array.length - 1);

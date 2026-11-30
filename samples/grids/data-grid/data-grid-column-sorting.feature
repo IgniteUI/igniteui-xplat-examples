@@ -1,4 +1,5 @@
 # Initial sort description Property Descending puts "Villa" rows first; tri-state header click on Property removes the sort and restores data order.
+Given the sample uses offline images from DataGridOfflineImages
 Then this grid will have data cells with these values in the visible rows:
   | Property |
   | Villa    |

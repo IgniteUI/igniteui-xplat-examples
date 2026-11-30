@@ -1,4 +1,5 @@
 # Standalone ColumnChooser bound to the grid; ID, Product and Price start hidden (isHidden) so the grid opens on Country.
+Given the sample uses offline images from DataGridOfflineImages
 Then the column chooser will indicate 3 are columns hidden
 Then this grid will have the header cells with the following text: Country, Orders, Order Value, Order Date, Margin, Profit, Status
 When we are talking about the column named Margin

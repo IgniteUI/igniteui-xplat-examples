@@ -1,4 +1,5 @@
 # Row pinning: the onViewInit handler pins EmployeesSalesData items 2 and 4 to the top of the grid.
+Given the sample uses offline images from DataGridOfflineImages
 Then the grid will have pinned rows with the following values:
   | DataIndex |
   | 2         |

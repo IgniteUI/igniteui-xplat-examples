@@ -1,4 +1,5 @@
 # Local ProductOrders array grouped by Status (display name "Status"); groups sort ascending so "Delivered" leads.
+Given the sample uses offline images from DataGridOfflineImages
 Then the visible rows will be in this order: GroupHeader, Item, Item
 # Group headers read "<displayName>: <value>", here "Status".
 Then the visible rows at the following positions will have this text:

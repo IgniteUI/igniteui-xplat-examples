@@ -1,4 +1,7 @@
 //begin imports
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 //end imports
 
 //begin supportingTypes
@@ -21,10 +24,20 @@ export class CategoryChartVolumeData {
     // A random walk: each reading steps up to two either side of the one before, which gives a line
     // that looks like a signal rather than noise, at any length.
     public static generate(count: number, startValue: number = 0): CategoryChartVolumeItem[] {
+        // Unseeded, except that the test hosts install a seeded randomness source, so that every run on
+        // every platform generates the same walk.
+        let nextDouble: () => number = Math.random;
+        //begin testing
+        const source = TestRandomness.instance.testRandomnessSource;
+        if (source != null) {
+            const generator = source.getGenerator("CategoryChartVolumeData");
+            nextDouble = () => generator.nextDouble();
+        }
+        //end testing
         var data: CategoryChartVolumeItem[] = [];
         var value = startValue;
         for (var i = 0; i <= count; i++) {
-            value += Math.random() * 4.0 - 2.0;
+            value += nextDouble() * 4.0 - 2.0;
             var item = new CategoryChartVolumeItem();
             item.Label = CategoryChartVolumeData.toShortString(i);
             item.Value = Math.round(value);

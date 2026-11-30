@@ -1,6 +1,9 @@
 //begin imports
 import kotlin.math.round;
 import kotlin.random.Random;
+//begin testing
+import com.infragistics.mobile.controls.TestRandomness
+//end testing
 //end imports
 
 //begin supportingTypes
@@ -13,10 +16,19 @@ public object CategoryChartVolumeData {
     public var count: Int = 500000;
 
     public fun generate(count: Int, startValue: Double = 0.0): ArrayList<CategoryChartVolumeItem> {
+        // Unseeded, except that the test hosts install a seeded randomness source, so that every run on
+        // every platform generates the same walk.
+        var nextDouble: () -> Double = { Random.nextDouble() }
+        //begin testing
+        val generator = TestRandomness.instance?.testRandomnessSource?.getGenerator("CategoryChartVolumeData")
+        if (generator != null) {
+            nextDouble = { generator.nextDouble() }
+        }
+        //end testing
         val result = ArrayList<CategoryChartVolumeItem>(count + 1);
         var value = startValue;
         for (index in 0..count) {
-            value += Random.nextDouble() * 4.0 - 2.0;
+            value += nextDouble() * 4.0 - 2.0;
             val item = CategoryChartVolumeItem();
             item.label = toShortString(index);
             item.value = round(value);

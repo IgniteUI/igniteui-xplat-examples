@@ -12,6 +12,7 @@ namespace Infragistics.Samples
 
         public ProductsWithHistory(int count)
         {
+            ProductsWithHistoryGenerator.Reset();
             for (int i = 0; i < count; i++)
             {
                 var price = ProductsWithHistoryGenerator.GetNumber(10000, 90000) / 100.0;
@@ -76,7 +77,25 @@ namespace Infragistics.Samples
 
     public class ProductsWithHistoryGenerator
     {
-        private static Random _random = new Random();
+        // What the data set being generated draws from; Reset starts each one.
+        public static Func<double> NextDouble = new Random().NextDouble;
+        public static DateTime Today = DateTime.Today;
+
+        public static void Reset()
+        {
+            NextDouble = new Random().NextDouble;
+            Today = DateTime.Today;
+            //begin testing
+            // The test hosts install a seeded randomness source, so that every run on every platform
+            // generates the same data, on the same date.
+            var source = TestRandomness.Instance.TestRandomnessSource;
+            if (source != null)
+            {
+                NextDouble = source.GetGenerator("ProductsWithHistory").NextDouble;
+                Today = new DateTime(2025, 1, 1);
+            }
+            //end testing
+        }
 
         public static string[] Names = new string[]
         {
@@ -120,13 +139,12 @@ namespace Infragistics.Samples
 
         public static DateTime GetDate()
         {
-            var today = DateTime.Today;
-            return new DateTime(today.Year, (int)GetNumber(1, 9), (int)GetNumber(10, 27));
+            return new DateTime(Today.Year, (int)GetNumber(1, 9), (int)GetNumber(10, 27));
         }
 
         public static double GetNumber(double min, double max)
         {
-            return Math.Round(min + _random.NextDouble() * (max - min));
+            return Math.Round(min + NextDouble() * (max - min));
         }
 
         public static string GetItem(string[] items)

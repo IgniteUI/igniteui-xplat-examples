@@ -1,5 +1,6 @@
 # Cell editing with single-click edit mode: a click opens an editor, Escape cancels, a typed value commits on Enter and is undoable.
 # Star columns at their minimum widths can overflow the sample's width, so the trailing visible columns depend on the host's viewport.
+Given the sample uses offline images from DataGridOfflineImages
 Then this grid will have the header cells with the following text: Name, Street, City, Salary, Photo, Date of Birth
 When the user clicks in the following cells in the relative visible rows:
   | RelativeRowNumber | ColumnKey |

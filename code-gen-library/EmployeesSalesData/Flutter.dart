@@ -1,5 +1,8 @@
 //begin data
 import 'dart:math' as math;
+//begin testing
+import 'package:igniteui_flutter_core/src/TestRandomness.dart' show TestRandomness;
+//end testing
 import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/MathUtilCore.dart' show MathUtilCore;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
@@ -62,17 +65,22 @@ class EmployeesSalesDataItem implements IReflectableData {
     ArrayList<ProductivityItem?>? productivity = null;
     String? countryFlag = null;
 
-    // Setting the country also settles the flag and the city, as it does in the
-    // C#: the item is built country-last and leans on that.
+    // Setting the country also settles the flag, and a new country takes a city
+    // in it, as in the C#: the item is built country-last and leans on that. The
+    // first country is the item being built, which has already picked its city
+    // (the one its address names), so it keeps that.
     String? _country = null;
     String? get country {
         return _country;
     }
     set country(String? value) {
         if (_country != value) {
+            var moved = _country != null;
             _country = value;
             countryFlag = EmployeesSalesDataGenerator.getCountryFlag(value);
-            city = EmployeesSalesDataGenerator.getCity(value);
+            if (moved) {
+                city = EmployeesSalesDataGenerator.getCity(value);
+            }
         }
     }
 
@@ -231,7 +239,25 @@ class EmployeesSalesDataGenerator {
     static const List<String> roadSuffixes = <String>["Road", "Street", "Way"];
     static const List<String> roadNames = <String>["Main", "Garden", "Broad", "Oak", "Cedar", "Park", "Pine", "Elm", "Market", "Hill"];
 
-    static math.Random rand = math.Random();
+    // What the data set being generated draws from; reset starts each one.
+    static double Function() nextDouble = math.Random().nextDouble;
+    static DateTime today = DateTime.now();
+
+    static void reset() {
+        nextDouble = math.Random().nextDouble;
+        today = DateTime.now();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        var source = TestRandomness.instance!.testRandomnessSource;
+        if (source != null) {
+            nextDouble = source.getGenerator("EmployeesSalesData")!.nextDouble;
+            today = DateTime(2025, 1, 1);
+        }
+        //end testing
+        _maleCount = 0;
+        _femaleCount = 0;
+    }
 
     static String getWebsite() {
         return getItem(websites);
@@ -242,7 +268,7 @@ class EmployeesSalesDataGenerator {
     }
 
     static double getNumber(double min, double max) {
-        return (min + (rand.nextDouble() * (max - min))).roundToDouble();
+        return (min + (nextDouble() * (max - min))).roundToDouble();
     }
 
     static int getInteger(double min, double max) {
@@ -298,7 +324,7 @@ class EmployeesSalesDataGenerator {
     }
 
     static DateTime getBirthday() {
-        var year = DateTime.now().year - getInteger(30, 50);
+        var year = today.year - getInteger(30, 50);
         var month = getNumber(10, 12);
         var day = getNumber(20, 27);
         return DateTime(year, month.toInt(), day.toInt());
@@ -348,6 +374,7 @@ class EmployeesSalesDataGenerator {
 
 class EmployeesSalesData extends ArrayList<EmployeesSalesDataItem?> {
     EmployeesSalesData([int count = 100, bool useProductivity = false]) {
+        EmployeesSalesDataGenerator.reset();
         for (var i = 0; i < count; i++) {
             var age = EmployeesSalesDataGenerator.getNumber(20, 40).roundToDouble();
             var gender = EmployeesSalesDataGenerator.getGender();
