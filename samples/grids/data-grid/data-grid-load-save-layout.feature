@@ -3,4 +3,4 @@
 Given the sample uses offline images from DataGridOfflineImages
 Then the visible rows will be in this order: GroupHeader, Item
 # Star columns at their minimum widths can overflow the sample's width, so the trailing visible columns depend on the host's viewport.
-Then this grid will have the header cells with the following text: Photo, Name, Sales, Salary, Address, Country
+Then this grid will have the header cells with the following text: Photo, Name, Sales, Salary, Address, Country, Date of Birth, Income, Age

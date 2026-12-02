@@ -1,19 +1,29 @@
 //begin imports
-import { IIgrCellTemplateProps, IgrTemplateCellInfo, IgrDataGrid } from 'igniteui-react-data-grids';
+import { IgrDataGrid, IgrTemplateColumn, IgrTemplateCellUpdatingEventArgs } from 'igniteui-react-data-grids';
 //end imports
 
 import { CodeGenHelper } from 'igniteui-react-core';
 
 export class DataGridDeleteRowButtonTemplate {
-    //begin template
-    //begin content
-    public dataGridDeleteRowButtonTemplate = (props: IIgrCellTemplateProps) => {
-        const cell = props.dataContext as IgrTemplateCellInfo;
-        return <button type="button" disabled={cell.isDeleted} onClick={() => {
-            const grid = CodeGenHelper.getDescription<IgrDataGrid>('content');
-            grid.removeItem(cell.rowItem);
-        }}>Delete</button>;
+    //begin eventHandler
+    public dataGridDeleteRowButtonTemplate(s: IgrTemplateColumn, args: IgrTemplateCellUpdatingEventArgs): void {
+        const content = args.content as HTMLDivElement;
+        if (content.childElementCount === 0) {
+            const button = document.createElement("button") as HTMLButtonElement;
+            button.innerText = "Delete";
+            button.onclick = (event: MouseEvent) => {
+                const grid = CodeGenHelper.getDescription<IgrDataGrid>("content");
+                const btn = event.currentTarget as HTMLButtonElement;
+                const viewIndex = parseInt(btn.id);
+                const rowItem = grid.actualDataSource.getItemAtIndex(viewIndex);
+                grid.removeItem(rowItem);
+            };
+            content.appendChild(button);
+        }
+
+        const button = content.children[0] as HTMLButtonElement;
+        button.disabled = args.cellInfo.isDeleted;
+        button.id = args.cellInfo.dataRow.toString();
     }
-    //end content
-    //end template
+    //end eventHandler
 }

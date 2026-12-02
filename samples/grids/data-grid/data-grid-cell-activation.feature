@@ -1,6 +1,6 @@
 # Cell activation with keyboard navigation: Enter edits (enterBehavior Edit) and Enter after the edit moves down (enterBehaviorAfterEdit MoveDown).
 Given the sample uses offline images from DataGridOfflineImages
-Then this grid will have the header cells with the following text: Name, Photo, Age, Address, City, Country, Phone
+Then this grid will have the header cells with the following text: Name, Photo, Age, Address, City, Country, Phone, Birthday, Salary
 When we are talking about the column named Age
 Then all of the cells in this column appear to be aligned to the center horizontally
 When the user clicks in the following cells in the relative visible rows:

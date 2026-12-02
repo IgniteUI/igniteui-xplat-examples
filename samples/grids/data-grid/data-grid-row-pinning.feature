@@ -5,4 +5,4 @@ Then the grid will have pinned rows with the following values:
   | 2         |
   | 4         |
 # Star columns at their minimum widths can overflow the sample's width, so the trailing visible columns depend on the host's viewport.
-Then this grid will have the header cells with the following text: Photo, First Name, Last Name, City, Country, Sales
+Then this grid will have the header cells with the following text: Photo, First Name, Last Name, City, Country, Sales, Age, Birthday, Salary

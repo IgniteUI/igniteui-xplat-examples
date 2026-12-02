@@ -4,4 +4,4 @@ Then the visible rows will be in this order: GroupHeader, Item, Item
 Then the visible rows at the following positions will have this text:
   | Position | Text             |
   | 1        | Country: Canada  |
-Then this grid will have the header cells with the following text: Name, Age, Birthday, Country, Street, Salary
+Then this grid will have the header cells with the following text: Name, Age, Birthday, Country, Street, Salary, City, Salary
