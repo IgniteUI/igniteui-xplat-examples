@@ -50,6 +50,13 @@ try {
                 { recursive: true });
             exportArgs.push('--source-overlay', `--bootstrap-from=${bootstrap}`);
         }
+        if (platform === 'React' || platform === 'WebComponents') {
+            // These repositories generate each sample's project files (package.json, tsconfig.json,
+            // bundler config) themselves and keep only the sources in the sample folder, plus a
+            // project file of its own where a sample needs a different one. Write and clean only
+            // the sources, so neither the template's project files nor those overrides change.
+            exportArgs.push('--sources-only');
+        }
         run('node', exportArgs, ROOT);
 
         run('git', ['add', '-A', 'samples'], clone);
