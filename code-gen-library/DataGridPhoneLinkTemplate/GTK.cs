@@ -37,7 +37,9 @@ public class DataGridPhoneLinkTemplate
             label.Show();
         }
 
-        var text = GLib.Markup.EscapeText(phone ?? "");
+        // Escaped in managed code: GtkSharp binds g_markup_escape_text's gssize length as a 32-bit
+        // int, so on arm64 the native call reads a garbage length and runs off the string (SIGBUS).
+        var text = System.Security.SecurityElement.Escape(phone ?? "");
         label.Markup = "<a href=\"tel:" + text + "\">" + text + "</a>";
     }
     //end eventHandler
