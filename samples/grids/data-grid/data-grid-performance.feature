@@ -6,4 +6,4 @@ Then the visible rows at the following positions will have this text:
   | 1        | Territory: Australia |
 When the user hovers over the following cell in column First Name in the relative visible row 1
 Then the grid will not have a highlighted row
-Then this grid will have the header cells with the following text: First Name, Last Name, Territory, YTD Sales, Avg. Sale, Change, Change (%)
+Then this grid will have the header cells with the following text: First Name, Last Name, Territory, YTD Sales, Avg. Sale, Change, Change (%), Date, KPI_0, KPI_1

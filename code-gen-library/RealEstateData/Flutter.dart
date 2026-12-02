@@ -1,5 +1,8 @@
 //begin data
 import 'dart:math' as math;
+//begin testing
+import 'package:igniteui_flutter_core/src/TestRandomness.dart' show TestRandomness;
+//end testing
 import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/MathUtilCore.dart' show MathUtilCore;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
@@ -161,10 +164,26 @@ class RealEstateDataGenerator {
     static const List<String> roadSuffixes = <String>["Road", "Street", "Way"];
     static const List<String> roadNames = <String>["Main", "Garden", "Broad", "Oak", "Cedar", "Park", "Pine", "Elm", "Market", "Hill"];
 
-    static math.Random rand = math.Random();
+    // What the data set being generated draws from; reset starts each one.
+    static double Function() nextDouble = math.Random().nextDouble;
+    static DateTime today = DateTime.now();
+
+    static void reset() {
+        nextDouble = math.Random().nextDouble;
+        today = DateTime.now();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        var source = TestRandomness.instance!.testRandomnessSource;
+        if (source != null) {
+            nextDouble = source.getGenerator("RealEstateData")!.nextDouble;
+            today = DateTime(2025, 1, 1);
+        }
+        //end testing
+    }
 
     static double getNumber(double min, double max) {
-        return (min + (rand.nextDouble() * (max - min))).roundToDouble();
+        return (min + (nextDouble() * (max - min))).roundToDouble();
     }
 
     static int getInteger(double min, double max) {
@@ -217,7 +236,7 @@ class RealEstateDataGenerator {
     }
 
     static DateTime getDate() {
-        var year = DateTime.now().year;
+        var year = today.year;
         var month = getNumber(10, 12);
         var day = getNumber(20, 27);
         return DateTime(year, month.toInt(), day.toInt());
@@ -238,6 +257,7 @@ class RealEstateDataGenerator {
 
 class RealEstateData extends ArrayList<RealEstateDataItem?> {
     RealEstateData([int count = 100]) {
+        RealEstateDataGenerator.reset();
         const List<String> property = <String>["Townhouse", "Single", "Condo", "Villa"];
         const List<String> emails = <String>["estates.com", "remax.com", "zillow.com", "realtor.com", "coldwell.com"];
         const List<String> countries = <String>["USA", "UK", "France", "Canada", "Poland", "Japan", "Germany"];

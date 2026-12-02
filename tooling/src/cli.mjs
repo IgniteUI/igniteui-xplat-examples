@@ -535,8 +535,12 @@ async function main() {
         let only = opts.all === true ? undefined
             : opts.only ? String(opts.only).split(',').map(one => one.trim()).filter(Boolean)
             : opts['changed-since'] ? changedLibraryItems(opts['changed-since']) : undefined;
-        const issueFile = path.join(TOOLING_ROOT, 'library-build-known-issues.json');
-        const knownIssues = fs.existsSync(issueFile) ? JSON.parse(fs.readFileSync(issueFile, 'utf8')) : [];
+        // Two quarantines: items that cannot build at all (also skipped by the dev-tools test hosts),
+        // and items that only fail here because the pinned packages do not expose an API the
+        // product already has. The second list is this check's alone; tests still run those items.
+        const knownIssues = ['library-build-known-issues.json', 'library-check-package-gaps.json']
+            .map(name => path.join(TOOLING_ROOT, name))
+            .flatMap(file => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
         const excluded = knownIssues.filter(one => one.platform === opts.platform).map(one => one.item);
         if (Array.isArray(only)) only = only.filter(item => !excluded.includes(item));
         if (Array.isArray(only) && only.length === 0) {

@@ -2,11 +2,15 @@
 //end imports
 
 //begin data
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 export class ProductOrders extends Array<ProductOrdersItem> {
 
     public constructor(count?: number) {
         super();
         if (count === undefined) count = 100;
+        ProductOrdersGenerator.reset();
 
         const names = [
             "Intel CPU", "AMD CPU",
@@ -70,6 +74,25 @@ export class ProductOrdersItem {
 }
 
 class ProductOrdersGenerator {
+    // What the data set being generated draws from; reset starts each one.
+    public static nextDouble: () => number = Math.random;
+    public static today: Date = new Date();
+
+    public static reset(): void {
+        this.nextDouble = Math.random;
+        this.today = new Date();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        const source = TestRandomness.instance.testRandomnessSource;
+        if (source != null) {
+            const generator = source.getGenerator("ProductOrders");
+            this.nextDouble = () => generator.nextDouble();
+            this.today = new Date(2025, 0, 1);
+        }
+        //end testing
+    }
+
     static readonly citiesUS = ["New York", "Los Angeles", "Miami", "San Francisco", "San Diego", "Las Vegas"];
     static readonly citiesUK = ["London", "Liverpool", "Manchester"];
     static readonly citiesFR = ["Paris", "Marseille", "Lyon"];
@@ -78,7 +101,7 @@ class ProductOrdersGenerator {
     static readonly citiesJP = ["Tokyo", "Osaka", "Kyoto", "Yokohama"];
     static readonly citiesGR = ["Berlin", "Bonn", "Cologne", "Munich", "Hamburg"];
 
-    public static getNumber(min: number, max: number): number { return Math.round(min + Math.random() * (max - min)); }
+    public static getNumber(min: number, max: number): number { return Math.round(min + this.nextDouble() * (max - min)); }
     public static getInteger(min: number, max: number): number { return Math.round(this.getNumber(min, max)); }
 
     public static getItem(array: string[]): string {
@@ -97,7 +120,7 @@ class ProductOrdersGenerator {
     }
 
     public static getDate(): Date {
-        const year = new Date().getFullYear();
+        const year = this.today.getFullYear();
         const month = this.getNumber(10, 12);
         const day = this.getNumber(20, 27);
         return new Date(year, month - 1, day);

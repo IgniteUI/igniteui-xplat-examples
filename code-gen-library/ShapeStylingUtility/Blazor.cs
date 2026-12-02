@@ -37,9 +37,9 @@ public abstract class ShapeStyling
 
     public abstract ShapeStyle Generate(object record);
 
-    public object GetValue(string itemMemberPath, dynamic item)
+    public object GetValue(string itemMemberPath, object item)
     {
-        var fields = item.FieldValues as Dictionary<string, object>;
+        var fields = (item as IgbShapefileRecord)?.FieldValues as Dictionary<string, object>;
         if (fields != null && fields.ContainsKey(itemMemberPath))
         {
             return fields[itemMemberPath];
@@ -57,11 +57,25 @@ public class ShapeRandomStyling : ShapeStyling
     public string[] ShapeFillColors = new string[] { "red", "orange", "yellow" };
 
     public Dictionary<string, ShapeStyle> StyleMappings = new Dictionary<string, ShapeStyle>();
-    private Random _random = new Random();
+    // What this styling draws from: unseeded, except that the test hosts install a seeded
+    // randomness source, so that every run gives each shape the same colors.
+    private Func<int, int, int> _next = CreateNext();
 
-    public override ShapeStyle Generate(dynamic record)
+    private static Func<int, int, int> CreateNext()
     {
-        var id = (string)(GetValue("Name", record) ?? _random.Next(0, 1000).ToString());
+        //begin testing
+        var source = TestRandomness.Instance.TestRandomnessSource;
+        if (source != null)
+        {
+            return source.GetGenerator("ShapeRandomStyling").Next;
+        }
+        //end testing
+        return new Random().Next;
+    }
+
+    public override ShapeStyle Generate(object record)
+    {
+        var id = (string)(GetValue("Name", record) ?? _next(0, 1000).ToString());
 
         // Kept per record, so a shape keeps the colour it was first given rather than picking a new
         // one every time the series restyles.
@@ -72,8 +86,8 @@ public class ShapeRandomStyling : ShapeStyling
 
         var shapeStyle = new ShapeStyle()
         {
-            Stroke = ShapeStrokeColors[_random.Next(0, ShapeStrokeColors.Length)],
-            Fill = ShapeFillColors[_random.Next(0, ShapeFillColors.Length)],
+            Stroke = ShapeStrokeColors[_next(0, ShapeStrokeColors.Length)],
+            Fill = ShapeFillColors[_next(0, ShapeFillColors.Length)],
             Opacity = ShapeOpacity,
             StrokeThickness = ShapeThickness
         };
@@ -94,7 +108,7 @@ public class ShapeScaleStyling : ShapeStyling
     public double ItemMaximumValue = 1000;
     public bool IsLogarithmic = true;
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var itemValue = GetValue(ItemMemberPath, record);
         if (itemValue == null)
@@ -169,7 +183,7 @@ public class ShapeRangeStyling : ShapeStyling
         new ShapeRange() { Minimum = 0, Maximum = 100, Fill = "red" }
     };
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var itemValue = GetValue(ItemMemberPath, record);
         if (itemValue == null)
@@ -209,7 +223,7 @@ public class ShapeComparisonStyling : ShapeStyling
     public string ItemMemberPath = "";
     public List<ShapeComparison> ItemMappings = new List<ShapeComparison>();
 
-    public override ShapeStyle Generate(dynamic record)
+    public override ShapeStyle Generate(object record)
     {
         var itemValue = GetValue(ItemMemberPath, record) as string;
         if (string.IsNullOrEmpty(itemValue))

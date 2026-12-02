@@ -2,6 +2,9 @@
 //end imports
 
 //begin data
+//begin testing
+import com.infragistics.mobile.controls.TestRandomness
+//end testing
 class ScatterHighDensityItem {
     public var x: Double = 0.0
     public var y: Double = 0.0
@@ -10,7 +13,18 @@ class ScatterHighDensityItem {
 
 public class ScatterHighDensityData: ArrayList<ScatterHighDensityItem> {
 
+    // What this data set draws from.
+    private var nextDouble: () -> Double = { Math.random() }
+
     public constructor() {
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data.
+        val generator = TestRandomness.instance?.testRandomnessSource?.getGenerator("ScatterHighDensityData")
+        if (generator != null) {
+            this.nextDouble = { generator.nextDouble() }
+        }
+        //end testing
         var amount = 25000;
         this.generate(amount / 2, 0.0, 0.0, 75000.0, 20000.0);
         this.generate(amount / 4, 0.0, 0.0, 100000.0, 25000.0);
@@ -24,9 +38,9 @@ public class ScatterHighDensityData: ArrayList<ScatterHighDensityItem> {
 
         
         for (i in 0..count) {
-            var rangeX = Math.random() * spreadX
-            var rangeY = Math.random() * spreadY
-            val prop = Math.random()
+            var rangeX = this.nextDouble() * spreadX
+            var rangeY = this.nextDouble() * spreadY
+            val prop = this.nextDouble()
 
             when {
                 prop < 0.25 -> {
@@ -44,8 +58,8 @@ public class ScatterHighDensityData: ArrayList<ScatterHighDensityItem> {
                 }
             }
 
-            val dispersionX = Math.random() + 0.12
-            val dispersionY = Math.random() + 0.12
+            val dispersionX = this.nextDouble() + 0.12
+            val dispersionY = this.nextDouble() + 0.12
 
             val item = ScatterHighDensityItem().apply {
                 x = (centerX + (rangeX * dispersionX))

@@ -10,7 +10,7 @@ Given we have sample data named liveTestData with these values:
   | 4  | Oil      | Oil  | Swap     | High | 45.54 | 45.90 | 0.36   | 0.79          |
 And the sample's data named PortfolioData is replaced by data named liveTestData
 Then the visible rows will be in this order: GroupHeader, Item, Item, Item, Item
-Then this grid will have the header cells with the following text: Category, Type, Risk, Open, Close, Change ($), Change (%)
+Then this grid will have the header cells with the following text: Category, Type, Risk, Open, Close, Change ($), Change (%), Contract, Settlement, Region
 When the user hovers over the following cell in column Category in the relative visible row 1
 Then the grid will not have a highlighted row
 When the user selects the following cells in the relative visible rows using modifier keys:
