@@ -168,6 +168,96 @@ test('emits a complete sample project through the product renderer', () => {
     }
 });
 
+test('--sources-only writes and cleans only the React sample sources', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-sources-only-react-test-'));
+    const sample = path.join(output, 'gauges/linear-gauge/needle');
+    try {
+        fs.mkdirSync(path.join(sample, 'src'), { recursive: true });
+        fs.writeFileSync(path.join(sample, 'src/stale.ts'), 'old');
+        fs.writeFileSync(path.join(sample, 'vite.config.js'), 'downstream override');
+        execFileSync(process.execPath, [
+            CLI, 'export', '--platform=React',
+            '--source=../samples/gauges/linear-gauge/needle.json',
+            `--output=${output}`, '--clean', '--sources-only',
+        ], { cwd: ROOT, stdio: 'pipe' });
+        assert.match(fs.readFileSync(path.join(sample, 'src/index.tsx'), 'utf8'), /IgrLinearGauge/);
+        assert.equal(fs.existsSync(path.join(sample, 'src/stale.ts')), false);
+        assert.equal(fs.readFileSync(path.join(sample, 'vite.config.js'), 'utf8'), 'downstream override');
+        assert.deepEqual(fs.readdirSync(sample).sort(), ['src', 'vite.config.js']);
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});
+
+test('--sources-only writes index.html and src for Web Components', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-sources-only-wc-test-'));
+    const sample = path.join(output, 'gauges/linear-gauge/needle');
+    try {
+        fs.mkdirSync(sample, { recursive: true });
+        fs.writeFileSync(path.join(sample, 'postcss.config.mjs'), 'downstream override');
+        execFileSync(process.execPath, [
+            CLI, 'export', '--platform=WebComponents',
+            '--source=../samples/gauges/linear-gauge/needle.json',
+            `--output=${output}`, '--clean', '--sources-only',
+        ], { cwd: ROOT, stdio: 'pipe' });
+        assert.deepEqual(fs.readdirSync(sample).sort(), ['index.html', 'postcss.config.mjs', 'src']);
+        assert.equal(fs.readFileSync(path.join(sample, 'postcss.config.mjs'), 'utf8'), 'downstream override');
+        assert.match(fs.readFileSync(path.join(sample, 'src/index.ts'), 'utf8'), /IgcLinearGaugeComponent/);
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});
+
+test('--sources-only with an impact manifest keeps overrides of changed samples only', () => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-sources-only-impact-test-'));
+    const output = path.join(workspace, 'samples');
+    const manifest = path.join(workspace, 'impact.json');
+    const changed = path.join(output, 'gauges/linear-gauge/needle');
+    const removed = path.join(output, 'gauges/linear-gauge/removed');
+    for (const folder of [changed, removed]) {
+        fs.mkdirSync(path.join(folder, 'src'), { recursive: true });
+        fs.writeFileSync(path.join(folder, 'src/stale.ts'), 'old');
+        fs.writeFileSync(path.join(folder, 'vite.config.js'), 'downstream override');
+    }
+    fs.writeFileSync(manifest, JSON.stringify({
+        version: 1,
+        platforms: {
+            React: {
+                emissionChanges: [
+                    { sample: 'gauges/linear-gauge/needle.json', folder: 'gauges/linear-gauge/needle', kind: 'modified' },
+                    { sample: 'gauges/linear-gauge/removed.json', folder: 'gauges/linear-gauge/removed', kind: 'removed' },
+                ],
+                testingChanges: [],
+            },
+        },
+    }));
+    try {
+        execFileSync(process.execPath, [CLI, 'export', '--platform=React',
+            `--impact-manifest=${manifest}`, `--output=${output}`, '--clean', '--sources-only'],
+        { cwd: ROOT, stdio: 'pipe' });
+        assert.equal(fs.existsSync(path.join(changed, 'src/stale.ts')), false);
+        assert.equal(fs.existsSync(path.join(changed, 'src/index.tsx')), true);
+        assert.equal(fs.readFileSync(path.join(changed, 'vite.config.js'), 'utf8'), 'downstream override');
+        assert.equal(fs.existsSync(path.join(changed, 'package.json')), false);
+        assert.equal(fs.existsSync(removed), false);
+    } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+    }
+});
+
+test('--sources-only rejects platforms without a sources-only layout', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-sources-only-reject-test-'));
+    try {
+        assert.throws(() => execFileSync(process.execPath, [
+            CLI, 'export', '--platform=Angular',
+            '--source=../samples/gauges/linear-gauge/needle.json',
+            `--output=${output}`, '--sources-only',
+        ], { cwd: ROOT, stdio: 'pipe' }), /--sources-only supports React and WebComponents, not Angular/);
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});
+
 test('emits Angular map imagery as a background model instead of an element', () => {
     const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-angular-map-test-'));
     try {
