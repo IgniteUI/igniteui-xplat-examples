@@ -4,7 +4,10 @@
     {
       "name": "All",
       "exclusions": [
-        
+        {
+          "reason": "This sample has been changed original (original is now display-azure-tile-imaegry) it is now simplified not too use tile series need to decide if switch is wanted",
+          "path": "maps\\geo-map\\display-azure-imagery.json"
+        }
       ]
     },
     {

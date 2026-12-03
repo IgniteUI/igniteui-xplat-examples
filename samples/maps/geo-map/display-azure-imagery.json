@@ -64,20 +64,7 @@
         "name": "azureImagery",
         "apiKey": "REPLACE_WITH_AZURE_KEY",
         "imageryStyle": "Satellite"
-      },
-      "series": [
-        {
-          "type": "GeographicTileSeries",
-          "name": "imagerySeries",
-          "$setInCode": { "tileImagery": ["webComponents", "react", "angular", "blazor"] },
-          "tileImagery": {
-            "type": "AzureMapsImagery",
-            "name": "azureOverlay",
-            "apiKey": "REPLACE_WITH_AZURE_KEY",
-            "imageryStyle": "Satellite"
-          }
-        }
-      ]
+      }      
     }
   },
   "modules": [
