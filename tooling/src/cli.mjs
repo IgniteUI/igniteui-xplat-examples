@@ -12,6 +12,7 @@ import {
 } from './output-impact.mjs';
 import { applyChannelVersions, channelVersionsFor, loadChannelVersions } from './channel-versions.mjs';
 import { withoutDependencyVersions } from './version-guard.mjs';
+import { usesModuleScriptApi, withModuleScriptApi } from './blazor-script-api.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLING_ROOT = path.resolve(HERE, '..');
@@ -232,9 +233,11 @@ function safelyEmpty(dir, outputRoot) {
     fs.rmSync(target, { recursive: true, force: true });
 }
 
-// `channel` ({ versions, label }) rewrites product package versions for a downstream channel.
+// `channel` ({ versions, label, moduleScripts }) adapts the project to a downstream channel: its
+// product package versions, and (Blazor staging) its scripts on the module API.
 function writeProject(project, destination, { channel = null } = {}) {
-    for (const [relative, content] of Object.entries(project.files)) {
+    const files = channel?.moduleScripts ? withModuleScriptApi(project.files) : project.files;
+    for (const [relative, content] of Object.entries(files)) {
         const file = path.resolve(destination, relative);
         const boundary = path.resolve(destination) + path.sep;
         if (!file.startsWith(boundary)) throw new Error(`template tried to write outside its sample: ${relative}`);
@@ -477,6 +480,7 @@ async function main() {
         const channel = opts.channel ? {
             versions: channelVersionsFor(loadChannelVersions(EXAMPLES_ROOT), opts.platform, String(opts.channel)),
             label: `${opts.platform} ${opts.channel}`,
+            moduleScripts: usesModuleScriptApi(opts.platform, String(opts.channel)),
         } : null;
         removeChangedOutputs(opts, opts.output);
         // --full regenerates every emitted sample (a deliberate bulk update, such as a version

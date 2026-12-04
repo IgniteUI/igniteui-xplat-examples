@@ -81,12 +81,14 @@ files.
   doesn't push that base, sets no auto-merge on it, and lists the downgrades in the status
   comment. This usually means downstream bumped and `versions.json` (or a template) has not caught
   up. Add `allow-version-downgrade` to the upstream PR to permit an intended downgrade.
-- **The Blazor script API counts as a version.** Blazor vnext loads scripts through the module API
-  (`registerScript` imported from `_content/IgniteUI.Blazor/api.js`). No public package ships
-  `api.js` yet, so we still generate the global API (`igRegisterScript`). Replacing a module-API
-  `events.js` with a global-API one is treated as a downgrade, so no sync, including a
-  `full-downstream-sync` bulk update, reverts vnext's migration. Today this affects only
-  `maps/geo-map/shape-styling`.
+- **Blazor scripts follow each channel's script API.** Staging (vnext) loads scripts through the
+  module API: `registerScript` and `html` imported from `_content/IgniteUI.Blazor/api.js`, with
+  `events.js` loaded as a module. Production (master) uses the global API (`igRegisterScript`).
+  The product generator emits the global API, so a staging export rewrites it
+  (`tooling/src/blazor-script-api.mjs`), exactly as vnext writes its scripts. The public staging
+  package `26.2.16-beta.0` does not ship `api.js`, so staging samples with scripts can't load them
+  until a package that ships it is published. That's preferred to reverting vnext's migration. As
+  a backstop, replacing a module-API `events.js` with a global-API one counts as a downgrade.
 - **Template versions are what our CI builds.** Keep them equal to staging.
 - **Uno declares no versions here.** Uno projects use central package management, so their
   versions come from the root `Directory.Packages.props` in uno-samples, and the Uno.Sdk version
