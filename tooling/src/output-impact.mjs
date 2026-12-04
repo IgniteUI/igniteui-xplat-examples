@@ -98,17 +98,11 @@ export function isEmittedChange(change) {
     return change.kind === 'added' || change.kind === 'modified';
 }
 
-/**
- * The changes a manifest records for a platform. `scope` is 'testing' or 'emission'; an emission
- * read for a downstream `channel` returns the changes as that channel receives them.
- */
-export function readImpactManifest(file, platform, scope = 'testing', channel = null) {
+export function readImpactManifest(file, platform, scope = 'testing') {
     const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const entry = manifest.platforms?.[platform];
-    const changes = channel ? entry?.channelEmissionChanges?.[channel] : entry?.[`${scope}Changes`];
+    const changes = manifest.platforms?.[platform]?.[`${scope}Changes`];
     if (manifest.version !== 1 || !Array.isArray(changes)) {
-        throw new Error(`impact manifest has no version 1 ${channel ? `${channel} ` : ''}` +
-            `${scope} entry for ${platform}: ${file}`);
+        throw new Error(`impact manifest has no version 1 entry for ${platform}: ${file}`);
     }
     return changes;
 }

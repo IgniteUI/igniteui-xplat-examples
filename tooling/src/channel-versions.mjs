@@ -21,11 +21,6 @@ export function loadChannelVersions(examplesRoot) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** The platforms the map declares versions for. */
-export function channelPlatforms(map) {
-    return map ? Object.keys(map) : [];
-}
-
 /**
  * The { package: version } table for a platform and channel. A platform the map does not declare
  * gets an empty table: exporting it succeeds only while its written project files name no product

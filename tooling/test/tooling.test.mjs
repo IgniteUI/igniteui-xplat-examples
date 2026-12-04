@@ -697,32 +697,82 @@ test('rewrites product package versions for a channel and rejects undeclared pro
     assert.throws(() => channelVersionsFor(null, 'React', 'staging'), /versions.json is required/);
 });
 
-test('a version change in one channel impacts only that channel', async () => {
-    const { applyChannelVersions } = await import('../src/channel-versions.mjs');
-    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-channel-impact-test-'));
+test('version-only differences do not impact downstream emission', async () => {
+    const { withoutDependencyVersions } = await import('../src/version-guard.mjs');
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-version-only-impact-test-'));
     const write = (relative, content) => {
         const file = path.join(workspace, relative);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, content);
     };
     try {
-        write('base-samples/group/one.json', '{}');
-        write('head-samples/group/one.json', '{}');
-        const project = '{ "dependencies": { "igniteui-react-core": "0.0.0" } }';
-        write('base-output/group/one/package.json', project);
-        write('head-output/group/one/package.json', project);
-        const base = { staging: { 'igniteui-react-core': '1.0.0' }, production: { 'igniteui-react-core': '1.0.0' } };
-        const head = { staging: { 'igniteui-react-core': '2.0.0' }, production: { 'igniteui-react-core': '1.0.0' } };
-        const changes = channel => compareOutputTrees({
+        for (const sample of ['bumped', 'scripted', 'csproj']) {
+            write(`base-samples/group/${sample}.json`, '{}');
+            write(`head-samples/group/${sample}.json`, '{}');
+        }
+        write('base-output/group/bumped/package.json', '{ "dependencies": { "igniteui-react-core": "19.6.0-beta.2", "vite": "^7.1.9" } }');
+        write('head-output/group/bumped/package.json', '{ "dependencies": { "igniteui-react-core": "19.6.0", "vite": "^8.3.1" } }');
+        write('base-output/group/scripted/package.json', '{ "scripts": { "start": "vite" }, "dependencies": { "a": "1.0.0" } }');
+        write('head-output/group/scripted/package.json', '{ "scripts": { "start": "vite --open" }, "dependencies": { "a": "2.0.0" } }');
+        write('base-output/group/csproj/App.csproj', '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.1.98" />');
+        write('head-output/group/csproj/App.csproj', '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.16-beta.0" />');
+        const changes = transform => compareOutputTrees({
             baseOutput: path.join(workspace, 'base-output'),
             headOutput: path.join(workspace, 'head-output'),
             baseSamples: path.join(workspace, 'base-samples'),
             headSamples: path.join(workspace, 'head-samples'),
-            baseTransform: (relative, content) => applyChannelVersions(relative, content, base[channel], 'base'),
-            headTransform: (relative, content) => applyChannelVersions(relative, content, head[channel], 'head'),
-        });
-        assert.deepEqual(changes('staging'), [{ sample: 'group/one.json', folder: 'group/one', kind: 'modified' }]);
-        assert.deepEqual(changes('production'), []);
+            baseTransform: transform,
+            headTransform: transform,
+        }).map(change => change.sample);
+        assert.deepEqual(changes(withoutDependencyVersions), ['group/scripted.json']);
+        assert.deepEqual(changes(null), ['group/bumped.json', 'group/csproj.json', 'group/scripted.json']);
+    } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+    }
+});
+
+test('detects dependency downgrades, including pre-release and range specs', async () => {
+    const { compareVersions, findDowngrades, parseVersion } = await import('../src/version-guard.mjs');
+    const lower = (a, b) => compareVersions(parseVersion(a), parseVersion(b)) < 0;
+    assert.equal(lower('19.6.0-beta.2', '19.6.0'), true);
+    assert.equal(lower('26.2.14-rc.0', '26.2.16-beta.0'), true);
+    assert.equal(lower('7.1.1-beta.19', '7.1.0'), false);
+    assert.equal(lower('^18.0.24', '^19.3.0'), true);
+    assert.equal(lower('~7.5.0', '7.5.0'), false);
+    assert.equal(lower('10.0.26100.7705', '10.0.26100.7706'), true);
+    assert.equal(lower('1.0.0-alpha.10', '1.0.0-alpha.9'), false);
+
+    const before = JSON.stringify({ dependencies: { 'igniteui-react-core': '19.6.0', react: '^19.3.0', gone: '1.0.0', odd: 'latest' },
+        devDependencies: { '@types/react': '^19.3.0' } });
+    const after = JSON.stringify({ dependencies: { 'igniteui-react-core': '19.6.0-beta.2', react: '^19.3.0', added: '1.0.0', odd: '2.0.0' },
+        devDependencies: { '@types/react': '^18.0.24' } });
+    assert.deepEqual(findDowngrades('sample/package.json', before, after), {
+        downgrades: [
+            { name: 'igniteui-react-core', from: '19.6.0', to: '19.6.0-beta.2' },
+            { name: '@types/react', from: '^19.3.0', to: '^18.0.24' },
+        ],
+        uncomparable: [{ name: 'odd', from: 'latest', to: '2.0.0' }],
+    });
+    assert.deepEqual(findDowngrades('a/BlazorClientApp.csproj',
+        '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.14-rc.0" />',
+        '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.1.98" />').downgrades,
+    [{ name: 'IgniteUI.Blazor.Trial', from: '26.2.14-rc.0', to: '26.1.98' }]);
+});
+
+test('a full export regenerates every emitted sample despite an empty impact manifest', () => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-full-export-test-'));
+    const manifest = path.join(workspace, 'impact.json');
+    fs.writeFileSync(manifest, JSON.stringify({
+        version: 1, platforms: { WebComponents: { emissionChanges: [], testingChanges: [] } },
+    }));
+    try {
+        execFileSync(process.execPath, [CLI, 'export', '--platform=WebComponents',
+            `--impact-manifest=${manifest}`, `--output=${workspace}/impact`, '--clean'], { cwd: ROOT, stdio: 'pipe' });
+        assert.equal(fs.existsSync(path.join(workspace, 'impact')), false);
+        execFileSync(process.execPath, [CLI, 'export', '--platform=WebComponents', '--full',
+            `--impact-manifest=${manifest}`, `--output=${workspace}/full`, '--clean', '--quiet'], { cwd: ROOT, stdio: 'pipe' });
+        assert.equal(fs.existsSync(path.join(workspace, 'full/gauges/linear-gauge/needle/src/index.ts')), true);
+        assert.equal(fs.existsSync(path.join(workspace, 'full/charts/category-chart/overview/src/index.ts')), true);
     } finally {
         fs.rmSync(workspace, { recursive: true, force: true });
     }

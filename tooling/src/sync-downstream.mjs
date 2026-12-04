@@ -6,11 +6,16 @@
 // MODE=merged  as sync, then set the staging peer to auto-merge and set the production peer to
 //              auto-merge when PROMOTE=true (or clear a pending auto-merge when it is not).
 // MODE=close   close every open peer and delete its branch.
+//
+// A base whose regenerated project files would downgrade a dependency version is not pushed (and
+// its peer is not set to auto-merge) unless ALLOW_VERSION_DOWNGRADE=true, which the upstream PR's
+// `allow-version-downgrade` label sets.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findDowngrades } from './version-guard.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -26,6 +31,9 @@ const upstreamTitle = process.env.UPSTREAM_TITLE || upstreamBranch;
 const stagingBase = required('STAGING_BASE');
 const productionBase = required('PRODUCTION_BASE');
 const promote = process.env.PROMOTE === 'true';
+const allowDowngrade = process.env.ALLOW_VERSION_DOWNGRADE === 'true';
+// `full-downstream-sync`: regenerate every emitted sample, not only the PR's impacted ones.
+const fullSync = process.env.FULL_SYNC === 'true';
 const statusFile = process.env.STATUS_FILE;
 const bases = [stagingBase, productionBase];
 
@@ -100,6 +108,7 @@ function syncPeers() {
             const exportArgs = [path.join(ROOT, 'tooling/src/cli.mjs'), 'export', `--platform=${platform}`,
                 `--impact-manifest=${impact}`, `--channel=${channel}`,
                 `--output=${path.join(clone, 'samples')}`, '--clean'];
+            if (fullSync) exportArgs.push('--full');
             if (platform === 'Uno') {
                 // Uno and WinUI share generated XAML/C#, but Uno's independently buildable project
                 // shell is materially different. Seed that shell from the downstream repository and
@@ -113,6 +122,25 @@ function syncPeers() {
 
             run('git', ['add', '-A', 'samples'], clone);
             const changed = capture('git', ['status', '--porcelain'], clone) !== '';
+            if (changed) {
+                const downgrades = stagedDowngrades(clone);
+                if (downgrades.size) {
+                    for (const [change, files] of downgrades) {
+                        console.error(`${repository} ${base}: would downgrade ${change} in ${files.length} file(s), e.g. ${files[0]}`);
+                    }
+                    if (!allowDowngrade) {
+                        const list = [...downgrades.keys()];
+                        baseErrors[base] = `would downgrade ${list.slice(0, 4).join(', ')}` +
+                            `${list.length > 4 ? ` and ${list.length - 4} more` : ''}; update ` +
+                            'editor-templates/versions.json or the template, or add `allow-version-downgrade`';
+                        // Leave the base untouched (and any existing peer as it was).
+                        run('git', ['reset', '--hard', '-q'], clone);
+                        run('git', ['clean', '-fdq'], clone);
+                        continue;
+                    }
+                    console.log(`${repository} ${base}: downgrades allowed by allow-version-downgrade`);
+                }
+            }
             const existing = openPeer(base);
             const remotePeer = capture('git', ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${peerBranch}`], clone);
 
@@ -158,12 +186,37 @@ function syncPeers() {
     }
 }
 
-const autoMergeErrors = {};
+// Per-base problems: a blocked version downgrade, or a failure to set auto-merge.
+const baseErrors = {};
+
+/**
+ * Dependency downgrades the staged regeneration would make to the base's project files, as
+ * `name from → to` with the files that carry each. Uncomparable specs are logged, not blocked.
+ */
+function stagedDowngrades(clone) {
+    const changed = capture('git', ['diff', '--cached', '--name-only', '--diff-filter=M'], clone)
+        .split('\n').filter(name => name.endsWith('package.json') || name.endsWith('.csproj'));
+    const found = new Map();
+    for (const file of changed) {
+        const before = run('git', ['show', `HEAD:${file}`], clone, true);
+        const after = fs.readFileSync(path.join(clone, file), 'utf8');
+        const { downgrades, uncomparable } = findDowngrades(file, before, after);
+        for (const one of uncomparable) console.log(`${repository}: cannot compare ${one.name} ${one.from} -> ${one.to} in ${file}`);
+        for (const one of downgrades) {
+            const key = `${one.name} ${one.from} → ${one.to}`;
+            if (!found.has(key)) found.set(key, []);
+            found.get(key).push(file);
+        }
+    }
+    return found;
+}
 
 // Enables auto-merge (squash) on the base's open peer, or clears a pending auto-merge. When nothing
 // blocks the PR, `gh pr merge --auto` merges it immediately. Failures are recorded per base so the
 // other base is still handled and the status report can show them.
 function setAutoMerge(base, enable) {
+    // A base the sync could not bring up to date must not merge its previous content.
+    if (enable && baseErrors[base]) return;
     const number = openPeer(base);
     if (!number) return;
     try {
@@ -173,7 +226,7 @@ function setAutoMerge(base, enable) {
             run('gh', ['pr', 'merge', number, '--repo', repository, '--disable-auto']);
         }
     } catch (error) {
-        autoMergeErrors[base] = `${enable ? 'enabling' : 'disabling'} auto-merge failed`;
+        baseErrors[base] = `${enable ? 'enabling' : 'disabling'} auto-merge failed`;
         console.error(`${repository}#${number}: ${error.message}`);
     }
 }
@@ -182,7 +235,7 @@ function writeStatus(failure) {
     if (!statusFile) return;
     const peers = bases.map(base => {
         let peer = null;
-        let error = autoMergeErrors[base] || null;
+        let error = baseErrors[base] || null;
         try { peer = latestPeer(base); } catch (lookupError) { error = error || `status lookup failed: ${lookupError.message}`; }
         return {
             base,
@@ -212,7 +265,7 @@ try {
 }
 writeStatus(failure);
 if (failure) throw failure;
-if (Object.keys(autoMergeErrors).length) {
-    console.error(`Auto-merge could not be set for: ${Object.keys(autoMergeErrors).join(', ')}`);
+if (Object.keys(baseErrors).length) {
+    for (const [base, error] of Object.entries(baseErrors)) console.error(`${repository} ${base}: ${error}`);
     process.exitCode = 1;
 }

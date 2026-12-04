@@ -18,6 +18,8 @@ instead of by merging the whole staging branch.
 | `promote-to-production` removed after merging | Cancel the production peers' pending auto-merge |
 | Labeled `no-downstream-sync` | Close all open peers and delete their branches; removing the label re-syncs |
 | Closed without merging | Close all open peers and delete their branches |
+| Labeled `full-downstream-sync` | Regenerate every emitted sample, not only the samples the PR changes (bulk updates such as a version bump) |
+| Labeled `allow-version-downgrade` | Allow peers to lower a dependency version; otherwise a base that would do so fails |
 
 Merging upstream means staging because a merged sample joins the upstream testing corpus. Production
 waits for an explicit promotion, which can be added before or after the upstream merge but acts only
@@ -69,8 +71,16 @@ files.
 - **Coverage is strict.** A written project file that names a product package missing from the
   channel's table fails the export, so a template cannot leak an undeclared (for example
   pre-release) version into a channel.
-- **Bumps are upstream PRs.** Edit the channel's versions in `versions.json`. The impact step
-  compares each channel separately, so a production-only bump opens production peers only.
+- **Keep `versions.json` equal to what downstream ships.** The impact step ignores differences
+  that are only dependency versions, so a bump opens no downstream PRs by itself. Generated
+  samples use these versions whenever they are regenerated for a content change.
+- **A version bump downstream is its own PR.** To roll a bump out, label the upstream PR
+  `full-downstream-sync`, which regenerates every emitted sample on both bases.
+- **Downgrades fail the sync.** Before pushing a base, the sync compares every dependency in each
+  regenerated `package.json` and `.csproj` with that base. If any version would go down, it
+  doesn't push that base, sets no auto-merge on it, and lists the downgrades in the status
+  comment. This usually means downstream bumped and `versions.json` (or a template) has not caught
+  up. Add `allow-version-downgrade` to the upstream PR to permit an intended downgrade.
 - **Template versions are what our CI builds.** Keep them equal to staging unless staging uses a
   build that is not publicly resolvable. Blazor staging currently pins `26.2.14-rc.0`, which exists
   only in the Blazor repository's local feed. The Blazor template therefore keeps the newest public

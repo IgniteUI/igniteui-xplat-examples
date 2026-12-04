@@ -10,9 +10,8 @@ import { CODE_FENCE_LANG, fenceEmitter, libraryItemLookup } from './snippet-emit
 import {
     compareOutputTrees, emittableSampleNames, isEmittedChange, readImpactManifest,
 } from './output-impact.mjs';
-import {
-    applyChannelVersions, channelPlatforms, channelVersionsFor, CHANNELS, loadChannelVersions,
-} from './channel-versions.mjs';
+import { applyChannelVersions, channelVersionsFor, loadChannelVersions } from './channel-versions.mjs';
+import { withoutDependencyVersions } from './version-guard.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLING_ROOT = path.resolve(HERE, '..');
@@ -136,8 +135,7 @@ function buildSourcesFrom(opts) {
 function exportChangesFrom(opts) {
     if (!opts['impact-manifest']) return null;
     if (!opts.platform) throw new Error('--impact-manifest requires --platform');
-    return readImpactManifest(path.resolve(String(opts['impact-manifest'])), opts.platform, 'emission',
-        opts.channel ? String(opts.channel) : null);
+    return readImpactManifest(path.resolve(String(opts['impact-manifest'])), opts.platform, 'emission');
 }
 
 function exportSourcesFromImpact(opts) {
@@ -436,8 +434,6 @@ function outputImpact(api, opts) {
             cwd: path.join(baseRoot, 'tooling'), stdio: 'inherit',
         });
         execFileSync('npm', ['run', 'build'], { cwd: path.join(baseRoot, 'tooling'), stdio: 'inherit' });
-        const baseVersions = loadChannelVersions(baseRoot);
-        const headVersions = loadChannelVersions(EXAMPLES_ROOT);
 
         for (const platform of platforms) {
             const baseOutput = path.join(workspace, 'output', 'base', platform);
@@ -461,10 +457,15 @@ function outputImpact(api, opts) {
                 baseSamples: path.join(baseRoot, 'samples'),
                 headSamples: path.join(EXAMPLES_ROOT, 'samples'),
             };
+            // Downstream emission ignores version-only differences: a version bump is its own
+            // downstream PR (the `full-downstream-sync` label), never a reason to regenerate the
+            // samples that use the package. Builds still see versions, so a bump is compiled here.
             const emissionChanges = compareOutputTrees({
                 ...common,
                 baseIncluded: emittableSampleNames(baseRoot, platform),
                 headIncluded: emittableSampleNames(EXAMPLES_ROOT, platform),
+                baseTransform: withoutDependencyVersions,
+                headTransform: withoutDependencyVersions,
             });
             const testingChanges = compareOutputTrees({
                 ...common,
@@ -474,31 +475,6 @@ function outputImpact(api, opts) {
             manifest.platforms[platform] = { emissionChanges, testingChanges };
             console.log(`[${platform}] ${testingChanges.length} build impact(s), ` +
                 `${emissionChanges.length} downstream emission impact(s)`);
-
-            // Downstream channels receive the output with their own product versions, so a version
-            // change in one channel impacts only that channel. Each revision's output is compared
-            // as that revision's versions.json would rewrite it (a base without one, as emitted).
-            if (channelPlatforms(headVersions).includes(platform)) {
-                manifest.platforms[platform].channelEmissionChanges = {};
-                for (const channel of CHANNELS) {
-                    const rewrite = (map, revision) => {
-                        if (!map) return null;
-                        const versions = channelVersionsFor(map, platform, channel);
-                        const label = `${platform} ${channel} (${revision})`;
-                        return (relative, content) => applyChannelVersions(relative, content, versions, label);
-                    };
-                    const changes = compareOutputTrees({
-                        ...common,
-                        baseIncluded: emittableSampleNames(baseRoot, platform),
-                        headIncluded: emittableSampleNames(EXAMPLES_ROOT, platform),
-                        baseTransform: channelPlatforms(baseVersions).includes(platform)
-                            ? rewrite(baseVersions, 'base') : null,
-                        headTransform: rewrite(headVersions, 'head'),
-                    });
-                    manifest.platforms[platform].channelEmissionChanges[channel] = changes;
-                    console.log(`[${platform}] ${changes.length} ${channel} emission impact(s)`);
-                }
-            }
         }
         const output = path.resolve(String(opts.output));
         fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -529,7 +505,12 @@ async function main() {
             label: `${opts.platform} ${opts.channel}`,
         } : null;
         removeChangedOutputs(opts, opts.output);
-        emitFiles(api, opts.platform, exportSourcesFromImpact(opts) ?? exportSourcesFrom(opts), opts.output, {
+        // --full regenerates every emitted sample (a deliberate bulk update, such as a version
+        // bump); an impact manifest then only contributes its deletions (removeChangedOutputs).
+        const sources = opts.full === true
+            ? walk(path.join(EXAMPLES_ROOT, 'samples'), file => file.endsWith('.json'))
+            : exportSourcesFromImpact(opts) ?? exportSourcesFrom(opts);
+        emitFiles(api, opts.platform, sources, opts.output, {
             clean: opts.clean === true,
             sourceOverlay: opts['source-overlay'] === true,
             bootstrapFrom: opts['bootstrap-from'],
@@ -728,7 +709,7 @@ async function main() {
         }
         return;
     }
-    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE] [--channel staging|production]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
+    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE] [--full] [--channel staging|production]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
 }
 
 main().catch(error => fail(error.stack ?? error.message));

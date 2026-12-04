@@ -15,6 +15,7 @@ const statusDir = required('STATUS_DIR');
 const runUrl = required('RUN_URL');
 const mode = required('MODE');
 const promote = process.env.PROMOTE === 'true';
+const fullSync = process.env.FULL_SYNC === 'true';
 const MARKER = '<!-- downstream-sync-status -->';
 
 const targets = JSON.parse(fs.readFileSync(path.join(ROOT, '.github/downstream-targets.json'), 'utf8'));
@@ -68,6 +69,9 @@ const body = [
     '',
     `${stage}${production} Downstream checks and reviews still gate every merge. ` +
         'Add `no-downstream-sync` to close all peers.',
+    ...(fullSync && mode !== 'close'
+        ? ['', '**Full sync** (`full-downstream-sync`): every emitted sample is regenerated, not only the samples this PR changes.']
+        : []),
     '',
     '| Repository | Staging | Production |',
     '| --- | --- | --- |',
