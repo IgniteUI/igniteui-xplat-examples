@@ -61,22 +61,35 @@ export function emittableSampleNames(examplesRoot, platform, { testing = false }
  * Compares the emitted folder belonging to every source sample in either revision.
  * Output folders deliberately preserve the source path without `.json`, so the result is directly
  * consumable by build selection and downstream synchronization.
+ *
+ * A sample that stops being emitted is `removed` only when its source JSON was deleted. When the
+ * source still exists but the platform now excludes it, it is `excluded`: generation hands that
+ * sample over (for example to a downstream repository that maintains it by hand), so consumers
+ * must neither build it nor delete its downstream folder.
  */
 export function compareOutputTrees({
     baseOutput, headOutput, baseSamples, headSamples, baseIncluded = null, headIncluded = null,
 }) {
     const baseNames = new Set(baseIncluded ?? sampleNames(baseSamples));
-    const headNames = new Set(headIncluded ?? sampleNames(headSamples));
+    const headSources = new Set(sampleNames(headSamples));
+    const headNames = new Set(headIncluded ?? headSources);
     const names = [...new Set([...baseNames, ...headNames])].sort();
     const changes = [];
     for (const sample of names) {
         const before = baseNames.has(sample) ? outputDigest(baseOutput, sample) : null;
         const after = headNames.has(sample) ? outputDigest(headOutput, sample) : null;
         if (before === after) continue;
-        const kind = before === null ? 'added' : after === null ? 'removed' : 'modified';
+        const kind = before === null ? 'added'
+            : after !== null ? 'modified'
+            : headSources.has(sample) ? 'excluded' : 'removed';
         changes.push({ sample, folder: outputFolderForSample(sample), kind });
     }
     return changes;
+}
+
+/** Changes whose sample is emitted at head, so it is built and exported (`added`, `modified`). */
+export function isEmittedChange(change) {
+    return change.kind === 'added' || change.kind === 'modified';
 }
 
 export function readImpactManifest(file, platform, scope = 'testing') {

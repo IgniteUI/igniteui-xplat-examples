@@ -55,6 +55,36 @@ test('maps emitted folder diffs back to added, modified, and removed samples', (
     }
 });
 
+test('a sample that stops being emitted is excluded, not removed, while its source exists', () => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-impact-excluded-test-'));
+    const write = (relative, content) => {
+        const file = path.join(workspace, relative);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, content);
+    };
+    try {
+        for (const sample of ['handed-over.json', 'deleted.json']) write(`base-samples/group/${sample}`, '{}');
+        write('head-samples/group/handed-over.json', '{}');
+        write('base-output/group/handed-over/file.ts', 'generated');
+        write('base-output/group/deleted/file.ts', 'generated');
+
+        const changes = compareOutputTrees({
+            baseOutput: path.join(workspace, 'base-output'),
+            headOutput: path.join(workspace, 'head-output'),
+            baseSamples: path.join(workspace, 'base-samples'),
+            headSamples: path.join(workspace, 'head-samples'),
+            baseIncluded: ['group/handed-over.json', 'group/deleted.json'],
+            headIncluded: [],
+        });
+        assert.deepEqual(changes, [
+            { sample: 'group/deleted.json', folder: 'group/deleted', kind: 'removed' },
+            { sample: 'group/handed-over.json', folder: 'group/handed-over', kind: 'excluded' },
+        ]);
+    } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+    }
+});
+
 test('a shared template output change selects every sample folder it changes', () => {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-template-impact-test-'));
     try {
@@ -121,8 +151,9 @@ test('applies an emission impact manifest without touching unrelated downstream 
     const manifest = path.join(workspace, 'impact.json');
     const stale = path.join(output, 'gauges/linear-gauge/needle/stale.txt');
     const removed = path.join(output, 'gauges/linear-gauge/removed/stale.txt');
+    const excluded = path.join(output, 'gauges/linear-gauge/handed-over/keep.txt');
     const unrelated = path.join(output, 'manually-maintained/keep.txt');
-    for (const file of [stale, removed, unrelated]) {
+    for (const file of [stale, removed, excluded, unrelated]) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, 'old');
     }
@@ -133,6 +164,7 @@ test('applies an emission impact manifest without touching unrelated downstream 
                 emissionChanges: [
                     { sample: 'gauges/linear-gauge/needle.json', folder: 'gauges/linear-gauge/needle', kind: 'modified' },
                     { sample: 'gauges/linear-gauge/removed.json', folder: 'gauges/linear-gauge/removed', kind: 'removed' },
+                    { sample: 'gauges/linear-gauge/handed-over.json', folder: 'gauges/linear-gauge/handed-over', kind: 'excluded' },
                 ],
                 testingChanges: [],
             },
@@ -146,6 +178,7 @@ test('applies an emission impact manifest without touching unrelated downstream 
         assert.equal(fs.existsSync(path.join(output,
             'gauges/linear-gauge/needle/src/index.ts')), true);
         assert.equal(fs.existsSync(path.dirname(removed)), false);
+        assert.equal(fs.readFileSync(excluded, 'utf8'), 'old');
         assert.equal(fs.readFileSync(unrelated, 'utf8'), 'old');
     } finally {
         fs.rmSync(workspace, { recursive: true, force: true });

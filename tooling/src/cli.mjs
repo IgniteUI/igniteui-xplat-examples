@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { CODE_FENCE_LANG, fenceEmitter, libraryItemLookup } from './snippet-emit.mjs';
 import {
-    compareOutputTrees, emittableSampleNames, readImpactManifest,
+    compareOutputTrees, emittableSampleNames, isEmittedChange, readImpactManifest,
 } from './output-impact.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -105,7 +105,7 @@ function buildSourcesFrom(opts) {
     if (opts['impact-manifest']) {
         if (!opts.platform) throw new Error('--impact-manifest requires --platform');
         return readImpactManifest(path.resolve(String(opts['impact-manifest'])), opts.platform, 'testing')
-            .filter(change => change.kind !== 'removed')
+            .filter(isEmittedChange)
             .map(change => path.join(EXAMPLES_ROOT, 'samples', change.sample))
             .filter(fs.existsSync);
     }
@@ -139,7 +139,7 @@ function exportChangesFrom(opts) {
 function exportSourcesFromImpact(opts) {
     const changes = exportChangesFrom(opts);
     if (changes === null) return null;
-    return changes.filter(change => change.kind !== 'removed')
+    return changes.filter(isEmittedChange)
         .map(change => path.join(EXAMPLES_ROOT, 'samples', change.sample))
         .filter(fs.existsSync);
 }
@@ -334,7 +334,11 @@ function emitFiles(api, platform, files, output, {
 function removeChangedOutputs(opts, output) {
     const impact = exportChangesFrom(opts);
     if (impact !== null && opts.clean) {
-        for (const change of impact) safelyEmpty(path.join(path.resolve(output), change.folder), output);
+        // An excluded sample is no longer generated but is still owned downstream; leave it alone.
+        for (const change of impact) {
+            if (change.kind === 'excluded') continue;
+            safelyEmpty(path.join(path.resolve(output), change.folder), output);
+        }
         return;
     }
     if (!opts['changed-since'] || !opts.clean) return;
