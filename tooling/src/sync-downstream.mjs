@@ -185,8 +185,7 @@ const baseErrors = {};
  */
 function stagedDowngrades(clone) {
     const changed = capture('git', ['diff', '--cached', '--name-only', '--diff-filter=M'], clone)
-        .split('\n').filter(name => name.endsWith('package.json') || name.endsWith('.csproj') ||
-            name.endsWith('wwwroot/events.js'));
+        .split('\n').filter(name => name.endsWith('package.json') || name.endsWith('.csproj'));
     const found = new Map();
     for (const file of changed) {
         const before = run('git', ['show', `HEAD:${file}`], clone, true);

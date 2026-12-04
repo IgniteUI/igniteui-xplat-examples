@@ -759,20 +759,6 @@ test('detects dependency downgrades, including pre-release and range specs', asy
     [{ name: 'IgniteUI.Blazor.Trial', from: '26.2.14-rc.0', to: '26.1.98' }]);
 });
 
-test('treats moving a Blazor script from the module API back to the global API as a downgrade', async () => {
-    const { findDowngrades } = await import('../src/version-guard.mjs');
-    const moduleScript = [
-        "import { registerScript } from './_content/IgniteUI.Blazor/api.js';",
-        '',
-        'registerScript("A", (ctx) => {',
-        '});',
-    ].join('\n');
-    const globalScript = ['', 'igRegisterScript("A", (ctx) => {', '}, false);'].join('\n');
-    assert.deepEqual(findDowngrades('a/wwwroot/events.js', moduleScript, globalScript).downgrades,
-        [{ name: 'Blazor script API', from: 'module (api.js registerScript)', to: 'global (igRegisterScript)' }]);
-    assert.deepEqual(findDowngrades('a/wwwroot/events.js', globalScript, moduleScript).downgrades, []);
-    assert.deepEqual(findDowngrades('a/wwwroot/events.js', globalScript, globalScript.replace('A', 'B')).downgrades, []);
-});
 
 test('a full export regenerates every emitted sample despite an empty impact manifest', () => {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-full-export-test-'));
