@@ -102,22 +102,12 @@ function syncPeers() {
             run('git', ['fetch', 'origin', base], clone);
             run('git', ['checkout', '-B', peerBranch, `origin/${base}`], clone);
 
-            // Each base receives its channel's product versions (editor-templates/versions.json) and
-            // only the samples whose output changes as that channel receives it.
+            // Each base receives its channel's product versions (editor-templates/versions.json).
             const channel = base === stagingBase ? 'staging' : 'production';
             const exportArgs = [path.join(ROOT, 'tooling/src/cli.mjs'), 'export', `--platform=${platform}`,
                 `--impact-manifest=${impact}`, `--channel=${channel}`,
                 `--output=${path.join(clone, 'samples')}`, '--clean'];
             if (fullSync) exportArgs.push('--full');
-            if (platform === 'Uno') {
-                // Uno and WinUI share generated XAML/C#, but Uno's independently buildable project
-                // shell is materially different. Seed that shell from the downstream repository and
-                // overlay only the product-emitted sample sources.
-                const bootstrap = path.join(workspace, `uno-bootstrap-${base}`);
-                fs.cpSync(path.join(clone, 'samples/gauges/linear-gauge/needle'), bootstrap,
-                    { recursive: true });
-                exportArgs.push('--source-overlay', `--bootstrap-from=${bootstrap}`);
-            }
             run('node', exportArgs, ROOT);
 
             run('git', ['add', '-A', 'samples'], clone);

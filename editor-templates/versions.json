@@ -107,7 +107,7 @@
   },
   "Blazor": {
     "staging": {
-      "IgniteUI.Blazor.Trial": "26.2.14-rc.0"
+      "IgniteUI.Blazor.Trial": "26.2.16-beta.0"
     },
     "production": {
       "IgniteUI.Blazor.Trial": "26.1.98"

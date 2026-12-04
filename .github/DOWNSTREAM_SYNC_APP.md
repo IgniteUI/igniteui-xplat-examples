@@ -81,11 +81,12 @@ files.
   doesn't push that base, sets no auto-merge on it, and lists the downgrades in the status
   comment. This usually means downstream bumped and `versions.json` (or a template) has not caught
   up. Add `allow-version-downgrade` to the upstream PR to permit an intended downgrade.
-- **Template versions are what our CI builds.** Keep them equal to staging unless staging uses a
-  build that is not publicly resolvable. Blazor staging currently pins `26.2.14-rc.0`, which exists
-  only in the Blazor repository's local feed. The Blazor template therefore keeps the newest public
-  build.
-- Uno's source overlay writes no project files, so Uno declares no versions.
+- **Template versions are what our CI builds.** Keep them equal to staging.
+- **Uno declares no versions here.** Uno projects use central package management, so their
+  versions come from the root `Directory.Packages.props` in uno-samples, and the Uno.Sdk version
+  from its root `global.json`. The sync does not write those root files. The Uno template targets
+  the staging stack (net10, Uno 7). Before a Uno production peer is promoted, `main`'s
+  `global.json` must pin Uno.Sdk 7 and its packages must be versions built for it.
 
 ## Credentials
 

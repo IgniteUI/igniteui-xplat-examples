@@ -73,7 +73,9 @@ jobs:
           repository: Infragistics-Developer-Tools/dev-tools
           token: ${{ secrets.DEV_TOOLS_TOKEN }}
           path: dev-tools
-      - name: Checkout the Uno project shell
+      # Generated samples build inside uno-samples: its root global.json pins the Uno.Sdk and its
+      # Directory.Packages.props the package versions. Its default branch (vnext) matches the template.
+      - name: Checkout uno-samples
         uses: actions/checkout@v7
         with:
           repository: Infragistics/uno-samples
@@ -83,7 +85,7 @@ jobs:
           node-version: 24
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
       - name: Build Uno product assemblies
         shell: pwsh
         run: dotnet build dev-tools/XPlatform/Main/Source/Uno/UNO.sln --configuration Release --nologo
@@ -102,17 +104,14 @@ jobs:
           }
           node @arguments
           dotnet build "$output/UnoLibrary.csproj" --framework net9.0 --configuration Release --nologo
-      - name: Emit into the genuine Uno project shell
+      - name: Emit the Uno sample
         shell: pwsh
         run: |
-          $bootstrap = Join-Path $env:RUNNER_TEMP "xplat-uno-bootstrap-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-          Copy-Item uno-samples/samples/gauges/linear-gauge/needle $bootstrap -Recurse -Force
           node tooling/src/cli.mjs export --platform=Uno "--source=$env:SAMPLE_JSON" `
-            --output=uno-samples/samples --clean --source-overlay `
-            "--bootstrap-from=$bootstrap"
+            --output=uno-samples/samples --clean
       - name: Compile the Uno desktop head
         shell: pwsh
         run: |
           $project = "uno-samples/$env:SAMPLE_JSON" -replace '\.json$', '/Sample.csproj'
-          dotnet build $project --framework net9.0-desktop --configuration Release --nologo `
+          dotnet build $project --framework net10.0-desktop --configuration Release --nologo `
             /p:InfragisticsUnoBuild="${{ github.workspace }}/dev-tools/XPlatform/Main/Source/Build/UNO"

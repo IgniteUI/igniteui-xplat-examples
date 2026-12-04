@@ -24,7 +24,8 @@ export function loadChannelVersions(examplesRoot) {
 /**
  * The { package: version } table for a platform and channel. A platform the map does not declare
  * gets an empty table: exporting it succeeds only while its written project files name no product
- * package (Uno's source overlay writes none), and fails as soon as one does.
+ * package with a version (Uno's projects use central package management and name none), and fails
+ * as soon as one does.
  */
 export function channelVersionsFor(map, platform, channel) {
     if (!CHANNELS.includes(channel)) {

@@ -233,9 +233,8 @@ function safelyEmpty(dir, outputRoot) {
 }
 
 // `channel` ({ versions, label }) rewrites product package versions for a downstream channel.
-function writeProject(project, destination, { sourceOverlay = false, channel = null } = {}) {
+function writeProject(project, destination, { channel = null } = {}) {
     for (const [relative, content] of Object.entries(project.files)) {
-        if (sourceOverlay && !isUnoSourceFile(relative)) continue;
         const file = path.resolve(destination, relative);
         const boundary = path.resolve(destination) + path.sep;
         if (!file.startsWith(boundary)) throw new Error(`template tried to write outside its sample: ${relative}`);
@@ -250,30 +249,6 @@ function writeProject(project, destination, { sourceOverlay = false, channel = n
             : content;
         if (channel) portable = applyChannelVersions(relative, portable, channel.versions, channel.label);
         fs.writeFileSync(file, portable, 'utf8');
-    }
-}
-
-function isUnoSourceFile(relative) {
-    const portable = relative.replace(/\\/g, '/');
-    if (portable === 'Sample.xaml') return true;
-    if (portable.includes('/') || !portable.endsWith('.cs')) return false;
-    return !new Set(['App.xaml.cs', 'MainWindow.xaml.cs']).has(portable);
-}
-
-function prepareSourceOverlay(destination, bootstrapFrom) {
-    if (!bootstrapFrom) throw new Error('--source-overlay needs --bootstrap-from');
-    const bootstrap = path.resolve(bootstrapFrom);
-    if (!fs.existsSync(bootstrap)) throw new Error(`overlay bootstrap does not exist: ${bootstrap}`);
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.cpSync(bootstrap, destination, { recursive: true });
-    // The bootstrap contributes only the platform project shell. Its sample-specific sources are
-    // removed before the newly emitted ones are overlaid.
-    for (const entry of fs.readdirSync(destination, { withFileTypes: true })) {
-        if (!entry.isFile()) continue;
-        if (entry.name === 'Sample.xaml' ||
-            (entry.name.endsWith('.cs') && !['App.xaml.cs', 'MainPage.xaml.cs', 'GlobalUsings.cs'].includes(entry.name))) {
-            fs.rmSync(path.join(destination, entry.name));
-        }
     }
 }
 
@@ -294,7 +269,7 @@ function verifyProject(project, sample, platform) {
 }
 
 function emitFiles(api, platform, files, output, {
-    clean = false, sourceOverlay = false, bootstrapFrom, collectErrors = false,
+    clean = false, collectErrors = false,
     testing = false, includeExcluded = false, quiet = false, channel = null,
 } = {}) {
     let emitted = 0, skipped = 0;
@@ -308,7 +283,6 @@ function emitFiles(api, platform, files, output, {
             if (!exportsTo(parsed, platform)) { skipped++; continue; }
             const destination = outputDirectory(output, file);
             if (clean) safelyEmpty(destination, output);
-            if (sourceOverlay) prepareSourceOverlay(destination, bootstrapFrom);
             const project = api.emitProject(json, platform, { examplesRoot: EXAMPLES_ROOT });
             if (project.missingRefs.length) {
                 // The live renderer reports these as diagnostics rather than failures. Cross-container
@@ -317,7 +291,7 @@ function emitFiles(api, platform, files, output, {
                 console.warn(`[${platform}] ${path.relative(EXAMPLES_ROOT, file)} unresolved refs: ${project.missingRefs.join(', ')}`);
             }
             verifyProject(project, path.relative(EXAMPLES_ROOT, file), platform);
-            writeProject(project, destination, { sourceOverlay, channel });
+            writeProject(project, destination, { channel });
             destinations.push(destination);
             emitted++;
             if (!quiet) {
@@ -512,8 +486,6 @@ async function main() {
             : exportSourcesFromImpact(opts) ?? exportSourcesFrom(opts);
         emitFiles(api, opts.platform, sources, opts.output, {
             clean: opts.clean === true,
-            sourceOverlay: opts['source-overlay'] === true,
-            bootstrapFrom: opts['bootstrap-from'],
             testing: opts.testing === true,
             quiet: opts.quiet === true,
             channel,
