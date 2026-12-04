@@ -1,0 +1,8 @@
+[
+    { "platform": "Angular", "owner": "IgniteUI", "repository_name": "igniteui-angular-examples", "staging": "vnext", "production": "master" },
+    { "platform": "React", "owner": "IgniteUI", "repository_name": "igniteui-react-examples", "staging": "vnext", "production": "master" },
+    { "platform": "WebComponents", "owner": "IgniteUI", "repository_name": "igniteui-wc-examples", "staging": "vnext", "production": "master" },
+    { "platform": "Blazor", "owner": "IgniteUI", "repository_name": "igniteui-blazor-examples", "staging": "vnext", "production": "master" },
+    { "platform": "WinUI", "owner": "Infragistics", "repository_name": "winui-samples", "staging": "vnext", "production": "main" },
+    { "platform": "Uno", "owner": "Infragistics", "repository_name": "uno-samples", "staging": "vnext", "production": "main" }
+]

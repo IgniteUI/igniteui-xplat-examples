@@ -134,9 +134,9 @@ only changed sample/platform folders into 12 shards, and performs real project b
 React, Web Components, and Blazor. Stable aggregate jobs (`Code generation passed`, `Emitted sample
 builds passed`, and `Emitted libraries passed`) are the checks intended for repository rulesets.
 
-`.github/workflows/sync-downstream-prs.yml` creates or refreshes ten downstream PRs:
+`.github/workflows/sync-downstream-prs.yml` creates or refreshes up to twelve downstream PRs (only for targets whose emitted output changes):
 four web repositories, each targeting both `vnext` (staging) and `master` (production), plus
-`Infragistics/winui-samples` and `Infragistics/uno-samples`, whose current downstream base is `main`.
+`Infragistics/winui-samples` and `Infragistics/uno-samples`, each targeting `vnext` and `main`.
 For an upstream branch named `feature/foo`, the downstream branches are:
 
 - `feature/foo--vnext`
@@ -146,16 +146,17 @@ The suffixed web branches are necessary because the two downstream bases can con
 packages and sample structure. Both receive only folders identified by the upstream base-versus-head
 output manifest, applied to their own base on every upstream update, so
 they can be reviewed and merged independently without leaking `vnext` commits into `master`.
-The native peers use `<upstream-branch>--main`. Uno keeps its native Uno project shell and receives
+The native peers use `<upstream-branch>--vnext` and `<upstream-branch>--main`. Uno keeps its native Uno project shell and receives
 only the Uno-targeted XAML/C# emitted by the product renderer.
 
 Repository setup required:
 
-1. Register and install the downstream sync GitHub App, then provision its App ID and private
-   key by following the [downstream sync App runbook](../.github/DOWNSTREAM_SYNC_APP.md).
-2. Create the `downstream-sync` GitHub Actions environment and choose protection rules compatible
-   with whether every upstream PR update should synchronize automatically.
-3. Require `Code generation passed`, `Emitted sample builds passed`, `Emitted libraries passed`, and
+1. Downstream writes use the existing organization Apps (`IGNITEUI_GITHUB_APP_*` for IgniteUI,
+   `INFRA_APP_*` for Infragistics). Each App's installation must include its target repositories;
+   see the [downstream sync runbook](../.github/DOWNSTREAM_SYNC_APP.md). Staging (`vnext`) peers
+   auto-merge when the upstream PR merges. `promote-to-production` auto-merges the production peers
+   after the upstream merge. `no-downstream-sync` opts a PR out and closes its existing peers.
+2. Require `Code generation passed`, `Emitted sample builds passed`, `Emitted libraries passed`, and
    `Web Components runtime passed` in the repository ruleset.
 
 Fork pull requests run validation but do not receive the App private key and therefore do not create
