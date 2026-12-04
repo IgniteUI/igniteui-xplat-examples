@@ -1,247 +1,116 @@
-# Downstream sync GitHub App runbook
+# Downstream sync runbook
 
-The `Sync downstream pull requests` workflow authenticates as a GitHub App. For each matrix job it
-mints a short-lived installation token scoped to exactly one downstream repository, pushes the
-generated peer branch, and creates, updates, or closes its pull request. It does not merge pull
-requests or push directly to a downstream base branch.
+The `Sync downstream pull requests` workflow
+([`sync-downstream-prs.yml`](workflows/sync-downstream-prs.yml)) mirrors every same-repository
+upstream pull request that changes emitted samples into peer pull requests in the downstream
+sample repositories. Each downstream repository gets two peers: one against its **staging** base
+(`vnext`, which deploys to the staging site) and one against its **production** base
+(`master`/`main`, which deploys to production). Samples are promoted to production individually
+instead of by merging the whole staging branch.
 
-The workflow currently writes to these repositories:
+## Lifecycle
 
-| Installation owner | Repository | Pull-request bases |
-| --- | --- | --- |
-| `IgniteUI` | `igniteui-angular-examples` | `vnext`, `master` |
-| `IgniteUI` | `igniteui-react-examples` | `vnext`, `master` |
-| `IgniteUI` | `igniteui-wc-examples` | `vnext`, `master` |
-| `IgniteUI` | `igniteui-blazor-examples` | `vnext`, `master` |
-| `Infragistics` | `winui-samples` | `main` |
-| `Infragistics` | `uno-samples` | `main` |
-
-The authoritative repository and base-branch list is the matrix in
-[`sync-downstream-prs.yml`](workflows/sync-downstream-prs.yml). Update this runbook whenever that
-matrix changes.
-
-## Required configuration
-
-The upstream `IgniteUI/igniteui-xplat-examples` repository needs:
-
-| Type | Name | Value |
-| --- | --- | --- |
-| Actions variable | `DOWNSTREAM_SYNC_APP_ID` | The App's numeric App ID |
-| Actions secret | `DOWNSTREAM_SYNC_APP_PRIVATE_KEY` | The complete PEM private key, including its header and footer |
-| Environment | `downstream-sync` | The environment referenced by the write job |
-
-The App ID is not secret. The private key is the only long-lived credential used by this
-workflow. The workflow exchanges it for installation tokens that expire after one hour and are
-normally revoked by `actions/create-github-app-token` when each job ends.
-
-Store the private key as an environment secret in `downstream-sync` when possible. This restricts
-it to jobs that reference that environment. A repository secret with the same name also works
-without changing the workflow, but is available to any workflow that explicitly references it.
-
-## Choose the App owner and visibility
-
-The workflow assumes one GitHub App with one App ID and private key, installed in both
-organizations.
-
-- If `IgniteUI` and `Infragistics` are organizations in the same GitHub Enterprise, prefer an
-  enterprise-owned App with **Only enterprise organizations** visibility.
-- Otherwise, the App must allow installation by **Any account** so both organizations can install
-  it. This makes the App registration public, but does not publish it in GitHub Marketplace or let
-  it access an organization without an owner-approved installation.
-- An organization-owned private App can only be installed in the organization that owns it. Using
-  private Apps would therefore require two App registrations, two App IDs, two private keys,
-  and another workflow matrix selection. That is not the configuration described here.
-
-See GitHub's documentation on
-[App visibility](https://docs.github.com/en/enterprise-cloud@latest/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private).
-
-## Register the App
-
-An enterprise or organization owner should register the App under a durable team-owned account:
-
-1. Open the owner's **Settings > Developer settings > GitHub Apps > New GitHub App**.
-2. Give it a durable name such as `Ignite UI downstream sample sync`.
-3. Set the homepage URL to this repository or the team's internal ownership page.
-4. Disable webhooks. The App is invoked by GitHub Actions and does not receive events directly.
-5. Do not enable user authorization, callback URLs, or setup callbacks.
-6. Under **Repository permissions**, grant only:
-   - **Contents: Read and write** for Git fetch and peer-branch pushes.
-   - **Pull requests: Read and write** for listing, creating, editing, and closing peers.
-7. Do not grant repository administration, workflows, organization, account, package, or unrelated
-   permissions.
-8. Select the visibility determined above and create the App.
-
-GitHub supplies read-only repository metadata automatically. The workflow does not modify files
-under `.github/workflows` in downstream repositories, so the App does not need the Workflows
-permission. GitHub documents the relevant permission model in
-[Choosing permissions for a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app).
-
-Record the App owner, App URL, App ID, operational owner, and review date in the team's
-credential inventory. Do not put a private key in that inventory unless it is the approved
-credential manager.
-
-## Install the App
-
-Install the same App twice. An owner of each organization may need to approve the installation.
-
-For the `IgniteUI` installation, choose **Only select repositories** and select:
-
-- `igniteui-angular-examples`
-- `igniteui-react-examples`
-- `igniteui-wc-examples`
-- `igniteui-blazor-examples`
-
-For the `Infragistics` installation, choose **Only select repositories** and select:
-
-- `winui-samples`
-- `uno-samples`
-
-Do not select **All repositories**. Confirm that both installations show Contents and Pull requests
-read/write access. Installing the App grants authority directly to the App; no bot user or employee
-account needs membership in either organization.
-
-The workflow passes both `owner` and a single `repository_name` to the token action. Even though an
-installation covers several repositories, each generated token is further restricted to the one
-repository handled by that matrix job.
-
-## Create and store the private key
-
-On the App settings page:
-
-1. Under **Private keys**, select **Generate a private key**.
-2. Store the downloaded PEM file in the team's credential manager immediately.
-3. Copy the numeric App ID from the App's settings page.
-
-In `IgniteUI/igniteui-xplat-examples`:
-
-1. Open **Settings > Secrets and variables > Actions > Variables**.
-2. Create the repository variable `DOWNSTREAM_SYNC_APP_ID` with the numeric App ID.
-3. Open **Settings > Environments** and create or select `downstream-sync`.
-4. Under **Environment secrets**, create `DOWNSTREAM_SYNC_APP_PRIVATE_KEY` and paste the entire PEM
-   file contents.
-
-Required environment reviewers provide a strong write-access gate, but they also require approval
-after every upstream PR update. Choose protection rules that match the requirement for peer PRs to
-stay automatically synchronized. Deployment branch restrictions must also allow the upstream pull
-request branches that trigger this job.
-
-GitHub CLI can configure the values without putting the private key directly in shell history:
-
-```sh
-gh variable set DOWNSTREAM_SYNC_APP_ID \
-  --repo IgniteUI/igniteui-xplat-examples
-
-gh secret set DOWNSTREAM_SYNC_APP_PRIVATE_KEY \
-  --env downstream-sync \
-  --repo IgniteUI/igniteui-xplat-examples
-```
-
-Both commands prompt for their value. Do not place the private key in a command-line argument,
-repository file, issue, pull request, workflow input, or workflow log. GitHub secrets are
-write-only: administrators can see the name and update time but cannot retrieve the value.
-
-## How the workflow authenticates
-
-Immediately before downstream synchronization, each matrix job runs the official
-`actions/create-github-app-token` action with:
-
-- the shared App ID and private key;
-- the target installation owner (`IgniteUI` or `Infragistics`);
-- exactly one downstream repository;
-- Contents and Pull requests write permissions.
-
-The resulting token is passed to the sync script as `GH_TOKEN`. It is not shared between jobs. The
-workflow mints it after building the exporter so the full one-hour lifetime is available to the
-sync operation. The overall job timeout is shorter than the token lifetime.
-
-See GitHub's guide to
-[using a GitHub App from Actions](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/making-authenticated-api-requests-with-a-github-app-in-a-github-actions-workflow)
-and the official
-[`create-github-app-token` action](https://github.com/actions/create-github-app-token).
-
-## Validate the setup
-
-Use a same-repository test pull request that changes an in-scope sample or generator file. Pull
-requests from forks intentionally cannot access the private key and skip downstream sync.
-
-For the test run:
-
-1. Confirm all six matrix jobs start. If the environment has required reviewers, approve the
-   deployment.
-2. Confirm the token-creation step succeeds for both installation owners.
-3. Confirm the four web repositories each receive independent `--vnext` and `--master` pull
-   requests, and each native repository receives a `--main` pull request.
-4. Confirm the pull-request actor is the App bot and every PR targets the expected base branch.
-5. Push another commit to the upstream test branch and confirm the same downstream PRs update
-   rather than duplicate.
-6. Close the upstream test pull request and clean up its test peers according to the team's normal
-   pull-request policy.
-
-`workflow_dispatch` is also available, but it is not a read-only check: it creates or updates real
-downstream branches and pull requests. Supply a real upstream branch and its merge-base only when
-that side effect is intended.
-
-List the configured variable and secret metadata without exposing the private key:
-
-```sh
-gh variable list --repo IgniteUI/igniteui-xplat-examples
-gh secret list --env downstream-sync --repo IgniteUI/igniteui-xplat-examples
-```
-
-## Rotate the private key
-
-Rotate before the team's scheduled deadline and immediately after suspected exposure:
-
-1. Generate a second private key from the same App registration. Keep the existing key active.
-2. Replace `DOWNSTREAM_SYNC_APP_PRIVATE_KEY` in the `downstream-sync` environment.
-3. Queue a same-repository validation run after the replacement and inspect jobs for both owners.
-4. Delete the old private key from the App only after all six jobs mint tokens and sync
-   successfully.
-5. Delete unmanaged copies of the old PEM and update the credential inventory.
-
-No repository commit is required for a routine key rotation. Runs already past the token-creation
-step hold an installation token derived from the previous key; cancel or allow those runs to finish
-according to the reason for rotation.
-
-## Routine maintenance
-
-Review the integration at least quarterly:
-
-- confirm the App, both installations, variable, and private-key secret are still needed;
-- compare the workflow matrix with each installation's selected repositories;
-- confirm the App still has only Contents and Pull requests read/write permissions;
-- verify environment rules still provide the intended automatic synchronization behavior;
-- review Actions logs and organization audit activity for unexpected App use;
-- review changes to the sync workflow and script carefully because they receive App authority;
-- rotate private keys on the team's schedule.
-
-When adding a downstream repository, add it to the appropriate App installation and workflow
-matrix. When adding another organization, install the App there before adding its matrix rows. A
-new App permission requires approval on every existing installation before workflows can use it.
-
-## Incident response
-
-If the private key may have leaked or the App produced unexpected writes:
-
-1. Delete the affected private key from the App immediately. Do not wait for a replacement.
-2. Cancel active downstream-sync workflow runs. Suspend or uninstall the App installations if the
-   activity is ongoing or the source is unknown.
-3. Inspect upstream workflow logs and both organizations' audit activity.
-4. Inspect branches, commits, and pull requests created by the App. Close or remove unauthorized
-   peers using the organizations' incident process.
-5. If a workflow log exposed the key, delete that log as well as revoking the key.
-6. Generate a new key, replace the environment secret, validate both installations, and document
-   the incident.
-
-## Troubleshooting
-
-| Symptom | Likely cause |
+| Upstream PR state | Downstream effect |
 | --- | --- |
-| Sync job is skipped | The pull request is from a fork; this is intentional. |
-| Job waits before starting | The `downstream-sync` environment requires approval or blocks that upstream branch. |
-| Token step reports a key or JWT error | The App ID and private key are from different Apps, the PEM was copied incorrectly, or the key was deleted. |
-| Token step cannot find an installation | The App is not installed in `matrix.owner`, or its installation is still awaiting approval. |
-| Token step cannot access a repository | That repository was not selected in the owner's App installation or its matrix name is wrong. |
-| Clone succeeds but push fails | Contents write is missing or an organization ruleset blocks the App on the peer branch. |
-| Push succeeds but PR operations fail | Pull requests write is missing or the installation has not approved a permission change. |
-| One organization succeeds and the other fails | The failing organization's installation is missing, suspended, unapproved, or lacks that repository. |
+| Open: opened, reopened, pushed to, or marked ready | Create or refresh the staging and production peers |
+| Merged | Refresh the peers, then set the staging peers to auto-merge |
+| Merged and labeled `promote-to-production` | Also set the production peers to auto-merge |
+| `promote-to-production` removed after merging | Cancel the production peers' pending auto-merge |
+| Labeled `no-downstream-sync` | Close all open peers and delete their branches; removing the label re-syncs |
+| Closed without merging | Close all open peers and delete their branches |
+
+Merging upstream means staging because a merged sample joins the upstream testing corpus. Production
+waits for an explicit promotion, which can be added before or after the upstream merge but acts only
+after it. Auto-merge uses squash, and downstream required checks and reviews still gate every
+merge.
+
+Each run reads the PR's current state and labels rather than acting only on its triggering event.
+A run cancelled by a newer event is therefore always superseded by one that does the complete job.
+A refresh that regenerates identical content does not push, so it does not re-run downstream
+checks or dismiss approvals.
+
+Peers use the branch `<upstream branch>--<base>` and the title `[xplat] <upstream title> (<base>)`,
+and they link back to the upstream PR. Changes must be made upstream, because peers are overwritten
+on every refresh. A status comment on the upstream PR lists every peer, its state, whether
+auto-merge is on, and any failure. It is not posted for a PR without downstream changes.
+
+**Scope.** Each matrix job runs `xplat-codegen impact`, which emits every sample at the upstream
+merge-base and at the PR head and compares the output. Only samples whose emitted output differs
+are exported downstream. A PR that edits one sample's JSON changes only that sample. A template,
+generator, library, or `config.json` change re-exports whichever samples' output it actually
+alters. A target with no differences gets no branch or PR, and any earlier peer for it is closed.
+
+PRs from forks cannot read the App keys and are skipped.
+
+## Targets
+
+| Owner | Repository | Platform | Bases |
+| --- | --- | --- | --- |
+| `IgniteUI` | `igniteui-angular-examples` | Angular | `vnext`, `master` |
+| `IgniteUI` | `igniteui-react-examples` | React | `vnext`, `master` |
+| `IgniteUI` | `igniteui-wc-examples` | WebComponents | `vnext`, `master` |
+| `IgniteUI` | `igniteui-blazor-examples` | Blazor | `vnext`, `master` |
+| `Infragistics` | `winui-samples` | WinUI | `vnext`, `main` |
+| `Infragistics` | `uno-samples` | Uno | `vnext`, `main` |
+
+[`downstream-targets.json`](downstream-targets.json) is authoritative: the workflow matrix and the
+status comment both read it. Update this table whenever it changes.
+
+## Credentials
+
+Each matrix job mints a short-lived installation token from an existing organization GitHub App.
+The token is restricted to the one target repository and to `contents: write` and
+`pull-requests: write`. Both App keys are organization Actions secrets that this repository can
+already read.
+
+| Target owner | App | Secrets |
+| --- | --- | --- |
+| `IgniteUI` | `IgniteUI-GitHub-app` (owned by IgniteUI) | `IGNITEUI_GITHUB_APP_ID`, `IGNITEUI_GITHUB_APP_PRIVATE_KEY` |
+| `Infragistics` | `cross-org-github-app` | `INFRA_APP_ID`, `INFRA_APP_PRIVATE_KEY` |
+
+`IgniteUI-GitHub-app` is not installed in the Infragistics organization, so the Infragistics targets
+need `cross-org-github-app`.
+
+The App installation must include the target repository. On 2026-12-04, a token probe minted write
+tokens with these results:
+
+| Repository | IgniteUI-GitHub-app | cross-org-github-app |
+| --- | --- | --- |
+| `igniteui-angular-examples` | yes | yes |
+| `igniteui-react-examples` | yes | yes |
+| `igniteui-wc-examples` | yes | yes |
+| `igniteui-blazor-examples` | yes | no |
+| `uno-samples` | no | yes |
+| `winui-samples` | no | yes |
+
+Each organization's owners control which repositories its installation covers:
+**Organization settings > GitHub Apps > *App* > Configure > Repository access**. When adding a
+target repository, add it to the installation of the App that the workflow uses for that owner.
+
+## Repository settings for auto-merge
+
+`gh pr merge --auto` merges immediately when nothing blocks a peer. When required checks or reviews
+are pending, it needs the downstream repository's **Settings > General > Allow auto-merge**.
+Without that setting, the run reports `enabling auto-merge failed` for that peer.
+
+The IgniteUI repositories' `vnext` and `master` branches require an approving review, and the
+React and Web Components branches also require `build`. The App cannot approve its own PRs, so each
+peer still waits for one human approval. The status comment links to each peer for that click.
+
+## Validate
+
+Open a same-repository test PR that changes one sample's JSON, then:
+
+1. Confirm that each target whose emitted output changes gets one peer per base, authored by the
+   App bot, and that unaffected targets get no branch.
+2. Push another commit and confirm that the same peers update instead of being duplicated.
+3. Add `no-downstream-sync` and confirm that the peers close. Remove it and confirm that they
+   come back.
+4. Close the test PR without merging and confirm that the peers close and their branches are
+   deleted. Reopen it, merge it, and confirm that the staging peers get auto-merge.
+5. Add `promote-to-production` and confirm that the production peers get auto-merge. Remove it
+   before they merge and confirm that auto-merge is cancelled.
+6. Confirm that the status comment on the upstream PR reflects each step.
+
+`workflow_dispatch` takes an upstream PR number and reconciles it exactly as a PR event would. It
+writes real downstream branches and PRs.

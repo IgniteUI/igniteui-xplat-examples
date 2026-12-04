@@ -1,81 +1,126 @@
 name: Sync downstream pull requests
 
-# One PR update fans out to the web repositories' two independently mergeable base branches and
-# the native repositories' current main branches.
-# Automatic pull-request synchronization remains disabled until the GitHub App is installed and the
-# DOWNSTREAM_SYNC_APP_ID variable and DOWNSTREAM_SYNC_APP_PRIVATE_KEY secret are configured. Restore
-# the pull_request trigger below after completing .github/DOWNSTREAM_SYNC_APP.md.
+# Mirrors each same-repository upstream PR into peer PRs in every downstream sample repository:
+# one against its staging base (vnext) and one against its production base (master/main). Only
+# samples whose emitted output changes are written (see `impact` in tooling/src/cli.mjs).
+#
+# Lifecycle, driven from the upstream PR (see .github/DOWNSTREAM_SYNC_APP.md):
+#   open PR                      -> peers are created/refreshed on every push
+#   upstream PR merged           -> staging peers are set to auto-merge
+#   + `promote-to-production`    -> production peers are set to auto-merge (once merged upstream)
+#   `no-downstream-sync` label   -> all open peers are closed
+#   closed without merging       -> all open peers are closed
+# Downstream required checks and reviews still gate every merge.
+#
+# Every run reconciles from the PR's current state rather than the triggering event, so a run that
+# concurrency cancels is always superseded by one that does the complete job.
 on:
-  # pull_request:
-  #   types: [opened, reopened, synchronize, ready_for_review]
-  #   paths:
-  #     - 'samples/**/*.json'
-  #     - 'code-gen-library/**'
-  #     - 'editor-templates/**'
-  #     - 'config.json'
-  #     - 'tooling/**'
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, closed]
+    paths:
+      - 'samples/**/*.json'
+      - 'code-gen-library/**'
+      - 'editor-templates/**'
+      - 'config.json'
+      - 'tooling/**'
   workflow_dispatch:
     inputs:
-      branch:
-        description: Upstream branch to synchronize
-        required: true
-      base_sha:
-        description: Upstream base commit used to find altered samples
+      pr:
+        description: Upstream pull request number to reconcile
         required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: downstream-sync-${{ github.event.pull_request.number || inputs.branch || github.ref }}
+  group: downstream-sync-${{ github.event.pull_request.number || inputs.pr }}
   cancel-in-progress: true
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      close_reason: ${{ steps.plan.outputs.close_reason }}
+      promote: ${{ steps.plan.outputs.promote }}
+      number: ${{ steps.plan.outputs.number }}
+      head_sha: ${{ steps.plan.outputs.head_sha }}
+      head_ref: ${{ steps.plan.outputs.head_ref }}
+      base_sha: ${{ steps.plan.outputs.base_sha }}
+      title: ${{ steps.plan.outputs.title }}
+      targets: ${{ steps.plan.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge ref of a closed PR may no longer exist; the head commit always does.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Decide what to reconcile
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+        run: |
+          set -euo pipefail
+          pr_json=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          has_label() { jq -e --arg l "$1" 'any(.labels[]; .name == $l)' <<<"$pr_json" >/dev/null; }
+          head_repo=$(jq -r '.head.repo.full_name // ""' <<<"$pr_json")
+          state=$(jq -r .state <<<"$pr_json")
+          merged=$(jq -r .merged <<<"$pr_json")
+          close_reason=""
+          if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
+            mode=skip   # fork PRs cannot use the App keys
+          elif [[ "$EVENT_ACTION" == labeled || "$EVENT_ACTION" == unlabeled ]] &&
+               [[ "$EVENT_LABEL" != no-downstream-sync && "$EVENT_LABEL" != promote-to-production ]]; then
+            mode=skip   # unrelated label
+          elif has_label no-downstream-sync; then
+            mode=close; close_reason=opt-out
+          elif [ "$state" = open ]; then
+            # Promotion only acts after the upstream merge; on an open PR the label is recorded intent.
+            if [ "$EVENT_LABEL" = promote-to-production ]; then mode=skip; else mode=sync; fi
+          elif [ "$merged" = true ]; then
+            mode=merged
+          else
+            mode=close; close_reason=closed
+          fi
+          promote=false; if has_label promote-to-production; then promote=true; fi
+          echo "PR #$PR state=$state merged=$merged -> mode=$mode promote=$promote"
+          {
+            echo "mode=$mode"
+            echo "close_reason=$close_reason"
+            echo "promote=$promote"
+            echo "number=$PR"
+            echo "head_sha=$(jq -r .head.sha <<<"$pr_json")"
+            echo "head_ref=$(jq -r .head.ref <<<"$pr_json")"
+            echo "base_sha=$(jq -r .base.sha <<<"$pr_json")"
+            delimiter="title_$(openssl rand -hex 8)"
+            echo "title<<$delimiter"
+            jq -r .title <<<"$pr_json"
+            echo "$delimiter"
+            echo "targets=$(jq -c . .github/downstream-targets.json)"
+          } >> "$GITHUB_OUTPUT"
+
   sync:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: plan
+    if: needs.plan.outputs.mode != 'skip'
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    environment: downstream-sync
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: Angular
-            owner: IgniteUI
-            repository_name: igniteui-angular-examples
-            repository: IgniteUI/igniteui-angular-examples
-            bases: vnext,master
-          - platform: React
-            owner: IgniteUI
-            repository_name: igniteui-react-examples
-            repository: IgniteUI/igniteui-react-examples
-            bases: vnext,master
-          - platform: WebComponents
-            owner: IgniteUI
-            repository_name: igniteui-wc-examples
-            repository: IgniteUI/igniteui-wc-examples
-            bases: vnext,master
-          - platform: Blazor
-            owner: IgniteUI
-            repository_name: igniteui-blazor-examples
-            repository: IgniteUI/igniteui-blazor-examples
-            bases: vnext,master
-          - platform: WinUI
-            owner: Infragistics
-            repository_name: winui-samples
-            repository: Infragistics/winui-samples
-            bases: main
-          - platform: Uno
-            owner: Infragistics
-            repository_name: uno-samples
-            repository: Infragistics/uno-samples
-            bases: main
-
+        include: ${{ fromJSON(needs.plan.outputs.targets) }}
+    env:
+      MODE: ${{ needs.plan.outputs.mode }}
     steps:
       - name: Checkout upstream pull request
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.branch }}
+          ref: ${{ needs.plan.outputs.head_sha }}
           fetch-depth: 0
 
       - name: Use Node.js 24.x
@@ -86,29 +131,76 @@ jobs:
           cache-dependency-path: tooling/package-lock.json
 
       - name: Install and build the exporter
+        if: env.MODE != 'close'
         working-directory: tooling
         run: |
           npm ci
           npm run build
 
+      # IgniteUI targets use IgniteUI-GitHub-app; Infragistics targets use cross-org-github-app.
       - name: Create downstream GitHub App token
         id: downstream-token
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.DOWNSTREAM_SYNC_APP_ID }}
-          private-key: ${{ secrets.DOWNSTREAM_SYNC_APP_PRIVATE_KEY }}
+          app-id: ${{ matrix.owner == 'Infragistics' && secrets.INFRA_APP_ID || secrets.IGNITEUI_GITHUB_APP_ID }}
+          private-key: ${{ matrix.owner == 'Infragistics' && secrets.INFRA_APP_PRIVATE_KEY || secrets.IGNITEUI_GITHUB_APP_PRIVATE_KEY }}
           owner: ${{ matrix.owner }}
           repositories: ${{ matrix.repository_name }}
           permission-contents: write
           permission-pull-requests: write
 
-      - name: Create or update staging and production peers
+      - name: Reconcile staging and production peers
         env:
           GH_TOKEN: ${{ steps.downstream-token.outputs.token }}
-          UPSTREAM_BRANCH: ${{ github.event.pull_request.head.ref || inputs.branch }}
-          UPSTREAM_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-          UPSTREAM_PR: ${{ github.event.pull_request.number }}
-          DOWNSTREAM_REPOSITORY: ${{ matrix.repository }}
+          CLOSE_REASON: ${{ needs.plan.outputs.close_reason }}
+          PROMOTE: ${{ needs.plan.outputs.promote }}
+          UPSTREAM_REPOSITORY: ${{ github.repository }}
+          UPSTREAM_PR: ${{ needs.plan.outputs.number }}
+          UPSTREAM_BRANCH: ${{ needs.plan.outputs.head_ref }}
+          UPSTREAM_BASE_SHA: ${{ needs.plan.outputs.base_sha }}
+          UPSTREAM_TITLE: ${{ needs.plan.outputs.title }}
+          DOWNSTREAM_REPOSITORY: ${{ matrix.owner }}/${{ matrix.repository_name }}
           PLATFORM: ${{ matrix.platform }}
-          DOWNSTREAM_BASES: ${{ matrix.bases }}
+          STAGING_BASE: ${{ matrix.staging }}
+          PRODUCTION_BASE: ${{ matrix.production }}
+          STATUS_FILE: ${{ runner.temp }}/peer-status-${{ matrix.platform }}.json
         run: node tooling/src/sync-downstream.mjs
+
+      - name: Upload peer status
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: peer-status-${{ matrix.platform }}
+          path: ${{ runner.temp }}/peer-status-${{ matrix.platform }}.json
+          if-no-files-found: ignore
+
+  report:
+    needs: [plan, sync]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.mode != 'skip'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge ref of a closed PR may no longer exist; the head commit always does.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Collect peer status
+        uses: actions/download-artifact@v8
+        with:
+          pattern: peer-status-*
+          path: ${{ runner.temp }}/peer-status
+          merge-multiple: true
+
+      - name: Update the downstream status comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_REPOSITORY: ${{ github.repository }}
+          UPSTREAM_PR: ${{ needs.plan.outputs.number }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          PROMOTE: ${{ needs.plan.outputs.promote }}
+          STATUS_DIR: ${{ runner.temp }}/peer-status
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tooling/src/report-downstream.mjs
