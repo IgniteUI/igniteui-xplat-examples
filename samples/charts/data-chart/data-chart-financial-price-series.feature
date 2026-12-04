@@ -1,6 +1,10 @@
 # Candlestick FinancialPriceSeries over Stock2Years: one OHLC candle per month, a label for every month (interval 1).
 # Month names repeat across the two years, so each candle is addressed by its label and which occurrence of that label it is.
+Given the sample does not alter its data's casing
 When we are talking about the axis with name xAxis
+# Every month gets a label in a ~30px slot. Windows Forms measures text with padding (about 7px at 11px Verdana),
+# so the labels are set to 8px Verdana everywhere, the largest size whose labels fit their slots there too.
+And this axis has label font 'Verdana' with size 8
 Then this axis will have labels visible with these values: 2020, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC, 2021, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV, DEC
 When we are talking about the series with name series1
 Then this series shapes will match these plotted OHLC values at repeated category labels:

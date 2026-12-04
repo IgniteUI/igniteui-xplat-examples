@@ -55,13 +55,12 @@
       "type": "GeographicMap",
       "name": "map",
       "zoomable": true,
-      "$setInCode": { "backgroundContent": ["webComponents", "react", "angular", "blazor"] },
+      "$setInCode": { "backgroundContent": [ "webComponents", "react", "angular", "blazor" ] },
       "backgroundContent": {
         "type": "AzureMapsImagery",
         "name": "azureImagery",
-        "apiKey": "REPLACE_WITH_AZURE_KEY",
         "imageryStyle": "Satellite"
-      }      
+      }
     }
   },
   "modules": [
@@ -70,5 +69,9 @@
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule",
     "maps/AzureMapsImageryModule"
-  ]
+  ],
+  "sampleTesting": {
+    "enabled": false,
+    "reason": "Azure Maps tile imagery needs a live subscription key; the sample expects the user to add a key so no tiles can load"
+  }
 }

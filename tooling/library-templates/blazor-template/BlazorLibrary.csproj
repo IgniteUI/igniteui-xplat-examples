@@ -11,7 +11,7 @@
     <Content Include="**/*.js" />
     <Content Include="**/*.css" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.1" />
-    <PackageReference Include="IgniteUI.Blazor.Trial" Version="25.2.104" />
+    <PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.16-beta.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
   </ItemGroup>
 </Project>
