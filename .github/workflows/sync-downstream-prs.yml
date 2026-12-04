@@ -21,20 +21,19 @@ name: Sync downstream pull requests
 # There is deliberately no `paths` filter: GitHub evaluates it against the PR's net diff, so a push
 # that reverts the PR's last sample change would never trigger the run that closes the emptied
 # peers. The plan job skips PRs that touch no generator input and have no peers to reconcile.
+#
+# There is deliberately no workflow_dispatch: this job runs the PR's code with the App keys, and a
+# manual dispatch would run it in the default branch's context, where it could poison caches that
+# default-branch runs restore. Re-run a reconcile by adding or removing a label instead.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, closed]
-  workflow_dispatch:
-    inputs:
-      pr:
-        description: Upstream pull request number to reconcile
-        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: downstream-sync-${{ github.event.pull_request.number || inputs.pr }}
+  group: downstream-sync-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -60,13 +59,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           # The merge ref of a closed PR may no longer exist; the head commit always does.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Decide what to reconcile
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PR: ${{ github.event.pull_request.number }}
           EVENT_ACTION: ${{ github.event.action }}
           EVENT_LABEL: ${{ github.event.label.name }}
         run: |
@@ -206,7 +205,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           # The merge ref of a closed PR may no longer exist; the head commit always does.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Collect peer status
         uses: actions/download-artifact@v8

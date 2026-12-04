@@ -143,5 +143,5 @@ Open a same-repository test PR that changes one sample's JSON, then:
    before they merge and confirm that auto-merge is cancelled.
 6. Confirm that the status comment on the upstream PR reflects each step.
 
-`workflow_dispatch` takes an upstream PR number and reconciles it exactly as a PR event would. It
-writes real downstream branches and PRs.
+There is no manual dispatch: it would run PR code in the default branch's context (CodeQL
+`actions/cache-poisoning`). To re-run a reconcile, add or remove any label on the upstream PR.
