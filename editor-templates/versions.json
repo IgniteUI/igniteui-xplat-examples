@@ -1,0 +1,146 @@
+{
+  "Angular": {
+    "staging": {
+      "igniteui-angular": "22.0.2",
+      "igniteui-angular-charts": "22.0.0",
+      "igniteui-angular-core": "22.0.0",
+      "igniteui-angular-dashboards": "22.0.0",
+      "igniteui-angular-data-grids": "22.0.0",
+      "igniteui-angular-excel": "22.0.0",
+      "igniteui-angular-gauges": "22.0.0",
+      "igniteui-angular-inputs": "22.0.0",
+      "igniteui-angular-layouts": "22.0.0",
+      "igniteui-angular-maps": "22.0.0",
+      "igniteui-angular-spreadsheet": "22.0.0",
+      "igniteui-angular-spreadsheet-chart-adapter": "22.0.0",
+      "igniteui-theming": "20.0.0",
+      "igniteui-webcomponents": "7.2.4"
+    },
+    "production": {
+      "igniteui-angular": "22.0.2",
+      "igniteui-angular-charts": "22.0.0",
+      "igniteui-angular-core": "22.0.0",
+      "igniteui-angular-dashboards": "22.0.0",
+      "igniteui-angular-data-grids": "22.0.0",
+      "igniteui-angular-excel": "22.0.0",
+      "igniteui-angular-gauges": "22.0.0",
+      "igniteui-angular-inputs": "22.0.0",
+      "igniteui-angular-layouts": "22.0.0",
+      "igniteui-angular-maps": "22.0.0",
+      "igniteui-angular-spreadsheet": "22.0.0",
+      "igniteui-angular-spreadsheet-chart-adapter": "22.0.0",
+      "igniteui-theming": "20.0.0",
+      "igniteui-webcomponents": "7.2.4"
+    }
+  },
+  "React": {
+    "staging": {
+      "igniteui-dockmanager": "^2.3.0",
+      "igniteui-react": "19.11.0",
+      "igniteui-react-charts": "19.6.0",
+      "igniteui-react-core": "19.6.0",
+      "igniteui-react-dashboards": "19.6.0",
+      "igniteui-react-data-grids": "19.6.0",
+      "igniteui-react-datasources": "19.6.0",
+      "igniteui-react-excel": "19.6.0",
+      "igniteui-react-gauges": "19.6.0",
+      "igniteui-react-grids": "19.11.0",
+      "igniteui-react-inputs": "19.6.0",
+      "igniteui-react-layouts": "19.6.0",
+      "igniteui-react-maps": "19.6.0",
+      "igniteui-react-spreadsheet": "19.6.0",
+      "igniteui-react-spreadsheet-chart-adapter": "19.6.0",
+      "igniteui-webcomponents": "~7.5.0"
+    },
+    "production": {
+      "igniteui-dockmanager": "^2.3.0",
+      "igniteui-react": "19.11.0",
+      "igniteui-react-charts": "19.6.0",
+      "igniteui-react-core": "19.6.0",
+      "igniteui-react-dashboards": "19.6.0",
+      "igniteui-react-data-grids": "19.6.0",
+      "igniteui-react-datasources": "19.6.0",
+      "igniteui-react-excel": "19.6.0",
+      "igniteui-react-gauges": "19.6.0",
+      "igniteui-react-grids": "19.11.0",
+      "igniteui-react-inputs": "19.6.0",
+      "igniteui-react-layouts": "19.6.0",
+      "igniteui-react-maps": "19.6.0",
+      "igniteui-react-spreadsheet": "19.6.0",
+      "igniteui-react-spreadsheet-chart-adapter": "19.6.0",
+      "igniteui-webcomponents": "~7.5.0"
+    }
+  },
+  "WebComponents": {
+    "staging": {
+      "igniteui-webcomponents": "7.5.0",
+      "igniteui-webcomponents-charts": "7.1.0",
+      "igniteui-webcomponents-core": "7.1.0",
+      "igniteui-webcomponents-dashboards": "7.1.0",
+      "igniteui-webcomponents-data-grids": "7.1.0",
+      "igniteui-webcomponents-datasources": "7.1.0",
+      "igniteui-webcomponents-excel": "7.1.0",
+      "igniteui-webcomponents-gauges": "7.1.0",
+      "igniteui-webcomponents-grids": "^7.4.0",
+      "igniteui-webcomponents-inputs": "7.1.0",
+      "igniteui-webcomponents-layouts": "7.1.0",
+      "igniteui-webcomponents-maps": "7.1.0",
+      "igniteui-webcomponents-spreadsheet": "7.1.0",
+      "igniteui-webcomponents-spreadsheet-chart-adapter": "7.1.0"
+    },
+    "production": {
+      "igniteui-webcomponents": "7.5.0",
+      "igniteui-webcomponents-charts": "7.1.0",
+      "igniteui-webcomponents-core": "7.1.0",
+      "igniteui-webcomponents-dashboards": "7.1.0",
+      "igniteui-webcomponents-data-grids": "7.1.0",
+      "igniteui-webcomponents-datasources": "7.1.0",
+      "igniteui-webcomponents-excel": "7.1.0",
+      "igniteui-webcomponents-gauges": "7.1.0",
+      "igniteui-webcomponents-grids": "^7.4.0",
+      "igniteui-webcomponents-inputs": "7.1.0",
+      "igniteui-webcomponents-layouts": "7.1.0",
+      "igniteui-webcomponents-maps": "7.1.0",
+      "igniteui-webcomponents-spreadsheet": "7.1.0",
+      "igniteui-webcomponents-spreadsheet-chart-adapter": "7.1.0"
+    }
+  },
+  "Blazor": {
+    "staging": {
+      "IgniteUI.Blazor.Trial": "26.2.14-rc.0"
+    },
+    "production": {
+      "IgniteUI.Blazor.Trial": "26.1.98"
+    }
+  },
+  "WinUI": {
+    "staging": {
+      "Infragistics.WinUI.Charts.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Core.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Dashboards.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.DataGrid.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.DataVisualization.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Gauges.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Inputs.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Layouts.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Maps.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.SkiaSharp.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.Sparkline.Trial": "26.2.1000-beta.3",
+      "Infragistics.WinUI.TreeMap.Trial": "26.2.1000-beta.3"
+    },
+    "production": {
+      "Infragistics.WinUI.Charts.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Core.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Dashboards.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.DataGrid.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.DataVisualization.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Gauges.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Inputs.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Layouts.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Maps.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.SkiaSharp.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.Sparkline.Trial": "26.1.1000-alpha.24",
+      "Infragistics.WinUI.TreeMap.Trial": "26.1.1000-alpha.24"
+    }
+  }
+}

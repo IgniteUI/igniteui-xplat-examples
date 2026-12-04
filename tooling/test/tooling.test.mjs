@@ -668,3 +668,82 @@ test('includes referenced data classes in a standalone Blazor dashboard sample',
     assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /class RetailSalesPerformanceDataLDSItem/);
     assert.equal(emitted.files['LibraryManager.cs'], undefined);
 });
+
+test('rewrites product package versions for a channel and rejects undeclared product packages', async () => {
+    const { applyChannelVersions, channelVersionsFor } = await import('../src/channel-versions.mjs');
+    const versions = { 'igniteui-react-core': '19.6.0', 'IgniteUI.Blazor.Trial': '26.1.98' };
+    const packageJson = '{\n  "name": "igniteui-sample",\n  "dependencies": {\n' +
+        '    "igniteui-react-core": "19.6.0-beta.2",\n    "react": "^19.3.0"\n  }\n}\n';
+    assert.equal(applyChannelVersions('package.json', packageJson, versions, 'React production'),
+        packageJson.replace('19.6.0-beta.2', '19.6.0'));
+    const csproj = '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.16-beta.0" />\n' +
+        '<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.1" />';
+    assert.equal(applyChannelVersions('BlazorClientApp.csproj', csproj, versions, 'Blazor production'),
+        csproj.replace('26.2.16-beta.0', '26.1.98'));
+    assert.equal(applyChannelVersions('src/index.tsx', '"igniteui-react-core": "x"', versions, 'React'),
+        '"igniteui-react-core": "x"');
+    assert.throws(() => applyChannelVersions('package.json', '{ "igniteui-react-maps": "1.0.0" }', versions,
+        'React production'), /no version for igniteui-react-maps/);
+
+    // An undeclared platform gets an empty table: fine for files without product packages only.
+    const map = { React: { staging: versions, production: versions } };
+    assert.deepEqual(channelVersionsFor(map, 'Uno', 'production'), {});
+    assert.equal(applyChannelVersions('Sample.xaml', '<Grid />', channelVersionsFor(map, 'Uno', 'staging'), 'Uno'),
+        '<Grid />');
+    assert.throws(() => applyChannelVersions('Sample.csproj',
+        '<PackageReference Include="Infragistics.Uno.Core.Trial" Version="1.0.0" />', {}, 'Uno staging'),
+    /no version for Infragistics.Uno.Core.Trial/);
+    assert.throws(() => channelVersionsFor(map, 'React', 'beta'), /unknown channel 'beta'/);
+    assert.throws(() => channelVersionsFor(null, 'React', 'staging'), /versions.json is required/);
+});
+
+test('a version change in one channel impacts only that channel', async () => {
+    const { applyChannelVersions } = await import('../src/channel-versions.mjs');
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-channel-impact-test-'));
+    const write = (relative, content) => {
+        const file = path.join(workspace, relative);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, content);
+    };
+    try {
+        write('base-samples/group/one.json', '{}');
+        write('head-samples/group/one.json', '{}');
+        const project = '{ "dependencies": { "igniteui-react-core": "0.0.0" } }';
+        write('base-output/group/one/package.json', project);
+        write('head-output/group/one/package.json', project);
+        const base = { staging: { 'igniteui-react-core': '1.0.0' }, production: { 'igniteui-react-core': '1.0.0' } };
+        const head = { staging: { 'igniteui-react-core': '2.0.0' }, production: { 'igniteui-react-core': '1.0.0' } };
+        const changes = channel => compareOutputTrees({
+            baseOutput: path.join(workspace, 'base-output'),
+            headOutput: path.join(workspace, 'head-output'),
+            baseSamples: path.join(workspace, 'base-samples'),
+            headSamples: path.join(workspace, 'head-samples'),
+            baseTransform: (relative, content) => applyChannelVersions(relative, content, base[channel], 'base'),
+            headTransform: (relative, content) => applyChannelVersions(relative, content, head[channel], 'head'),
+        });
+        assert.deepEqual(changes('staging'), [{ sample: 'group/one.json', folder: 'group/one', kind: 'modified' }]);
+        assert.deepEqual(changes('production'), []);
+    } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+    }
+});
+
+test('exports a sample with the product versions of the requested channel', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-channel-export-test-'));
+    const map = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'editor-templates', 'versions.json'), 'utf8'));
+    try {
+        for (const channel of ['staging', 'production']) {
+            execFileSync(process.execPath, [CLI, 'export', '--platform=Blazor',
+                '--source=../samples/gauges/linear-gauge/needle.json', `--output=${output}/${channel}`,
+                '--clean', `--channel=${channel}`], { cwd: ROOT, stdio: 'pipe' });
+            const csproj = fs.readFileSync(
+                path.join(output, channel, 'gauges/linear-gauge/needle/BlazorClientApp.csproj'), 'utf8');
+            assert.match(csproj, new RegExp(`Include="IgniteUI.Blazor.Trial" Version="${
+                map.Blazor[channel]['IgniteUI.Blazor.Trial'].replace(/\./g, '\.')}"`));
+            // An emission-empty template file (no event scripts) is not written.
+            assert.equal(fs.existsSync(path.join(output, channel, 'gauges/linear-gauge/needle/wwwroot/events.js')), false);
+        }
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});

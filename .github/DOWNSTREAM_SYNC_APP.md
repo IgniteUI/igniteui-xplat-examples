@@ -56,6 +56,27 @@ PRs from forks cannot read the App keys and are skipped.
 [`downstream-targets.json`](downstream-targets.json) is authoritative: the workflow matrix and the
 status comment both read it. Update this table whenever it changes.
 
+## Product versions per channel
+
+Upstream owns the whole sample folder, including its project files. Staging and production can ship
+different product package versions, so
+[`editor-templates/versions.json`](../editor-templates/versions.json) declares, for each platform
+and channel (`staging` for `vnext`, `production` for `master`/`main`), the version of every product
+package (`igniteui-*`, `IgniteUI.*`, `Infragistics.*`) a generated project can name. The sync
+exports each base with `--channel`, which rewrites those versions in `package.json` and `.csproj`
+files.
+
+- **Coverage is strict.** A written project file that names a product package missing from the
+  channel's table fails the export, so a template cannot leak an undeclared (for example
+  pre-release) version into a channel.
+- **Bumps are upstream PRs.** Edit the channel's versions in `versions.json`. The impact step
+  compares each channel separately, so a production-only bump opens production peers only.
+- **Template versions are what our CI builds.** Keep them equal to staging unless staging uses a
+  build that is not publicly resolvable. Blazor staging currently pins `26.2.14-rc.0`, which exists
+  only in the Blazor repository's local feed. The Blazor template therefore keeps the newest public
+  build.
+- Uno's source overlay writes no project files, so Uno declares no versions.
+
 ## Credentials
 
 Each matrix job mints a short-lived installation token from an existing organization GitHub App.
