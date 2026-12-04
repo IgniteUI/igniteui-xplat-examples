@@ -6,7 +6,7 @@
       "height": "80px",
       "width": "400px",
       "minimumValue": 0,
-      "value": 55,
+      "value": 50,
       "maximumValue": 100,
       "interval": 10,
       "labelInterval": 10,
