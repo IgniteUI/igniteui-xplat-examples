@@ -14,15 +14,13 @@ name: Sync downstream pull requests
 #
 # Every run reconciles from the PR's current state rather than the triggering event, so a run that
 # concurrency cancels is always superseded by one that does the complete job.
+#
+# There is deliberately no `paths` filter: GitHub evaluates it against the PR's net diff, so a push
+# that reverts the PR's last sample change would never trigger the run that closes the emptied
+# peers. The plan job skips PRs that touch no generator input and have no peers to reconcile.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, closed]
-    paths:
-      - 'samples/**/*.json'
-      - 'code-gen-library/**'
-      - 'editor-templates/**'
-      - 'config.json'
-      - 'tooling/**'
   workflow_dispatch:
     inputs:
       pr:
@@ -41,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: read
       pull-requests: read
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
@@ -72,9 +71,19 @@ jobs:
           head_repo=$(jq -r '.head.repo.full_name // ""' <<<"$pr_json")
           state=$(jq -r .state <<<"$pr_json")
           merged=$(jq -r .merged <<<"$pr_json")
+          # Generator inputs: sample JSON, the code-gen library, templates, platform config, tooling.
+          in_scope=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' |
+            grep -cE '^(samples/.*\.json$|code-gen-library/|editor-templates/|config\.json$|tooling/)' || true)
+          # The status comment exists once peers have been created, so its presence means there may
+          # be peers to refresh or close even when the PR no longer touches any generator input.
+          marker='<!-- downstream-sync-status -->'
+          has_peers=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --jq '.[].body' |
+            awk -v m="$marker" 'index($0, m) == 1 { found = 1 } END { if (found) print "yes" }')
           close_reason=""
           if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
             mode=skip   # fork PRs cannot use the App keys
+          elif [ "$in_scope" = 0 ] && [ -z "$has_peers" ]; then
+            mode=skip   # nothing generated changes and no peers exist
           elif [[ "$EVENT_ACTION" == labeled || "$EVENT_ACTION" == unlabeled ]] &&
                [[ "$EVENT_LABEL" != no-downstream-sync && "$EVENT_LABEL" != promote-to-production ]]; then
             mode=skip   # unrelated label
@@ -89,7 +98,7 @@ jobs:
             mode=close; close_reason=closed
           fi
           promote=false; if has_label promote-to-production; then promote=true; fi
-          echo "PR #$PR state=$state merged=$merged -> mode=$mode promote=$promote"
+          echo "PR #$PR state=$state merged=$merged in_scope_files=$in_scope has_peers=${has_peers:+yes} -> mode=$mode promote=$promote"
           {
             echo "mode=$mode"
             echo "close_reason=$close_reason"
