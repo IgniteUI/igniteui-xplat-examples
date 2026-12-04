@@ -108,9 +108,11 @@ npx playwright install chromium
 node run.mjs --samples --filter=gauges/linear-gauge
 ```
 
-Uno source emission deliberately uses the WinUI-compatible renderer output but not its project
-files. Downstream sync overlays that XAML/C# into a genuine `Uno.Sdk` shell cloned from
-`Infragistics/uno-samples`; the manual self-hosted job is the supported Uno compile path.
+Uno samples are emitted whole from `editor-templates/Uno`, like every other platform: the
+WinUI-compatible XAML/C# inside a `Uno.Sdk` project. The projects use central package management,
+so they build inside `Infragistics/uno-samples`, whose root `global.json` and
+`Directory.Packages.props` pin the Uno.Sdk and package versions. The manual self-hosted job is the
+supported Uno compile path.
 
 Expand every JSON snippet in a Markdown tree. Output retains the input paths below one directory
 per platform:

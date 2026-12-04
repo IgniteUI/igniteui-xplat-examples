@@ -668,3 +668,195 @@ test('includes referenced data classes in a standalone Blazor dashboard sample',
     assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /class RetailSalesPerformanceDataLDSItem/);
     assert.equal(emitted.files['LibraryManager.cs'], undefined);
 });
+
+test('rewrites product package versions for a channel and rejects undeclared product packages', async () => {
+    const { applyChannelVersions, channelVersionsFor } = await import('../src/channel-versions.mjs');
+    const versions = { 'igniteui-react-core': '19.6.0', 'IgniteUI.Blazor.Trial': '26.1.98' };
+    const packageJson = '{\n  "name": "igniteui-sample",\n  "dependencies": {\n' +
+        '    "igniteui-react-core": "19.6.0-beta.2",\n    "react": "^19.3.0"\n  }\n}\n';
+    assert.equal(applyChannelVersions('package.json', packageJson, versions, 'React production'),
+        packageJson.replace('19.6.0-beta.2', '19.6.0'));
+    const csproj = '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.16-beta.0" />\n' +
+        '<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.1" />';
+    assert.equal(applyChannelVersions('BlazorClientApp.csproj', csproj, versions, 'Blazor production'),
+        csproj.replace('26.2.16-beta.0', '26.1.98'));
+    assert.equal(applyChannelVersions('src/index.tsx', '"igniteui-react-core": "x"', versions, 'React'),
+        '"igniteui-react-core": "x"');
+    assert.throws(() => applyChannelVersions('package.json', '{ "igniteui-react-maps": "1.0.0" }', versions,
+        'React production'), /no version for igniteui-react-maps/);
+
+    // An undeclared platform gets an empty table: fine for files without product packages only.
+    const map = { React: { staging: versions, production: versions } };
+    assert.deepEqual(channelVersionsFor(map, 'Uno', 'production'), {});
+    assert.equal(applyChannelVersions('Sample.xaml', '<Grid />', channelVersionsFor(map, 'Uno', 'staging'), 'Uno'),
+        '<Grid />');
+    assert.throws(() => applyChannelVersions('Sample.csproj',
+        '<PackageReference Include="Infragistics.Uno.Core.Trial" Version="1.0.0" />', {}, 'Uno staging'),
+    /no version for Infragistics.Uno.Core.Trial/);
+    assert.throws(() => channelVersionsFor(map, 'React', 'beta'), /unknown channel 'beta'/);
+    assert.throws(() => channelVersionsFor(null, 'React', 'staging'), /versions.json is required/);
+});
+
+test('version-only differences do not impact downstream emission', async () => {
+    const { withoutDependencyVersions } = await import('../src/version-guard.mjs');
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-version-only-impact-test-'));
+    const write = (relative, content) => {
+        const file = path.join(workspace, relative);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, content);
+    };
+    try {
+        for (const sample of ['bumped', 'scripted', 'csproj']) {
+            write(`base-samples/group/${sample}.json`, '{}');
+            write(`head-samples/group/${sample}.json`, '{}');
+        }
+        write('base-output/group/bumped/package.json', '{ "dependencies": { "igniteui-react-core": "19.6.0-beta.2", "vite": "^7.1.9" } }');
+        write('head-output/group/bumped/package.json', '{ "dependencies": { "igniteui-react-core": "19.6.0", "vite": "^8.3.1" } }');
+        write('base-output/group/scripted/package.json', '{ "scripts": { "start": "vite" }, "dependencies": { "a": "1.0.0" } }');
+        write('head-output/group/scripted/package.json', '{ "scripts": { "start": "vite --open" }, "dependencies": { "a": "2.0.0" } }');
+        write('base-output/group/csproj/App.csproj', '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.1.98" />');
+        write('head-output/group/csproj/App.csproj', '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.16-beta.0" />');
+        const changes = transform => compareOutputTrees({
+            baseOutput: path.join(workspace, 'base-output'),
+            headOutput: path.join(workspace, 'head-output'),
+            baseSamples: path.join(workspace, 'base-samples'),
+            headSamples: path.join(workspace, 'head-samples'),
+            baseTransform: transform,
+            headTransform: transform,
+        }).map(change => change.sample);
+        assert.deepEqual(changes(withoutDependencyVersions), ['group/scripted.json']);
+        assert.deepEqual(changes(null), ['group/bumped.json', 'group/csproj.json', 'group/scripted.json']);
+    } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+    }
+});
+
+test('detects dependency downgrades, including pre-release and range specs', async () => {
+    const { compareVersions, findDowngrades, parseVersion } = await import('../src/version-guard.mjs');
+    const lower = (a, b) => compareVersions(parseVersion(a), parseVersion(b)) < 0;
+    assert.equal(lower('19.6.0-beta.2', '19.6.0'), true);
+    assert.equal(lower('26.2.14-rc.0', '26.2.16-beta.0'), true);
+    assert.equal(lower('7.1.1-beta.19', '7.1.0'), false);
+    assert.equal(lower('^18.0.24', '^19.3.0'), true);
+    assert.equal(lower('~7.5.0', '7.5.0'), false);
+    assert.equal(lower('10.0.26100.7705', '10.0.26100.7706'), true);
+    assert.equal(lower('1.0.0-alpha.10', '1.0.0-alpha.9'), false);
+
+    const before = JSON.stringify({ dependencies: { 'igniteui-react-core': '19.6.0', react: '^19.3.0', gone: '1.0.0', odd: 'latest' },
+        devDependencies: { '@types/react': '^19.3.0' } });
+    const after = JSON.stringify({ dependencies: { 'igniteui-react-core': '19.6.0-beta.2', react: '^19.3.0', added: '1.0.0', odd: '2.0.0' },
+        devDependencies: { '@types/react': '^18.0.24' } });
+    assert.deepEqual(findDowngrades('sample/package.json', before, after), {
+        downgrades: [
+            { name: 'igniteui-react-core', from: '19.6.0', to: '19.6.0-beta.2' },
+            { name: '@types/react', from: '^19.3.0', to: '^18.0.24' },
+        ],
+        uncomparable: [{ name: 'odd', from: 'latest', to: '2.0.0' }],
+    });
+    assert.deepEqual(findDowngrades('a/BlazorClientApp.csproj',
+        '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.2.14-rc.0" />',
+        '<PackageReference Include="IgniteUI.Blazor.Trial" Version="26.1.98" />').downgrades,
+    [{ name: 'IgniteUI.Blazor.Trial', from: '26.2.14-rc.0', to: '26.1.98' }]);
+});
+
+
+test('a full export regenerates every emitted sample despite an empty impact manifest', () => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-full-export-test-'));
+    const manifest = path.join(workspace, 'impact.json');
+    fs.writeFileSync(manifest, JSON.stringify({
+        version: 1, platforms: { WebComponents: { emissionChanges: [], testingChanges: [] } },
+    }));
+    try {
+        execFileSync(process.execPath, [CLI, 'export', '--platform=WebComponents',
+            `--impact-manifest=${manifest}`, `--output=${workspace}/impact`, '--clean'], { cwd: ROOT, stdio: 'pipe' });
+        assert.equal(fs.existsSync(path.join(workspace, 'impact')), false);
+        execFileSync(process.execPath, [CLI, 'export', '--platform=WebComponents', '--full',
+            `--impact-manifest=${manifest}`, `--output=${workspace}/full`, '--clean', '--quiet'], { cwd: ROOT, stdio: 'pipe' });
+        assert.equal(fs.existsSync(path.join(workspace, 'full/gauges/linear-gauge/needle/src/index.ts')), true);
+        assert.equal(fs.existsSync(path.join(workspace, 'full/charts/category-chart/overview/src/index.ts')), true);
+    } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+    }
+});
+
+test('exports a sample with the product versions of the requested channel', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-channel-export-test-'));
+    const map = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'editor-templates', 'versions.json'), 'utf8'));
+    try {
+        for (const channel of ['staging', 'production']) {
+            execFileSync(process.execPath, [CLI, 'export', '--platform=Blazor',
+                '--source=../samples/gauges/linear-gauge/needle.json', `--output=${output}/${channel}`,
+                '--clean', `--channel=${channel}`], { cwd: ROOT, stdio: 'pipe' });
+            const csproj = fs.readFileSync(
+                path.join(output, channel, 'gauges/linear-gauge/needle/BlazorClientApp.csproj'), 'utf8');
+            assert.match(csproj, new RegExp(`Include="IgniteUI.Blazor.Trial" Version="${
+                map.Blazor[channel]['IgniteUI.Blazor.Trial'].replace(/\./g, '\.')}"`));
+            // An emission-empty template file (no event scripts) is not written.
+            assert.equal(fs.existsSync(path.join(output, channel, 'gauges/linear-gauge/needle/wwwroot/events.js')), false);
+        }
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});
+
+test('rewrites Blazor scripts from the global API to the module API', async () => {
+    const { toModuleScriptApi, withModuleScriptApi } = await import('../src/blazor-script-api.mjs');
+    const global = [
+        '',
+        'igRegisterScript("Cell", (ctx) => {',
+        '    var html = window.igTemplating.html;',
+        '    return html`<b>${ctx.cell.value}</b>`;',
+        '}, false);',
+        'igRegisterScript("Shown", (e) => {',
+        '    el.addEventListener("x", () => {',
+        '    }, false);',
+        '}, true);',
+        '',
+    ].join('\n');
+    assert.equal(toModuleScriptApi(global), [
+        "import { registerScript, html } from './_content/IgniteUI.Blazor/api.js';",
+        '',
+        'registerScript("Cell", (ctx) => {',
+        '    return html`<b>${ctx.cell.value}</b>`;',
+        '});',
+        'registerScript("Shown", (e) => {',
+        '    el.addEventListener("x", () => {',
+        '    }, false);',
+        '}, true);',
+        '',
+    ].join('\n'));
+    const plain = 'igRegisterScript("A", (s, e) => {\n}, false);\n';
+    assert.match(toModuleScriptApi(plain), /^import \{ registerScript \} from/);
+
+    const files = {
+        'wwwroot/events.js': plain,
+        'wwwroot/index.html': '<body>\n    <script src="events.js"></script>\n</body>',
+        'App.razor': '<p />',
+    };
+    const adapted = withModuleScriptApi(files);
+    assert.match(adapted['wwwroot/index.html'], /<script type="module" src="events\.js"><\/script>/);
+    assert.equal(adapted['App.razor'], '<p />');
+    assert.equal(withModuleScriptApi({ 'App.razor': '<p />' })['App.razor'], '<p />');
+    assert.throws(() => withModuleScriptApi({ 'wwwroot/events.js': plain, 'wwwroot/index.html': '<body />' }),
+        /must load events\.js/);
+});
+
+test('Blazor staging exports scripts on the module API; production keeps the global API', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-blazor-scripts-test-'));
+    try {
+        for (const channel of ['staging', 'production']) {
+            execFileSync(process.execPath, [CLI, 'export', '--platform=Blazor',
+                '--source=../samples/maps/geo-map/shape-styling.json', `--output=${output}/${channel}`,
+                '--clean', `--channel=${channel}`], { cwd: ROOT, stdio: 'pipe' });
+        }
+        const read = (channel, file) => fs.readFileSync(
+            path.join(output, channel, 'maps/geo-map/shape-styling/wwwroot', file), 'utf8');
+        assert.match(read('staging', 'events.js'), /^import \{ registerScript \} from '\.\/_content\/IgniteUI\.Blazor\/api\.js';/);
+        assert.doesNotMatch(read('staging', 'events.js'), /igRegisterScript/);
+        assert.match(read('staging', 'index.html'), /<script type="module" src="events\.js">/);
+        assert.match(read('production', 'events.js'), /igRegisterScript\(/);
+        assert.match(read('production', 'index.html'), /<script src="events\.js">/);
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});

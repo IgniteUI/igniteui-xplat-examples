@@ -18,6 +18,8 @@ instead of by merging the whole staging branch.
 | `promote-to-production` removed after merging | Cancel the production peers' pending auto-merge |
 | Labeled `no-downstream-sync` | Close all open peers and delete their branches; removing the label re-syncs |
 | Closed without merging | Close all open peers and delete their branches |
+| Labeled `full-downstream-sync` | Regenerate every emitted sample, not only the samples the PR changes (bulk updates such as a version bump) |
+| Labeled `allow-version-downgrade` | Allow peers to lower a dependency version; otherwise a base that would do so fails |
 
 Merging upstream means staging because a merged sample joins the upstream testing corpus. Production
 waits for an explicit promotion, which can be added before or after the upstream merge but acts only
@@ -55,6 +57,44 @@ PRs from forks cannot read the App keys and are skipped.
 
 [`downstream-targets.json`](downstream-targets.json) is authoritative: the workflow matrix and the
 status comment both read it. Update this table whenever it changes.
+
+## Product versions per channel
+
+Upstream owns the whole sample folder, including its project files. Staging and production can ship
+different product package versions, so
+[`editor-templates/versions.json`](../editor-templates/versions.json) declares, for each platform
+and channel (`staging` for `vnext`, `production` for `master`/`main`), the version of every product
+package (`igniteui-*`, `IgniteUI.*`, `Infragistics.*`) a generated project can name. The sync
+exports each base with `--channel`, which rewrites those versions in `package.json` and `.csproj`
+files.
+
+- **Coverage is strict.** A written project file that names a product package missing from the
+  channel's table fails the export, so a template cannot leak an undeclared (for example
+  pre-release) version into a channel.
+- **Keep `versions.json` equal to what downstream ships.** The impact step ignores differences
+  that are only dependency versions, so a bump opens no downstream PRs by itself. Generated
+  samples use these versions whenever they are regenerated for a content change.
+- **A version bump downstream is its own PR.** To roll a bump out, label the upstream PR
+  `full-downstream-sync`, which regenerates every emitted sample on both bases.
+- **Downgrades fail the sync.** Before pushing a base, the sync compares every dependency in each
+  regenerated `package.json` and `.csproj` with that base. If any version would go down, it
+  doesn't push that base, sets no auto-merge on it, and lists the downgrades in the status
+  comment. This usually means downstream bumped and `versions.json` (or a template) has not caught
+  up. Add `allow-version-downgrade` to the upstream PR to permit an intended downgrade.
+- **Blazor scripts follow each channel's script API.** Staging (vnext) loads scripts through the
+  module API: `registerScript` and `html` imported from `_content/IgniteUI.Blazor/api.js`, with
+  `events.js` loaded as a module. Production (master) uses the global API (`igRegisterScript`).
+  The product generator emits the global API, so a staging export rewrites it
+  (`tooling/src/blazor-script-api.mjs`), exactly as vnext writes its scripts. The public staging
+  package `26.2.16-beta.0` does not ship `api.js`, so staging samples with scripts can't load them
+  until a package that ships it is published. That's preferred to reverting vnext's migration.
+  When master moves to the module API, add `production` to the module-API channels in that file.
+- **Template versions are what our CI builds.** Keep them equal to staging.
+- **Uno declares no versions here.** Uno projects use central package management, so their
+  versions come from the root `Directory.Packages.props` in uno-samples, and the Uno.Sdk version
+  from its root `global.json`. The sync does not write those root files. The Uno template targets
+  the staging stack (net10, Uno 7). Before a Uno production peer is promoted, `main`'s
+  `global.json` must pin Uno.Sdk 7 and its packages must be versions built for it.
 
 ## Credentials
 
