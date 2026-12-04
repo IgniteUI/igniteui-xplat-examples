@@ -67,7 +67,7 @@ export default function Sample() {
     //end bindingFields
 
 //endifdef bindingFields
-//ifdef bindingInit, onInit, contentCode, bindingCode, onViewInit
+//ifdef bindingInit, onInit, contentCode, bindingCode, onViewInit, onViewDestroy
     useEffect(() => {
         //insert bindingInit
         //end bindingInit
@@ -81,9 +81,17 @@ export default function Sample() {
         //end bindingCode
         //insert onViewInit
         //end onViewInit
+//ifdef onViewDestroy
+        // What onViewInit started stops on unmount. React can mount the same component again (StrictMode
+        // does in development), and the effect then starts it again.
+        return () => {
+            //insert onViewDestroy
+            //end onViewDestroy
+        };
+//endifdef onViewDestroy
     }, []);
 
-//endifdef bindingInit, onInit, contentCode, bindingCode, onViewInit
+//endifdef bindingInit, onInit, contentCode, bindingCode, onViewInit, onViewDestroy
     return (
 //ifdef webgrids
         <div className="container sample ig-typography">
