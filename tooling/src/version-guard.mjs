@@ -72,10 +72,27 @@ export function withoutDependencyVersions(relative, content) {
 }
 
 /**
+ * A Blazor script moving from the module API the newer packages provide (`registerScript` imported
+ * from `_content/IgniteUI.Blazor/api.js`) back to the global API (`igRegisterScript`). That reverts
+ * a downstream migration just as a lower package version does, so it is treated as a downgrade.
+ */
+export function findScriptApiDowngrade(before, after) {
+    const usedModuleApi = before.includes('_content/IgniteUI.Blazor/api.js');
+    const usesGlobalApi = /\bigRegisterScript\(/.test(after);
+    return usedModuleApi && usesGlobalApi
+        ? [{ name: 'Blazor script API', from: 'module (api.js registerScript)', to: 'global (igRegisterScript)' }]
+        : [];
+}
+
+/**
  * Dependencies whose version would go down, and those that cannot be compared (a spec that is not
- * a single version, such as `*` or a git URL). Added and removed dependencies are neither.
+ * a single version, such as `*` or a git URL). Added and removed dependencies are neither. For a
+ * Blazor events.js, a script API downgrade (findScriptApiDowngrade).
  */
 export function findDowngrades(relative, before, after) {
+    if (relative.replace(/\\/g, '/').endsWith('wwwroot/events.js')) {
+        return { downgrades: findScriptApiDowngrade(before, after), uncomparable: [] };
+    }
     const old = projectDependencies(relative, before);
     const next = projectDependencies(relative, after);
     const downgrades = [], uncomparable = [];
