@@ -32,7 +32,12 @@
         { "reason": "WinUI has no GeographicHighDensityScatterSeries", "path": "maps\\geo-map\\binding-data-csv.json" },
         { "reason": "WinUI has no GeographicHighDensityScatterSeries", "path": "maps\\geo-map\\type-scatter-density-series.json" },
         { "reason": "supporting shapefile readers are emitted outside Sample, so their map lookups do not resolve", "path": "maps\\geo-map\\binding-multiple-shapes.json" },
-        { "reason": "supporting shapefile readers are emitted outside Sample, so their map lookups do not resolve", "path": "maps\\geo-map\\binding-shp-file.json" }
+        { "reason": "supporting shapefile readers are emitted outside Sample, so their map lookups do not resolve", "path": "maps\\geo-map\\binding-shp-file.json" },
+        { "reason": "not part of the WinUI/Uno V2 samples (removed from uno-samples, aed4571)", "path": "grids\\data-grid\\pager.json" },
+        { "reason": "not part of the WinUI/Uno V2 samples (removed from uno-samples, aed4571)", "path": "grids\\data-grid\\row-grouping.json" },
+        { "reason": "not part of the WinUI/Uno V2 samples (removed from uno-samples, aed4571)", "path": "grids\\data-grid\\row-paging.json" },
+        { "reason": "not part of the WinUI/Uno V2 samples (removed from uno-samples, aed4571)", "path": "maps\\geo-map\\display-heat-imagery.json" },
+        { "reason": "Bing Maps is retired; uno-samples replaced this sample with display-azure-imagery (ceb9c11)", "path": "maps\\geo-map\\display-bing-imagery.json" }
       ]
     },
     {
