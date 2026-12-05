@@ -13,11 +13,11 @@ When we simulate scrolling toolbar action path "AnalyzeMenu" to "ShowCrosshairs"
 When we simulate a click on toolbar action path "AnalyzeMenu, ShowCrosshairs"
 Then the toolbar action "ShowCrosshairs" will be checked
 And this domain chart will have a crosshair layer
-# Series averages of CountryRenewableElectricity: America 393/12 = 32.75, Europe 639/12 = 53.25, China 837/12 = 69.75.
+# Series averages of CountryRenewableElectricity: America 359/11 = 32.64, Europe 599/11 = 54.45, China 703/11 = 63.91.
 When we simulate scrolling toolbar action path "AnalyzeMenu" to "SeriesAvg"
 When we simulate a click on toolbar action path "AnalyzeMenu, SeriesAvg"
 Then this domain chart will have value overlays with the following properties:
   | Orientation | Value |
-  | Horizontal  | 32.75 |
-  | Horizontal  | 53.25 |
-  | Horizontal  | 69.75 |
+  | Horizontal  | 32.64 |
+  | Horizontal  | 54.45 |
+  | Horizontal  | 63.91 |
