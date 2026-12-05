@@ -26,6 +26,7 @@
       ]
     }
   },
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"
