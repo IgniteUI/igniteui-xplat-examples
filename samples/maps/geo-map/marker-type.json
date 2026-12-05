@@ -1,8 +1,57 @@
 {
+  "hasAnimations": true,
   "strings": {
     "attribution": "Imagery Tiles: © OpenStreetMap"
   },
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "descriptions": {
+    "editor": {
+      "name": "editor",
+      "type": "PropertyEditorPanel",
+      "componentRendererRef": "renderer",
+      "targetRef": "map",
+      "descriptionType": "GeographicMap",
+      "isHorizontal": true,
+      "isWrappingEnabled": true,
+      "properties": [
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "MarkerTypeHandler",
+          "name": "MarkerTypeEditor",
+          "label": "Marker Type",
+          "valueType": "EnumValue",
+          "shouldOverrideDefaultEditor": true,
+          "dropDownNames": [ "Circle", "Diamond", "Hexagon", "Hexagram", "Pentagon", "Pentagram", "Pyramid", "Square", "Tetragram", "Triangle" ],
+          "dropDownValues": [ "Circle", "Diamond", "Hexagon", "Hexagram", "Pentagon", "Pentagram", "Pyramid", "Square", "Tetragram", "Triangle" ],
+          "primitiveValue": "Circle",
+          "changedRef": "EditorChangeMapMarkerType"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "MarkerBrushHandler",
+          "name": "MarkerBrushEditor",
+          "label": "Marker Brush",
+          "valueType": "EnumValue",
+          "shouldOverrideDefaultEditor": true,
+          "dropDownNames": [ "White", "Green", "DodgerBlue", "Black", "Red", "Gray" ],
+          "dropDownValues": [ "White", "Green", "DodgerBlue", "Black", "Red", "Gray" ],
+          "primitiveValue": "White",
+          "changedRef": "EditorChangeMapMarkerBrush"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "MarkerOutlineHandler",
+          "name": "MarkerOutlineEditor",
+          "label": "Marker Outline",
+          "valueType": "EnumValue",
+          "shouldOverrideDefaultEditor": true,
+          "dropDownNames": [ "DodgerBlue", "Gray", "Red", "Green", "Black", "White" ],
+          "dropDownValues": [ "DodgerBlue", "Gray", "Red", "Green", "Black", "White" ],
+          "primitiveValue": "DodgerBlue",
+          "changedRef": "EditorChangeMapMarkerOutline"
+        }
+      ]
+    },
     "content": {
       "type": "GeographicMap",
       "name": "map",
@@ -12,28 +61,20 @@
       "series": [
         {
           "type": "GeographicSymbolSeries",
-          "name": "CitiesSeries",
-          "dataSourceRef": "WorldCities",
-          "markerType": "Automatic",
-          "latitudeMemberPath": "Y",
-          "longitudeMemberPath": "X",
-          "markerBrush": "White",
-          "markerOutline": "Gray"
-        },
-        {
-          "type": "GeographicSymbolSeries",
           "name": "CapitalsSeries",
           "dataSourceRef": "WorldCapitals",
-          "markerType": "Automatic",
+          "markerType": "Circle",
           "latitudeMemberPath": "Y",
           "longitudeMemberPath": "X",
           "markerBrush": "White",
-          "markerOutline": "rgb(32, 146, 252)"
+          "markerOutline": "DodgerBlue"
         }
       ]
     }
   },
   "modules": [
+    "withDescriptions",
+    "layouts/PropertyEditorPanelModule",
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"
   ]
