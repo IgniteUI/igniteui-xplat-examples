@@ -4,13 +4,13 @@ import 'dart:math' as math;
 import 'package:igniteui_flutter_charts/src/igf-category-chart.dart' show IgfCategoryChartState;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show TypeInfo, String_$type, Double_$type;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
 
 //begin supportingTypes
 class CategoryChartFrequencyItem implements IReflectableData {
     String label = '';
     double value = 0;
+    // The same two columns for every reading, so one map serves them all.
     static final Map<String, TypeInfo?> _types = {
         'Label': String_$type, 'Value': Double_$type
     };
@@ -30,17 +30,17 @@ class CategoryChartFrequencyItem implements IReflectableData {
     }
 }
 
-abstract class CategoryChartFrequency {
-    static int points = 100000;
-    static int refreshMilliseconds = 10;
-    static bool running = false;
-    static final math.Random _random = math.Random();
-    static IgfCategoryChartState? _chart;
-    static List<CategoryChartFrequencyItem?> _data = [];
-    static int _index = 0;
-    static Timer? _timer;
+class CategoryChartFrequency {
+    int points = 100000;
+    int refreshMilliseconds = 10;
+    bool running = false;
+    final math.Random _random = math.Random();
+    IgfCategoryChartState? _chart;
+    List<CategoryChartFrequencyItem?> _data = [];
+    int _index = 0;
+    Timer? _timer;
 
-    static void generate(IgfCategoryChartState target) {
+    void generate(IgfCategoryChartState target) {
         if (!identical(_chart, target)) {
             stopTimer();
             running = false;
@@ -59,17 +59,42 @@ abstract class CategoryChartFrequency {
         target.dataSource = data;
     }
 
-    static void toggle() { running = !running; }
+    void toggle() { running = !running; }
 
-    static void restartTimer(IgfCategoryChartState target) {
+    // What the start/stop button reads: what it will do next, so Start while the chart is still and
+    // Stop while it moves.
+    String runningText() => running ? 'Stop' : 'Start';
+
+    // The refresh interval in seconds, to the millisecond: 10 ms reads 0.010s.
+    String refreshText() => '${(refreshMilliseconds / 1000).toStringAsFixed(3)}s';
+
+    String pointsText() => toShortString(points);
+
+    // A large count to a tenth of its thousands or millions: 100000 reads 100k, 1250000 reads 1.3m.
+    String toShortString(num largeValue) {
+        if (largeValue >= 1000000) {
+            return '${_tenths((largeValue / 100000).round())}m';
+        }
+        if (largeValue >= 1000) {
+            return '${_tenths((largeValue / 100).round())}k';
+        }
+        return largeValue.round().toString();
+    }
+
+    // Whole tenths as a number: 1000 tenths read 100 and 123 read 12.3, with no trailing .0.
+    String _tenths(int tenths) {
+        return tenths % 10 == 0 ? (tenths ~/ 10).toString() : (tenths / 10).toString();
+    }
+
+    void restartTimer(IgfCategoryChartState target) {
         stopTimer();
         _chart = target;
         var wasMounted = target.mounted;
         _timer = Timer.periodic(Duration(milliseconds: refreshMilliseconds), (_) {
             // View-init can run before the first Flutter frame mounts the chart.
-            // Once mounted, disposing or replacing it releases the timer and its data.
-            if (!identical(CodeGenHelper.getDescription<Object>('content'), target) ||
-                (wasMounted && !target.mounted)) {
+            // Once mounted, disposing it releases the timer and its data; replacing it restarts the
+            // timer against the new chart, which cancels this one.
+            if (wasMounted && !target.mounted) {
                 stopTimer();
                 running = false;
                 _chart = null;
@@ -89,14 +114,14 @@ abstract class CategoryChartFrequency {
         });
     }
 
-    static void stop() {
+    void stop() {
         running = false;
         stopTimer();
         _chart = null;
         _data = [];
     }
 
-    static void stopTimer() {
+    void stopTimer() {
         _timer?.cancel();
         _timer = null;
     }
