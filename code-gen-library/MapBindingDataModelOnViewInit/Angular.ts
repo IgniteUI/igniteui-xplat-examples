@@ -20,7 +20,6 @@ export class MapBindingDataModelOnViewInit {
         // their templates come from a component made in code too. It goes in the map's own container for
         // dynamic content, where the map makes the component holding its default tooltips the same way.
         var tooltips = geoMap._dynamicContent.createComponent(MapBindingDataModelTooltipsComponent).instance;
-        tooltips.geodesics = CodeGenHelper.getSharedSupporting<MapGeodesics>("MapGeodesics");
 
         var cityDAL = { lat: 32.763, lon: -96.663, country: "US", name: "Dallas" };
         var citySYD = { lat: -33.889, lon: 151.028, country: "Australia", name: "Sydney" };

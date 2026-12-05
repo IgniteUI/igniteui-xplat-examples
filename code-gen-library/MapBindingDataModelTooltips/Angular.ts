@@ -2,6 +2,7 @@
 import { Component, TemplateRef, ViewChild } from '@angular/core';
 // Declared by the MapGeodesics supporting item, which MapBindingDataModelOnViewInit requires beside this one.
 import { MapGeodesics } from '../MapGeodesics/Web';
+import { CodeGenHelper } from 'igniteui-angular-core';
 
 //begin imports
 //end imports
@@ -60,6 +61,6 @@ export class MapBindingDataModelTooltipsComponent {
     @ViewChild("cityTooltip", { static: true })
     public cityTooltip: TemplateRef<any>;
     /** formats the latitude and longitude of a city */
-    public geodesics: MapGeodesics;
+    public geodesics: MapGeodesics = CodeGenHelper.getSharedSupporting<MapGeodesics>("MapGeodesics");
 }
 //end supportingTypes
