@@ -60,11 +60,21 @@
         <!-- endifdef aboveContentLeft, aboveContentRight -->
       </StackPanel>
       <Grid Grid.Row="1">
+        <!-- ifdef evenContentSplit -->
+        <!-- The side panes share the width evenly with the content instead of taking only what they need. -->
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <!-- endifdef evenContentSplit -->
+        <!-- ifdef not evenContentSplit -->
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <!-- endifdef not evenContentSplit -->
         <!-- ifdef leftContent -->
         <Grid Grid.Column="0">
           <!-- insert leftContent -->

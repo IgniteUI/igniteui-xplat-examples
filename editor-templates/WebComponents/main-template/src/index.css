@@ -46,6 +46,15 @@
     align-items: stretch;
 }
 // endifdef leftContent, rightContent
+// ifdef evenContentSplit
+/* The side panes share the width evenly with the content instead of taking only what they need. */
+.contentSplit > .leftContentContainer,
+.contentSplit > .rightContentContainer,
+.contentSplit > .fill {
+    flex: 1 1 0;
+    min-width: 0;
+}
+// endifdef evenContentSplit
 // ifdef belowContent
 .belowContent {
     display: flex;
