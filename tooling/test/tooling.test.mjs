@@ -200,6 +200,7 @@ test('adapts current Angular ZoomSlider and DataGrid template-column APIs', () =
             'charts/zoomslider/overview/src/app.component.ts'), 'utf8');
         assert.match(zoom, /IgxZoomSliderComponent[^;]+igniteui-angular-charts/s);
         assert.doesNotMatch(zoom, /igniteui-angular-navigation/);
+        assert.equal((zoom.match(/^import\s*\{[^}]*\bIgxZoomSliderComponent\b/gm) ?? []).length, 1);
 
         const sparkRoot = path.join(output, 'charts/sparkline/grid/src');
         const html = fs.readFileSync(path.join(sparkRoot, 'app.component.html'), 'utf8');
@@ -329,6 +330,8 @@ test('uses the current Web Components package for ZoomSlider', () => {
         'WebComponents', { examplesRoot });
     assert.match(project.files['src/index.ts'], /IgcZoomSliderComponent[^;]+igniteui-webcomponents-charts/s);
     assert.doesNotMatch(project.files['src/index.ts'], /igniteui-webcomponents-navigation/);
+    // The overview's handlers import the slider type from the charts package too; it is imported once.
+    assert.equal((project.files['src/index.ts'].match(/^import\s*\{[^}]*\bIgcZoomSliderComponent\b/gm) ?? []).length, 1);
 
     const map = emitProject(
         fs.readFileSync(path.join(examplesRoot, 'samples/maps/geo-map/display-osm-imagery.json'), 'utf8'),
