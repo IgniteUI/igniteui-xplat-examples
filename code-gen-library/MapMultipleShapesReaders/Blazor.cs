@@ -16,7 +16,9 @@ public class MapMultipleShapesReaders
 {
     //begin readPolygons
     /// <summary>Country shapes, with the fields the tooltip shows taken from the .DBF file.</summary>
-    public void ReadPolygons(object sender, EventArgs e)
+    // The map is handed in by the item that loads the shapefile: a supporting type has no component of
+    // its own to look one up in.
+    public void ReadPolygons(object sender, EventArgs e, IgbGeographicMap map)
     {
         var sds = sender as IgbShapeDataSource;
         var geoPolygons = new List<object>();
@@ -32,8 +34,6 @@ public class MapMultipleShapesReaders
                 population = record.FieldValues["POPULATION"]
             });
         }
-
-        var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
         var polygonSeries = map.Series[0] as IgbGeographicShapeSeries;
         polygonSeries.DataSource = geoPolygons;
     }
@@ -41,7 +41,7 @@ public class MapMultipleShapesReaders
 
     //begin readPolylines
     /// <summary>Connections between places, each record one path.</summary>
-    public void ReadPolylines(object sender, EventArgs e)
+    public void ReadPolylines(object sender, EventArgs e, IgbGeographicMap map)
     {
         var sds = sender as IgbShapeDataSource;
         var geoPolylines = new List<object>();
@@ -58,8 +58,6 @@ public class MapMultipleShapesReaders
                 service = record.FieldValues["InService"]
             });
         }
-
-        var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
         var lineSeries = map.Series[1] as IgbGeographicPolylineSeries;
         lineSeries.DataSource = geoPolylines;
     }
@@ -67,7 +65,7 @@ public class MapMultipleShapesReaders
 
     //begin readPoints
     /// <summary>Cities with a known population, one point per record.</summary>
-    public void ReadPoints(object sender, EventArgs e)
+    public void ReadPoints(object sender, EventArgs e, IgbGeographicMap map)
     {
         var sds = sender as IgbShapeDataSource;
         var geoLocations = new List<object>();
@@ -88,8 +86,6 @@ public class MapMultipleShapesReaders
                 });
             }
         }
-
-        var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
         for (var i = 0; i < map.Series.Count; i++)
         {
             var symbolSeries = map.Series[i] as IgbGeographicSymbolSeries;

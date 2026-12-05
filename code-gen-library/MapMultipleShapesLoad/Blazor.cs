@@ -12,13 +12,14 @@ public void MapMultipleShapesLoad()
 {
     var root = "https://static.infragistics.com/xplatform/shapes/";
     var readers = CodeGenHelper.GetSharedSupporting<MapMultipleShapesReaders>("MapMultipleShapesReaders");
+    var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
 
     var sdsPolygons = new IgbShapeDataSource()
     {
         ShapefileSource = root + "WorldCountries.shp",
         DatabaseSource = root + "WorldCountries.dbf"
     };
-    sdsPolygons.ImportCompleted += readers.ReadPolygons;
+    sdsPolygons.ImportCompleted += (sender, args) => readers.ReadPolygons(sender, args, map);
     sdsPolygons.DataBind();
 
     var sdsPolylines = new IgbShapeDataSource()
@@ -26,7 +27,7 @@ public void MapMultipleShapesLoad()
         ShapefileSource = root + "WorldCableRoutes.shp",
         DatabaseSource = root + "WorldCableRoutes.dbf"
     };
-    sdsPolylines.ImportCompleted += readers.ReadPolylines;
+    sdsPolylines.ImportCompleted += (sender, args) => readers.ReadPolylines(sender, args, map);
     sdsPolylines.DataBind();
 
     var sdsLocations = new IgbShapeDataSource()
@@ -34,7 +35,7 @@ public void MapMultipleShapesLoad()
         ShapefileSource = root + "WorldCities.shp",
         DatabaseSource = root + "WorldCities.dbf"
     };
-    sdsLocations.ImportCompleted += readers.ReadPoints;
+    sdsLocations.ImportCompleted += (sender, args) => readers.ReadPoints(sender, args, map);
     sdsLocations.DataBind();
 }
 //end eventHandler

@@ -1,5 +1,6 @@
 //begin imports
 using System;
+using Infragistics.Controls.Grids;
 //end imports
 
 //begin eventHandler
@@ -7,6 +8,7 @@ using System;
 //WPF: System.Action
 public void DataGridPerformanceTickerOnViewInit()
 {
-    CodeGenHelper.GetSharedSupporting<DataGridPerformanceTicker>("DataGridPerformanceTicker").Start();
+    var grid = CodeGenHelper.GetDescription<XamXGrid>("content");
+    CodeGenHelper.GetSharedSupporting<DataGridPerformanceTicker>("DataGridPerformanceTicker").Start(grid);
 }
 //end eventHandler

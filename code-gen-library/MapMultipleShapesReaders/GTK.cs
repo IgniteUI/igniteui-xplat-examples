@@ -22,7 +22,9 @@ public class MapMultipleShapesReaders
 {
     //begin readPolygons
     /// <summary>Country shapes, with the fields the tooltip shows taken from the .DBF file.</summary>
-    public void ReadPolygons(object sender, AsyncCompletedEventArgs e)
+    // The map is handed in by the item that loads the shapefile: a supporting type has no component of
+    // its own to look one up in.
+    public void ReadPolygons(object sender, AsyncCompletedEventArgs e, XamGeographicMap map)
     {
         var sds = sender as ShapeDataSource;
         var geoPolygons = new List<object>();
@@ -38,8 +40,6 @@ public class MapMultipleShapesReaders
                 population = record.Fields["POPULATION"]
             });
         }
-
-        var map = CodeGenHelper.GetDescription<XamGeographicMap>("content");
         var polygonSeries = map.Series[0] as GeographicShapeSeries;
         polygonSeries.DataSource = geoPolygons;
     }
@@ -47,7 +47,7 @@ public class MapMultipleShapesReaders
 
     //begin readPolylines
     /// <summary>Connections between places, each record one path.</summary>
-    public void ReadPolylines(object sender, AsyncCompletedEventArgs e)
+    public void ReadPolylines(object sender, AsyncCompletedEventArgs e, XamGeographicMap map)
     {
         var sds = sender as ShapeDataSource;
         var geoPolylines = new List<object>();
@@ -65,8 +65,6 @@ public class MapMultipleShapesReaders
                 service = record.Fields.ContainsKey("InService") ? record.Fields["InService"] : null
             });
         }
-
-        var map = CodeGenHelper.GetDescription<XamGeographicMap>("content");
         var lineSeries = map.Series[1] as GeographicPolylineSeries;
         lineSeries.DataSource = geoPolylines;
     }
@@ -74,7 +72,7 @@ public class MapMultipleShapesReaders
 
     //begin readPoints
     /// <summary>Cities with a known population, one point per record.</summary>
-    public void ReadPoints(object sender, AsyncCompletedEventArgs e)
+    public void ReadPoints(object sender, AsyncCompletedEventArgs e, XamGeographicMap map)
     {
         var sds = sender as ShapeDataSource;
         var geoLocations = new List<object>();
@@ -95,8 +93,6 @@ public class MapMultipleShapesReaders
                 });
             }
         }
-
-        var map = CodeGenHelper.GetDescription<XamGeographicMap>("content");
         for (var i = 0; i < map.Series.Count; i++)
         {
             var symbolSeries = map.Series[i] as GeographicSymbolSeries;

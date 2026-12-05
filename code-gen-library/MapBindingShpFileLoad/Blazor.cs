@@ -12,13 +12,14 @@ public void MapBindingShpFileLoad()
 {
     var root = "https://static.infragistics.com/xplatform/shapes/";
     var readers = CodeGenHelper.GetSharedSupporting<MapShpFileReaders>("MapShpFileReaders");
+    var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
 
     var sds = new IgbShapeDataSource()
     {
         ShapefileSource = root + "WorldCableRoutes.shp",
         DatabaseSource = root + "WorldCableRoutes.dbf"
     };
-    sds.ImportCompleted += readers.ReadRoutes;
+    sds.ImportCompleted += (sender, args) => readers.ReadRoutes(sender, args, map);
     sds.DataBind();
 }
 //end eventHandler

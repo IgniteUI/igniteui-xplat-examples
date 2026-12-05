@@ -20,8 +20,13 @@ public class DataGridPerformanceTicker
     public Random Random = new Random();
     public int ToChangePerInterval = 200;
 
-    public void Start()
+    // The grid it changes is handed to it when it starts: a supporting type has no component of its own
+    // to look one up in.
+    private XamXGrid _grid;
+
+    public void Start(XamXGrid grid)
     {
+        _grid = grid;
         StartTicking();
     }
 
@@ -29,6 +34,7 @@ public class DataGridPerformanceTicker
     {
         IsTimerTicking = false;
         _generation++;
+        _grid = null;
     }
 
     private int _generation = 0;
@@ -60,7 +66,7 @@ public class DataGridPerformanceTicker
     {
         if (!IsTimerTicking) return;
 
-        var grid = CodeGenHelper.GetDescription<XamXGrid>("content");
+        var grid = _grid;
         if (grid == null)
         {
             ScheduleTick();
