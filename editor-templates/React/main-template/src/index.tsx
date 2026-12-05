@@ -153,9 +153,20 @@ export default class Sample extends React.Component<any, any> {
             </div>
 //endifdef leftContent, rightContent
 //ifdef belowContent
+//ifdef not belowContentOverlay
             <div className="belowContent">
+//endifdef not belowContentOverlay
+//ifdef belowContentOverlay
+            <div className="belowContent" style={{ position: "relative" }}>
+//endifdef belowContentOverlay
                 //insert belowContent
                 //end belowContent
+//ifdef belowContentOverlay
+                <div style={{ position: "absolute", top: "0px", left: "0px", width: "100%", height: "100%" }}>
+                    //insert belowContentOverlay
+                    //end belowContentOverlay
+                </div>
+//endifdef belowContentOverlay
             </div>
 //endifdef belowContent
         </div>
