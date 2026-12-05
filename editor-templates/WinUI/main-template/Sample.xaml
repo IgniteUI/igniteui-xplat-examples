@@ -119,6 +119,10 @@
       <Grid Grid.Row="2">
         <!-- insert belowContent -->
         <!-- end belowContent -->
+        <!-- ifdef belowContentOverlay -->
+        <!-- insert belowContentOverlay -->
+        <!-- end belowContentOverlay -->
+        <!-- endifdef belowContentOverlay -->
       </Grid>
       <!-- endifdef belowContent -->
     </Grid>
