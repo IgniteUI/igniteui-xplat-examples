@@ -21,7 +21,7 @@
           "valueMemberPath": "Value",
           "thickness": 4,
           "tooltipTemplateRef": "MapContourTooltipTemplate",
-          "$setInCode": { "fillScale": ["react", "blazor"] },
+          "$setInCode": { "fillScale": ["webComponents", "react", "angular", "blazor"] },
           "fillScale": {
             "type": "ValueBrushScale",
             "brushes": [

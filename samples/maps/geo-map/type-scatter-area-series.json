@@ -20,7 +20,7 @@
           "latitudeMemberPath": "Lat",
           "colorMemberPath": "Value",
           "tooltipTemplateRef": "MapTemperatureTooltipTemplate",
-          "$setInCode": { "colorScale": ["react", "blazor"] },
+          "$setInCode": { "colorScale": ["webComponents", "react", "angular", "blazor"] },
           "colorScale": {
             "type": "CustomPaletteColorScale",
             "palette": [
