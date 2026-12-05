@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using Infragistics.Win.DataVisualization;
+using System.Globalization;
 //end imports
 
 public class MapBindingDataModelOnViewInit
@@ -69,6 +70,22 @@ public class MapBindingDataModelOnViewInit
         lineSeries.Thickness = 9;
         lineSeries.Opacity = 0.5;
         lineSeries.Outline = new SolidColorBrush(ColorTranslator.FromHtml(flight.Color));
+        // the route's two cities, how far apart they are and how long the flight takes; the series asks
+        // for the tooltip's content each time it shows it, handing back the content it returned last time
+        lineSeries.TooltipContentUpdating += (sender, e) =>
+        {
+            var route = e.DataContext.Item as FlightInfo;
+            var content = e.CurrentContent as System.Windows.Forms.TableLayoutPanel;
+            if (route == null || (content != null && content.Tag == route))
+            {
+                return content;
+            }
+            content = CreateTooltipContent(Color.Empty, route.Origin.Name + " - " + route.Dest.Name,
+                "Distance:", route.Distance.ToString("F0", CultureInfo.InvariantCulture) + " km",
+                "Duration:", route.Time.ToString("F1", CultureInfo.InvariantCulture) + " h");
+            content.Tag = route;
+            return content;
+        };
         geoMap.Series.Add(lineSeries);
     }
 
@@ -86,7 +103,51 @@ public class MapBindingDataModelOnViewInit
         symbolSeries.MarkerBrush = new SolidColorBrush(Color.White);
         symbolSeries.MarkerOutline = new SolidColorBrush(ColorTranslator.FromHtml(flight.Color));
         symbolSeries.Thickness = 1;
+        // the city under a title in its flight's colour, with its country and where it is
+        symbolSeries.TooltipContentUpdating += (sender, e) =>
+        {
+            var city = e.DataContext.Item as WorldCity;
+            var content = e.CurrentContent as System.Windows.Forms.TableLayoutPanel;
+            if (city == null || (content != null && content.Tag == city))
+            {
+                return content;
+            }
+            content = CreateTooltipContent(ColorTranslator.FromHtml(flight.Color), city.Name,
+                "Country:", city.Country,
+                "Latitude:", WorldUtils.ToStringLat(city.Lat),
+                "Longitude:", WorldUtils.ToStringLon(city.Lon));
+            content.Tag = city;
+            return content;
+        };
         geoMap.Series.Add(symbolSeries);
+    }
+
+    /// <summary>
+    /// A tooltip's content: a bold title, in the given colour unless it is empty, over a row for each
+    /// label and value pair, with the value beside its label.
+    /// </summary>
+    public static System.Windows.Forms.TableLayoutPanel CreateTooltipContent(Color titleColor, string title, params string[] labelsAndValues)
+    {
+        var content = new System.Windows.Forms.TableLayoutPanel();
+        content.ColumnCount = 2;
+        content.AutoSize = true;
+        content.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+        content.Padding = new System.Windows.Forms.Padding(5);
+        var titleLabel = new System.Windows.Forms.Label() { Text = title, AutoSize = true };
+        titleLabel.Font = new System.Drawing.Font(titleLabel.Font, System.Drawing.FontStyle.Bold);
+        if (!titleColor.IsEmpty)
+        {
+            titleLabel.ForeColor = titleColor;
+        }
+        content.Controls.Add(titleLabel, 0, 0);
+        content.SetColumnSpan(titleLabel, 2);
+        for (var i = 0; i + 1 < labelsAndValues.Length; i += 2)
+        {
+            var row = i / 2 + 1;
+            content.Controls.Add(new System.Windows.Forms.Label() { Text = labelsAndValues[i], AutoSize = true }, 0, row);
+            content.Controls.Add(new System.Windows.Forms.Label() { Text = labelsAndValues[i + 1], AutoSize = true }, 1, row);
+        }
+        return content;
     }
     //end eventHandler
 }

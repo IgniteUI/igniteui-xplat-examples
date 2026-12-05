@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Infragistics.Core.Graphics;
+using System.Globalization;
 //end imports
 
 public class MapBindingDataModelOnViewInit
@@ -72,6 +73,25 @@ public class MapBindingDataModelOnViewInit
         lineSeries.ShapeStrokeThickness = 9;
         lineSeries.ShapeOpacity = 0.5;
         lineSeries.ShapeStroke = BrushFromName(flight.Color);
+        // the route's two cities, how far apart they are and how long the flight takes; the series asks
+        // for the tooltip's content each time it shows it, handing back the content it was given last time
+        lineSeries.ChartToolTipUpdating += (sender, args) =>
+        {
+            var content = args.CurrentView as Gtk.Box;
+            if (content == null)
+            {
+                content = CreateTooltipContent(null, "Distance:", "Duration:");
+                args.CurrentView = content;
+            }
+            var route = args.CurrentData.Item as FlightInfo;
+            if (route == null)
+            {
+                return;
+            }
+            SetTooltipText(content, route.Origin.Name + " - " + route.Dest.Name,
+                route.Distance.ToString("F0", CultureInfo.InvariantCulture) + " km",
+                route.Time.ToString("F1", CultureInfo.InvariantCulture) + " h");
+        };
         geoMap.Series.Add(lineSeries);
     }
 
@@ -89,7 +109,74 @@ public class MapBindingDataModelOnViewInit
         symbolSeries.MarkerBrush = BrushFromName("White");
         symbolSeries.MarkerOutline = BrushFromName(flight.Color);
         symbolSeries.Thickness = 1;
+        // the city under a title in its flight's colour, with its country and where it is
+        symbolSeries.ChartToolTipUpdating += (sender, args) =>
+        {
+            var content = args.CurrentView as Gtk.Box;
+            if (content == null)
+            {
+                content = CreateTooltipContent(BrushFromName(flight.Color), "Country:", "Latitude:", "Longitude:");
+                args.CurrentView = content;
+            }
+            var city = args.CurrentData.Item as WorldCity;
+            if (city == null)
+            {
+                return;
+            }
+            SetTooltipText(content, city.Name, city.Country,
+                WorldUtils.ToStringLat(city.Lat), WorldUtils.ToStringLon(city.Lon));
+        };
         geoMap.Series.Add(symbolSeries);
+    }
+
+    /// <summary>
+    /// A tooltip's content: a bold title, in the given brush when there is one, over a row for each label
+    /// with the label's value beside it.
+    /// </summary>
+    public static Gtk.Box CreateTooltipContent(SolidColorBrush titleBrush, params string[] labels)
+    {
+        var content = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+        content.Margin = 5;
+        var title = new Gtk.Label();
+        title.Xalign = 0;
+        title.MarginBottom = 4;
+        var bold = new Pango.AttrList();
+        bold.Insert(new Pango.AttrWeight(Pango.Weight.Bold));
+        title.Attributes = bold;
+        if (titleBrush != null)
+        {
+            var color = titleBrush.Color;
+            title.OverrideColor(Gtk.StateFlags.Normal, new Gdk.RGBA()
+            {
+                Red = color.R / 255.0, Green = color.G / 255.0, Blue = color.B / 255.0, Alpha = color.A / 255.0
+            });
+        }
+        content.PackStart(title, false, false, 0);
+        foreach (var label in labels)
+        {
+            var row = new Gtk.Box(Gtk.Orientation.Horizontal, 0);
+            var name = new Gtk.Label(label);
+            name.Xalign = 0;
+            name.WidthRequest = 70;
+            row.PackStart(name, false, false, 0);
+            var value = new Gtk.Label();
+            value.Xalign = 0;
+            row.PackStart(value, false, false, 0);
+            content.PackStart(row, false, false, 0);
+        }
+        content.ShowAll();
+        return content;
+    }
+
+    /// <summary>Fills in a tooltip's title and, in order, the values of its rows.</summary>
+    public static void SetTooltipText(Gtk.Box content, string title, params string[] values)
+    {
+        var lines = content.Children;
+        ((Gtk.Label)lines[0]).Text = title;
+        for (var i = 0; i < values.Length; i++)
+        {
+            ((Gtk.Label)((Gtk.Box)lines[i + 1]).Children[1]).Text = values[i];
+        }
     }
     /// <summary>GTK has no BrushConverter; flight colours are named by the static Colors fields.</summary>
     public static SolidColorBrush BrushFromName(string name)

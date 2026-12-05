@@ -7,6 +7,8 @@ import 'package:igniteui_flutter_maps/src/igf-geographic-polyline-series.dart' s
 import 'package:igniteui_flutter_maps/src/igf-geographic-symbol-series.dart' show IgfGeographicSymbolSeriesState;
 import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 import './MapGeodesics.dart' show MapGeodesics;
+import 'package:flutter/widgets.dart' as flutterWidgets;
+import 'package:igniteui_flutter_core/src/ChartToolTipAdapter.dart' show ChartToolTipUpdatingEventArgs;
 //end imports
 
 class MapBindingDataModelOnViewInit
@@ -71,6 +73,22 @@ class MapBindingDataModelOnViewInit
         lineSeries.shapeStrokeThickness = 9;
         lineSeries.shapeOpacity = 0.5;
         lineSeries.shapeStroke = IgfSolidColorBrush.fromString(flight["color"] as String);
+        // the route's two cities, how far apart they are and how long the flight takes; a Flutter widget
+        // is immutable, so the series is handed new content each time it asks for it
+        lineSeries.chartToolTipUpdating = (Object? sender, ChartToolTipUpdatingEventArgs args) {
+            var item = args.currentData?.item;
+            if (item == null) {
+                return;
+            }
+            var route = item as dynamic;
+            var routeOrigin = route["origin"] as dynamic;
+            var routeDest = route["dest"] as dynamic;
+            args.currentView = createTooltipContent(null,
+                routeOrigin["name"].toString() + " - " + routeDest["name"].toString(), <String>[
+                "Distance:", (route["distance"] as num).toStringAsFixed(0) + " km",
+                "Duration:", (route["time"] as num).toStringAsFixed(1) + " h"
+            ]);
+        };
         geoMap.series!.add(lineSeries);
     }
 
@@ -90,7 +108,45 @@ class MapBindingDataModelOnViewInit
         symbolSeries.markerBrush = IgfSolidColorBrush.fromString("White");
         symbolSeries.markerOutline = IgfSolidColorBrush.fromString(flight["color"] as String);
         symbolSeries.thickness = 1;
+        // the city under a title in its flight's colour, with its country and where it is
+        var geodesics = CodeGenHelper.getSharedSupporting<MapGeodesics>("MapGeodesics")!;
+        var titleColor = IgfSolidColorBrush.fromString(flight["color"] as String).color;
+        symbolSeries.chartToolTipUpdating = (Object? sender, ChartToolTipUpdatingEventArgs args) {
+            var item = args.currentData?.item;
+            if (item == null) {
+                return;
+            }
+            var city = item as dynamic;
+            args.currentView = createTooltipContent(titleColor, city["name"].toString(), <String>[
+                "Country:", city["country"].toString(),
+                "Latitude:", geodesics.toStringLat((city["lat"] as num).toDouble()),
+                "Longitude:", geodesics.toStringLon((city["lon"] as num).toDouble())
+            ]);
+        };
         geoMap.series!.add(symbolSeries);
+    }
+
+    /// A tooltip's content: a bold title, in the given colour when there is one, over a row for each
+    /// label and value pair, with the value beside its label.
+    flutterWidgets.Widget createTooltipContent(ui.Color? titleColor, String title, List<String> labelsAndValues) {
+        var lines = <flutterWidgets.Widget>[
+            flutterWidgets.Padding(
+                padding: const flutterWidgets.EdgeInsets.only(bottom: 4),
+                child: flutterWidgets.Text(title,
+                    style: flutterWidgets.TextStyle(fontWeight: flutterWidgets.FontWeight.bold, color: titleColor)))
+        ];
+        for (var i = 0; i + 1 < labelsAndValues.length; i += 2) {
+            lines.add(flutterWidgets.Row(mainAxisSize: flutterWidgets.MainAxisSize.min, children: [
+                flutterWidgets.SizedBox(width: 70, child: flutterWidgets.Text(labelsAndValues[i])),
+                flutterWidgets.Text(labelsAndValues[i + 1])
+            ]));
+        }
+        return flutterWidgets.Padding(
+            padding: const flutterWidgets.EdgeInsets.all(5),
+            child: flutterWidgets.Column(
+                mainAxisSize: flutterWidgets.MainAxisSize.min,
+                crossAxisAlignment: flutterWidgets.CrossAxisAlignment.start,
+                children: lines));
     }
 //end eventHandler
 }

@@ -3,6 +3,9 @@ using IgniteUI.Blazor.Controls;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 //end imports
 
 public class MapBindingDataModelOnViewInit
@@ -70,6 +73,32 @@ public class MapBindingDataModelOnViewInit
         lineSeries.ShapeStrokeThickness = 9;
         lineSeries.ShapeOpacity = 0.5;
         lineSeries.ShapeStroke = flight.Color;
+        // the route's two cities, how far apart they are and how long the flight takes
+        lineSeries.TooltipTemplate = (context) => (builder) =>
+        {
+            dynamic route = context.Item;
+            if (route == null)
+            {
+                return;
+            }
+            string title = route.Origin.Name + " - " + route.Dest.Name;
+            double distance = Convert.ToDouble(route.Distance);
+            double time = Convert.ToDouble(route.Time);
+            builder.OpenElement(0, "div");
+            builder.OpenRegion(1);
+            AddTooltipTitle(builder, title, null);
+            builder.CloseRegion();
+            builder.OpenElement(2, "div");
+            builder.AddAttribute(3, "class", "tooltipBox");
+            builder.OpenRegion(4);
+            AddTooltipRow(builder, "Distance:", distance.ToString("F0", CultureInfo.InvariantCulture) + " km");
+            builder.CloseRegion();
+            builder.OpenRegion(5);
+            AddTooltipRow(builder, "Duration:", time.ToString("F1", CultureInfo.InvariantCulture) + " h");
+            builder.CloseRegion();
+            builder.CloseElement();
+            builder.CloseElement();
+        };
         geoMap.Series.Add(lineSeries);
     }
 
@@ -87,7 +116,66 @@ public class MapBindingDataModelOnViewInit
         symbolSeries.MarkerBrush = "White";
         symbolSeries.MarkerOutline = flight.Color;
         symbolSeries.Thickness = 1;
+        // the city under a title in its flight's colour, with its country and where it is
+        symbolSeries.TooltipTemplate = (context) => (builder) =>
+        {
+            dynamic city = context.Item;
+            if (city == null)
+            {
+                return;
+            }
+            string name = city.Name;
+            string country = city.Country;
+            double lat = Convert.ToDouble(city.Lat);
+            double lon = Convert.ToDouble(city.Lon);
+            builder.OpenElement(0, "div");
+            builder.OpenRegion(1);
+            AddTooltipTitle(builder, name, flight.Color);
+            builder.CloseRegion();
+            builder.OpenElement(2, "div");
+            builder.AddAttribute(3, "class", "tooltipBox");
+            builder.OpenRegion(4);
+            AddTooltipRow(builder, "Country:", country);
+            builder.CloseRegion();
+            builder.OpenRegion(5);
+            AddTooltipRow(builder, "Latitude:", WorldUtils.ToStringLat(lat));
+            builder.CloseRegion();
+            builder.OpenRegion(6);
+            AddTooltipRow(builder, "Longitude:", WorldUtils.ToStringLon(lon));
+            builder.CloseRegion();
+            builder.CloseElement();
+            builder.CloseElement();
+        };
         geoMap.Series.Add(symbolSeries);
+    }
+
+    /// <summary>A tooltip's title, in the given colour when there is one.</summary>
+    public static void AddTooltipTitle(RenderTreeBuilder builder, string title, string color)
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "tooltipTitle");
+        if (color != null)
+        {
+            builder.AddAttribute(2, "style", "color: " + color);
+        }
+        builder.AddContent(3, title);
+        builder.CloseElement();
+    }
+
+    /// <summary>A row of a tooltip: what the value is, and the value.</summary>
+    public static void AddTooltipRow(RenderTreeBuilder builder, string label, string value)
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "tooltipRow");
+        builder.OpenElement(2, "div");
+        builder.AddAttribute(3, "class", "tooltipLbl");
+        builder.AddContent(4, label);
+        builder.CloseElement();
+        builder.OpenElement(5, "div");
+        builder.AddAttribute(6, "class", "tooltipVal");
+        builder.AddContent(7, value);
+        builder.CloseElement();
+        builder.CloseElement();
     }
     //end eventHandler
 }

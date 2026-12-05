@@ -1,6 +1,7 @@
 //begin imports
 import { IgcGeographicMapComponent, IgcGeographicPolylineSeriesComponent, IgcGeographicSymbolSeriesComponent } from 'igniteui-webcomponents-maps';
 import { MarkerType } from 'igniteui-webcomponents-charts';
+import { html } from 'lit';
 //end imports
 
 import { CodeGenHelper } from 'igniteui-webcomponents-core';
@@ -67,11 +68,32 @@ export class MapBindingDataModelOnViewInit {
         lineSeries.shapeStrokeThickness = 9;
         lineSeries.shapeOpacity = 0.5;
         lineSeries.shapeStroke = flight.color;
+        // the route's two cities, how far apart they are and how long the flight takes
+        lineSeries.tooltipTemplate = (context: any) => {
+            var route = context.item;
+            if (route == null) {
+                return html``;
+            }
+            return html`<div>
+    <div class="tooltipTitle">${route.origin.name} - ${route.dest.name}</div>
+    <div class="tooltipBox">
+        <div class="tooltipRow">
+            <div class="tooltipLbl">Distance:</div>
+            <div class="tooltipVal">${route.distance.toFixed(0)} km</div>
+        </div>
+        <div class="tooltipRow">
+            <div class="tooltipLbl">Duration:</div>
+            <div class="tooltipVal">${route.time.toFixed(1)} h</div>
+        </div>
+    </div>
+</div>`;
+        };
         geoMap.series.add(lineSeries);
     }
 
     /** the cities at either end, in the flight's own colour */
     public addFlightCities(geoMap: any, flight: any, index: number): void {
+        var geodesics = CodeGenHelper.getSharedSupporting<MapGeodesics>("MapGeodesics");
         var geoLocations = [flight.origin, flight.dest];
 
         var symbolSeries = new IgcGeographicSymbolSeriesComponent();
@@ -83,6 +105,30 @@ export class MapBindingDataModelOnViewInit {
         symbolSeries.markerBrush = "White";
         symbolSeries.markerOutline = flight.color;
         symbolSeries.thickness = 1;
+        // the city under a title in its flight's colour, with its country and where it is
+        symbolSeries.tooltipTemplate = (context: any) => {
+            var city = context.item;
+            if (city == null) {
+                return html``;
+            }
+            return html`<div>
+    <div class="tooltipTitle" style="color: ${flight.color}">${city.name}</div>
+    <div class="tooltipBox">
+        <div class="tooltipRow">
+            <div class="tooltipLbl">Country:</div>
+            <div class="tooltipVal">${city.country}</div>
+        </div>
+        <div class="tooltipRow">
+            <div class="tooltipLbl">Latitude:</div>
+            <div class="tooltipVal">${geodesics.toStringLat(city.lat)}</div>
+        </div>
+        <div class="tooltipRow">
+            <div class="tooltipLbl">Longitude:</div>
+            <div class="tooltipVal">${geodesics.toStringLon(city.lon)}</div>
+        </div>
+    </div>
+</div>`;
+        };
         geoMap.series.add(symbolSeries);
     }
 
