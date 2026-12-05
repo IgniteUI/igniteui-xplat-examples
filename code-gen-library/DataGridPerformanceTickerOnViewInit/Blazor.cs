@@ -7,7 +7,6 @@ using System;
 /// <summary>Starts the sample's ticker once its grid is in place.</summary>
 public void DataGridPerformanceTickerOnViewInit()
 {
-    var grid = CodeGenHelper.GetDescription<IgbDataGrid>("content");
-    CodeGenHelper.GetSharedSupporting<DataGridPerformanceTicker>("DataGridPerformanceTicker").Start(grid);
+    CodeGenHelper.GetSharedSupporting<DataGridPerformanceTicker>("DataGridPerformanceTicker").Start();
 }
 //end eventHandler

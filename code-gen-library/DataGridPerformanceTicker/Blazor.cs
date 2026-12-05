@@ -21,13 +21,8 @@ public class DataGridPerformanceTicker
     public Random Random = new Random();
     public int ToChangePerInterval = 200;
 
-    // The sample hands its grid over when it starts the ticker: this class sits outside the sample, so it
-    // has no reference of its own to look the grid up through.
-    private IgbDataGrid _grid;
-
-    public void Start(IgbDataGrid grid)
+    public void Start()
     {
-        _grid = grid;
         StartTicking();
     }
 
@@ -35,7 +30,6 @@ public class DataGridPerformanceTicker
     {
         IsTimerTicking = false;
         _generation++;
-        _grid = null;
     }
 
     private int _generation = 0;
@@ -67,7 +61,7 @@ public class DataGridPerformanceTicker
     {
         if (!IsTimerTicking) return;
 
-        var grid = _grid;
+        var grid = CodeGenHelper.GetDescription<IgbDataGrid>("content");
         if (grid == null)
         {
             ScheduleTick();
