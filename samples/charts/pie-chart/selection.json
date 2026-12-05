@@ -3,6 +3,7 @@
     "legendTitle": "Global Electricity Demand by Energy Use"
   },
   "hasAnimations": true,
+  "onViewInit": [ "PieChartSelectionOnViewInit" ],
   "descriptions": {
     "legend": {
       "type": "ItemLegend",
@@ -14,15 +15,15 @@
       "name": "chart",
       "labelMemberPath": "Summary",
       "valueMemberPath": "MarketShare",
-      "selectionMode": "Multiple",
+      "selectionMode": "Single",
       "radiusFactor": 0.6,
       "labelsPosition": "OutsideEnd",
       "labelExtent": 30,
       "legendLabelMemberPath": "Company",
-      "selectedSliceOpacity": 0.85,
-      "selectedSliceStrokeThickness": 4,
-      "selectedSliceStroke": "rgba(0, 0, 0, 0.5)",
-      "sliceClickRef": "PieChartSelectionSliceClick",
+      "selectedSliceOpacity": 1,
+      "selectedSliceStrokeThickness": 2,
+      "selectedSliceFill": "#8F8F8F",
+      "selectedSliceStroke": "White",
       "dataSourceRef": "EnergyMarketShare",
       "legendRef": "legend"
     }

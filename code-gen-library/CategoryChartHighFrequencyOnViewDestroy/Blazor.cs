@@ -1,6 +1,5 @@
 //begin imports
 using IgniteUI.Blazor.Controls;
-
 //end imports
 
 public class CategoryChartHighFrequencyOnViewDestroy
@@ -8,7 +7,7 @@ public class CategoryChartHighFrequencyOnViewDestroy
     //begin eventHandler
     public void CategoryChartHighFrequencyOnViewDestroy()
     {
-        CategoryChartFrequency.Stop();
+        CodeGenHelper.GetSharedSupporting<CategoryChartFrequency>("CategoryChartFrequency").Stop();
     }
     //end eventHandler
 }

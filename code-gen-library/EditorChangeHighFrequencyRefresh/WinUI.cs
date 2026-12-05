@@ -10,8 +10,10 @@ public class EditorChangeHighFrequencyRefresh
     //WPF: Infragistics.Controls.Layouts.PropertyEditorPropertyDescriptionChangedEventHandler
     public void EditorChangeHighFrequencyRefresh(object sender, PropertyEditorPropertyDescriptionChangedEventArgs args)
     {
-        CategoryChartFrequency.RefreshMilliseconds = System.Convert.ToInt32(args.NewValue);
-        CategoryChartFrequency.RestartTimer(CodeGenHelper.GetDescription<XamCategoryChart>("content"));
+        var frequency = CodeGenHelper.GetSharedSupporting<CategoryChartFrequency>("CategoryChartFrequency");
+        frequency.RefreshMilliseconds = System.Convert.ToInt32(args.NewValue);
+        CodeGenHelper.FindByName<PropertyEditorPropertyDescription>("RefreshInfo").PrimitiveValue = frequency.RefreshText();
+        frequency.RestartTimer(CodeGenHelper.GetDescription<XamCategoryChart>("content"));
     }
     //end eventHandler
 }

@@ -10,7 +10,7 @@ public class EditorButtonGenerateHighFrequencyData
     //WPF: Infragistics.Controls.Layouts.PropertyEditorPropertyDescriptionButtonClickEventHandler
     public void EditorButtonGenerateHighFrequencyData(object sender, PropertyEditorPropertyDescriptionButtonClickEventArgs args)
     {
-        CategoryChartFrequency.Generate(CodeGenHelper.GetDescription<XamCategoryChart>("content"));
+        CodeGenHelper.GetSharedSupporting<CategoryChartFrequency>("CategoryChartFrequency").Generate(CodeGenHelper.GetDescription<XamCategoryChart>("content"));
     }
     //end eventHandler
 }

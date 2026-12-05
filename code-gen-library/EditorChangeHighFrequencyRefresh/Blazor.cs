@@ -7,8 +7,10 @@ public class EditorChangeHighFrequencyRefresh
     //begin eventHandler
     public void EditorChangeHighFrequencyRefresh(IgbPropertyEditorPropertyDescriptionChangedEventArgs args)
     {
-        CategoryChartFrequency.RefreshMilliseconds = System.Convert.ToInt32(args.NewValue);
-        CategoryChartFrequency.RestartTimer(CodeGenHelper.GetDescription<IgbCategoryChart>("content"));
+        var frequency = CodeGenHelper.GetSharedSupporting<CategoryChartFrequency>("CategoryChartFrequency");
+        frequency.RefreshMilliseconds = System.Convert.ToInt32(args.NewValue);
+        CodeGenHelper.FindByName<IgbPropertyEditorPropertyDescription>("refreshInfo").PrimitiveValue = frequency.RefreshText();
+        frequency.RestartTimer(CodeGenHelper.GetDescription<IgbCategoryChart>("content"));
     }
     //end eventHandler
 }

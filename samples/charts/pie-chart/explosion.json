@@ -3,7 +3,27 @@
     "legendTitle": "Global Electricity Demand by Energy Use"
   },
   "hasAnimations": true,
+  "onViewInit": [ "PieChartExplosionOnViewInit" ],
   "descriptions": {
+    "editor": {
+      "type": "PropertyEditorPanel",
+      "componentRendererRef": "renderer",
+      "targetRef": "chart",
+      "descriptionType": "PieChart",
+      "isHorizontal": true,
+      "isWrappingEnabled": true,
+      "properties": [
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "name": "MultiSliceExplosionEditor",
+          "label": "Allow Multi-Slice Explosion",
+          "shouldOverrideDefaultEditor": true,
+          "valueType": "Boolean",
+          "primitiveValue": true,
+          "changedRef": "EditorChangePieChartMultiSliceExplosion"
+        }
+      ]
+    },
     "legend": {
       "type": "ItemLegend",
       "name": "legend",
@@ -14,9 +34,10 @@
       "name": "chart",
       "labelMemberPath": "Summary",
       "valueMemberPath": "MarketShare",
+      "outlines": [ "White" ],
       "explodedRadius": 0.2,
-      "explodedSlices": [ 1, 2 ],
       "allowSliceExplosion": true,
+      "allowSliceSelection": false,
       "radiusFactor": 0.6,
       "labelsPosition": "OutsideEnd",
       "labelExtent": 30,
@@ -27,6 +48,8 @@
     }
   },
   "modules": [
+    "withDescriptions",
+    "layouts/PropertyEditorPanelModule",
     "charts/ItemLegendModule",
     "charts/PieChartModule"
   ]

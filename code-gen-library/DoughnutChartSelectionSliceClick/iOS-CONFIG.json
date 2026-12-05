@@ -1,6 +1,3 @@
 {
-    "excludeFlavors": ["testing"],
-    "requires": [
-        "DoughnutChartSelectionUtility"
-    ]
+    "excludeFlavors": ["testing"]
 }

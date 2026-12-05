@@ -14,10 +14,18 @@
         {
           "type": "PropertyEditorPropertyDescription",
           "propertyPath": "ToggleUpdates",
+          "name": "ToggleUpdates",
           "label": "",
           "valueType": "Button",
-          "primitiveValue": "Start / Stop",
+          "primitiveValue": "Start",
           "buttonClickedRef": "EditorButtonToggleHighFrequency"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "RefreshInfo",
+          "name": "RefreshInfo",
+          "label": "Refresh",
+          "valueType": "StringValue"
         },
         {
           "type": "PropertyEditorPropertyDescription",
@@ -34,6 +42,21 @@
         },
         {
           "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "GenerateData",
+          "label": "",
+          "valueType": "Button",
+          "primitiveValue": "Generate Data",
+          "buttonClickedRef": "EditorButtonGenerateHighFrequencyData"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "DataPointsInfo",
+          "name": "DataPointsInfo",
+          "label": "Points",
+          "valueType": "StringValue"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
           "propertyPath": "DataPoints",
           "name": "DataPoints",
           "label": "Data Points",
@@ -44,14 +67,6 @@
           "max": 1000000,
           "step": 1000,
           "changedRef": "EditorChangeHighFrequencyPoints"
-        },
-        {
-          "type": "PropertyEditorPropertyDescription",
-          "propertyPath": "GenerateData",
-          "label": "",
-          "valueType": "Button",
-          "primitiveValue": "Generate Data",
-          "buttonClickedRef": "EditorButtonGenerateHighFrequencyData"
         }
       ]
     },

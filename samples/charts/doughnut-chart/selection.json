@@ -19,6 +19,13 @@
           "name": "SelectedSlice",
           "label": "Selected Slice",
           "valueType": "StringValue"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "SelectedSliceValue",
+          "name": "SelectedSliceValue",
+          "label": "",
+          "valueType": "StringValue"
         }
       ]
     },
@@ -32,6 +39,10 @@
       "name": "chart",
       "allowSliceSelection": true,
       "innerExtent": 0.6,
+      "selectedSliceFill": "Gray",
+      "selectedSliceStroke": "White",
+      "selectedSliceStrokeThickness": 1,
+      "selectedSliceOpacity": 0.75,
       "sliceClickRef": "DoughnutChartSelectionSliceClick",
       "series": [
         {

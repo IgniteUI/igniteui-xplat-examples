@@ -1,7 +1,7 @@
 //begin imports
 using Infragistics.Controls.Charts;
 using Infragistics.Controls.Description;
-
+using Infragistics.Controls.Layouts;
 //end imports
 
 public class CategoryChartHighFrequencyOnViewDestroy
@@ -10,7 +10,7 @@ public class CategoryChartHighFrequencyOnViewDestroy
     //WPF: System.Action
     public void CategoryChartHighFrequencyOnViewDestroy()
     {
-        CategoryChartFrequency.Stop();
+        CodeGenHelper.GetSharedSupporting<CategoryChartFrequency>("CategoryChartFrequency").Stop();
     }
     //end eventHandler
 }
