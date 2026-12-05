@@ -3,6 +3,9 @@
     "attribution": "Imagery Tiles: © OpenStreetMap"
   },
   "hasQueuedWork": true,
+  "onViewInit": [
+    "MapZoomWindowRoadsOnViewInit"
+  ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",
@@ -19,7 +22,8 @@
             "shapefileSource": "https://static.infragistics.com/xplatform/shapes/AmericanRoads.shp",
             "databaseSource":  "https://static.infragistics.com/xplatform/shapes/AmericanRoads.dbf"
           },
-          "outline": "Red"
+          "isCustomShapeStyleAllowed": true,
+          "assigningShapeStyleRef": "MapShapeRoadCountryStyling"
         }
       ]
     }
