@@ -1,4 +1,7 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
   "descriptions": {
     "content": {
       "type": "GeographicMap",

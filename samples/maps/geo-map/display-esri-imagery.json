@@ -1,4 +1,7 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © ESRI/ArcGIS"
+  },
   "descriptions": {
     "leftContent": {
       "type": "GeographicMap",
