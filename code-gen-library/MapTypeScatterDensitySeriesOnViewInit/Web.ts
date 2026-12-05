@@ -9,8 +9,8 @@ export class MapTypeScatterDensitySeriesOnViewInit {
 
     //begin eventHandler
     public mapTypeScatterDensitySeriesOnViewInit(): void {
-        const map = CodeGenHelper.getDescription<IgcGeographicMapComponent>('content');
-        const loader = CodeGenHelper.getSharedSupporting<MapDensityCsvData>('MapDensityCsvData');
+        const map = CodeGenHelper.getDescription<IgcGeographicMapComponent>("content");
+        const loader = CodeGenHelper.getSharedSupporting<MapDensityCsvData>("MapDensityCsvData");
         loader.load(map, 'https://static.infragistics.com/xplatform/data/AusPlaces.csv',
             2, 1, { left: 110, top: -45, width: 45, height: 35 },
             'Sample.MapTypeScatterDensitySeriesOnViewInit.Load');
