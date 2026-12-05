@@ -66,21 +66,6 @@
   },
   {
     "platform": "Angular",
-    "item": "CategoryChartMarkerTemplateSeriesAdded",
-    "reason": "Uses MarkerTemplateSVG, which no published igniteui-angular-charts package exposes yet."
-  },
-  {
-    "platform": "React",
-    "item": "CategoryChartMarkerTemplateSeriesAdded",
-    "reason": "Uses MarkerTemplateSVG, which no published igniteui-react-charts package exposes yet."
-  },
-  {
-    "platform": "WebComponents",
-    "item": "CategoryChartMarkerTemplateSeriesAdded",
-    "reason": "Uses MarkerTemplateSVG, which no published igniteui-webcomponents-charts package exposes yet."
-  },
-  {
-    "platform": "Angular",
     "item": "EditorChangeSankeyMonth",
     "reason": "Uses SankeySeries, which no published igniteui-angular-charts package exposes yet."
   },

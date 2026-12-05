@@ -114,7 +114,6 @@
         { "reason": "published beta no longer exposes shapefile point geometry for the documented record transformation", "path": "maps\\geo-map\\binding-shp-file.json" },
         { "reason": "published beta no longer exposes shapefile point geometry for the documented record transformation", "path": "maps\\geo-map\\binding-multiple-shapes.json" },
         { "reason": "published beta no longer exposes the city geometry and DBF population records needed to generate heat tiles", "path": "maps\\geo-map\\display-heat-imagery.json" },
-        { "reason": "Blazor marker-template implementation has not landed in the shared library yet", "path": "charts\\category-chart\\marker-templates.json" },
         { "reason": "toolbarTemplate isn't in Blazor product", "path": "grids\\hierarchical-grid\\toolbar-sample-1.json" },
         { "reason": "toolbarTemplate isn't in Blazor product", "path": "grids\\hierarchical-grid\\toolbar-sample-2.json" },
         { "reason": "summary formatter isn't working for Blazor product", "path": "grids\\tree-grid\\data-summary-formatter.json" },
