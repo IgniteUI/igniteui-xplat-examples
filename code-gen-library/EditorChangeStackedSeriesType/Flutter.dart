@@ -41,7 +41,7 @@ class EditorChangeStackedSeriesType {
     }
 
     void editorChangeStackedSeriesType(Object? sender, IgfPropertyEditorPropertyDescriptionChangedEventArgsState args) {
-        final chart = CodeGenHelper.getDescription<IgfDataChartState>('content')!;
+        final chart = CodeGenHelper.getDescription<IgfDataChartState>("content")!;
         final name = args.newValue!.toString();
         final stack = _make(name);
         stack.dataSource = chart.series![0]!.dataSource;
@@ -51,16 +51,16 @@ class EditorChangeStackedSeriesType {
         chart.series!.clear();
         chart.axes!.clear();
         if (name.contains('Bar')) {
-            final numXAxis = CodeGenHelper.findByName<IgfNumericXAxisState>('numXAxis')!;
-            final catYAxis = CodeGenHelper.findByName<IgfCategoryYAxisState>('catYAxis')!;
+            final numXAxis = CodeGenHelper.findByName<IgfNumericXAxisState>("numXAxis")!;
+            final catYAxis = CodeGenHelper.findByName<IgfCategoryYAxisState>("catYAxis")!;
             chart.axes!.add(numXAxis);
             chart.axes!.add(catYAxis);
             final vertical = stack as IgfVerticalStackedSeriesBaseState;
             vertical.xAxis = numXAxis;
             vertical.yAxis = catYAxis;
         } else {
-            final catXAxis = CodeGenHelper.findByName<IgfCategoryXAxisState>('catXAxis')!;
-            final numYAxis = CodeGenHelper.findByName<IgfNumericYAxisState>('numYAxis')!;
+            final catXAxis = CodeGenHelper.findByName<IgfCategoryXAxisState>("catXAxis")!;
+            final numYAxis = CodeGenHelper.findByName<IgfNumericYAxisState>("numYAxis")!;
             chart.axes!.add(catXAxis);
             chart.axes!.add(numYAxis);
             final horizontal = stack as IgfHorizontalStackedSeriesBaseState;

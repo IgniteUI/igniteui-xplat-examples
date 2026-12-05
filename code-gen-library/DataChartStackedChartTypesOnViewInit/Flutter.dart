@@ -12,9 +12,9 @@ class DataChartStackedChartTypesOnViewInit {
     // off until a bar stack is picked.
     //Flutter: Action
     void dataChartStackedChartTypesOnViewInit() {
-        final chart = CodeGenHelper.getDescription<IgfDataChartState>('content')!;
-        final catXAxis = CodeGenHelper.findByName<IgfCategoryXAxisState>('catXAxis')!;
-        final numYAxis = CodeGenHelper.findByName<IgfNumericYAxisState>('numYAxis')!;
+        final chart = CodeGenHelper.getDescription<IgfDataChartState>("content")!;
+        final catXAxis = CodeGenHelper.findByName<IgfCategoryXAxisState>("catXAxis")!;
+        final numYAxis = CodeGenHelper.findByName<IgfNumericYAxisState>("numYAxis")!;
         chart.axes!.clear();
         chart.axes!.add(catXAxis);
         chart.axes!.add(numYAxis);

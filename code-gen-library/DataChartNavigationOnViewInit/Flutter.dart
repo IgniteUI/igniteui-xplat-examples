@@ -11,7 +11,7 @@ class DataChartNavigationOnViewInit {
     // would be applied again whenever the chart is rendered again, undoing the reader's panning.
     //Flutter: Action
     void dataChartNavigationOnViewInit() {
-        final chart = CodeGenHelper.getDescription<IgfDataChartState>('content')!;
+        final chart = CodeGenHelper.getDescription<IgfDataChartState>("content")!;
         chart.windowRect = ui.Rect.fromLTWH(0.2, 0.2, 0.6, 0.6);
     }
     //end eventHandler

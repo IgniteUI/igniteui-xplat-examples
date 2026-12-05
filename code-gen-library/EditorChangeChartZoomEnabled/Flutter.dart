@@ -8,7 +8,7 @@ class EditorChangeChartZoomEnabled {
     //begin eventHandler
     // One switch for zooming in both directions, as the chart starts with both on.
     void editorChangeChartZoomEnabled(Object? sender, IgfPropertyEditorPropertyDescriptionChangedEventArgsState args) {
-        final chart = CodeGenHelper.getDescription<IgfDataChartState>('content')!;
+        final chart = CodeGenHelper.getDescription<IgfDataChartState>("content")!;
         final value = args.newValue;
         final enabled = value is bool && value;
         chart.isHorizontalZoomEnabled = enabled;
