@@ -1,12 +1,14 @@
 //begin imports
 import 'package:igniteui_flutter_library/DataGridLiveState.dart';
+import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
 
 class DataGridLiveDataTickerOnViewInit {
   //begin eventHandler
   //Flutter: Action
   void dataGridLiveDataTickerOnViewInit() {
-    DataGridLiveState.current.group(true);
+    DataGridLiveState.of(CodeGenHelper.getDescription<IgfDataGridState>("content")!).group(true);
   }
   //end eventHandler
 }

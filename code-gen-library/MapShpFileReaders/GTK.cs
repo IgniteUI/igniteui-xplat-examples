@@ -19,7 +19,9 @@ using System.Windows;
 public class MapShpFileReaders
 {
     /// <summary>Each record is one cable route, with the fields the database holds beside it.</summary>
-    public void ReadRoutes(object sender, AsyncCompletedEventArgs e)
+    // The map is handed in by the item that loads the shapefile: a supporting type has no component of
+    // its own to look one up in.
+    public void ReadRoutes(object sender, AsyncCompletedEventArgs e, XamGeographicMap map)
     {
         var sds = sender as ShapeDataSource;
         var geoRoutes = new List<object>();
@@ -35,8 +37,6 @@ public class MapShpFileReaders
                 distance = record.Fields["DistanceKM"]
             });
         }
-
-        var map = CodeGenHelper.GetDescription<XamGeographicMap>("content");
         var lineSeries = map.Series[0] as GeographicPolylineSeries;
         lineSeries.DataSource = geoRoutes;
     }

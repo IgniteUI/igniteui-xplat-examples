@@ -2,7 +2,6 @@
 import 'package:igniteui_flutter_core/src/igf-shape-data-source.dart' show IgfShapeDataSourceState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-polyline-series.dart' show IgfGeographicPolylineSeriesState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
 
 //begin supportingTypes
@@ -15,7 +14,9 @@ import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper
 class MapShpFileReaders
 {
     /// Each record is one cable route, with the fields the database holds beside it.
-    void readRoutes(IgfShapeDataSourceState sds) {
+    // The map is handed in by the item that loads the shapefile: a supporting type has no component of
+    // its own to look one up in.
+    void readRoutes(IgfShapeDataSourceState sds, IgfGeographicMapState map) {
         var geoRoutes = <Map<String, Object?>>[];
         // parsing shapefile data and creating geo-locations
         for (var record in sds.getPointData()) {
@@ -28,8 +29,6 @@ class MapShpFileReaders
                 "distance": fields["DistanceKM"]
             });
         }
-
-        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
         var lineSeries = map.series![0] as IgfGeographicPolylineSeriesState;
         lineSeries.dataSource = geoRoutes;
     }

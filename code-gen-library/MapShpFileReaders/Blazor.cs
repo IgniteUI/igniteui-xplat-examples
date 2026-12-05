@@ -16,7 +16,9 @@ using System.Collections.Generic;
 public class MapShpFileReaders
 {
     /// <summary>Each record is one cable route, with the fields the database holds beside it.</summary>
-    public void ReadRoutes(object sender, EventArgs e)
+    // The map is handed in by the item that loads the shapefile: a supporting type has no component of
+    // its own to look one up in.
+    public void ReadRoutes(object sender, EventArgs e, IgbGeographicMap map)
     {
         var sds = sender as IgbShapeDataSource;
         var geoRoutes = new List<object>();
@@ -32,8 +34,6 @@ public class MapShpFileReaders
                 distance = record.FieldValues["DistanceKM"]
             });
         }
-
-        var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
         var lineSeries = map.Series[0] as IgbGeographicPolylineSeries;
         lineSeries.DataSource = geoRoutes;
     }
