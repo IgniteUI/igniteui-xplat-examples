@@ -1,5 +1,37 @@
 {
   "descriptions": {
+    "editor": {
+      "type": "PropertyEditorPanel",
+      "componentRendererRef": "renderer",
+      "targetRef": "roadMap",
+      "descriptionType": "GeographicMap",
+      "isHorizontal": true,
+      "isWrappingEnabled": true,
+      "properties": [
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "name": "BingMapsRetiredNotice",
+          "label": "Bing Maps Basic has been retired. If you have a Bing Maps Enterprise key, you may continue to use Bing Maps.",
+          "valueType": "Header"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "name": "BingMapsKeyEditor",
+          "label": "Bing Maps Enterprise Key",
+          "shouldOverrideDefaultEditor": true,
+          "valueType": "StringValue",
+          "primitiveValue": ""
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "name": "BingMapsKeyApply",
+          "label": "",
+          "valueType": "Button",
+          "primitiveValue": "Apply Key",
+          "buttonClickedRef": "MapBingImageryApplyKey"
+        }
+      ]
+    },
     "aboveContent": {
       "type": "GeographicMap",
       "name": "aerialMap",
@@ -9,7 +41,6 @@
       "backgroundContent": {
         "type": "BingMapsMapImagery",
         "name": "aerialImagery",
-        "apiKey": "REPLACE_WITH_BING_KEY",
         "imageryStyle": "AerialWithLabels"
       }
     },
@@ -22,12 +53,13 @@
       "backgroundContent": {
         "type": "BingMapsMapImagery",
         "name": "roadImagery",
-        "apiKey": "REPLACE_WITH_BING_KEY",
         "imageryStyle": "Road"
       }
     }
   },
   "modules": [
+    "withDescriptions",
+    "layouts/PropertyEditorPanelModule",
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule",
     "maps/BingMapsMapImageryModule"
