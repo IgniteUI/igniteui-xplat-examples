@@ -21,6 +21,8 @@ namespace Infragistics.Samples
         public string Country { get; set; }
         public string Name { get; set; }
         public bool Cap { get; set; }
+        /// <summary>How many flights land at the city, when it is an airport.</summary>
+        public int Flights { get; set; }
     }
 
     //begin WorldLocations
@@ -1015,42 +1017,56 @@ namespace Infragistics.Samples
 
         public static void AddAirport(WorldCity city)
         {
-            if (!AirportsLookup.ContainsKey(city.Name))
+            // the airport is a copy of the city that counts the flights landing there
+            if (AirportsLookup.ContainsKey(city.Name))
             {
-                AirportsLookup.Add(city.Name, city);
+                AirportsLookup[city.Name].Flights += 1;
+            }
+            else
+            {
+                AirportsLookup.Add(city.Name, new WorldCity()
+                {
+                    Lat = city.Lat, Lon = city.Lon, Pop = city.Pop,
+                    Country = city.Country, Name = city.Name, Cap = city.Cap,
+                    Flights = 1
+                });
             }
         }
 
         public static List<CoordinateLine> GetGridlines()
         {
+            // each meridian and parallel is a line of its own, which knows the degree it is drawn at
             List<CoordinateLine> gridlines = new List<CoordinateLine>();
 
-            List<List<Point>> latLines = new List<List<Point>>();
-            List<List<Point>> lonLines = new List<List<Point>>();
-
+            // longitude lines
             for (int lon = -180; lon <= 180; lon += 30)
             {
-                List<Point> points = new List<Point>();
-                points.Add(new Point(lon, -90));
-                points.Add(new Point(lon, 90));
+                List<Point> line = new List<Point>();
+                line.Add(new Point(lon, -90));
+                line.Add(new Point(lon, 90));
 
-                lonLines.Add(points);
+                gridlines.Add(new CoordinateLine()
+                {
+                    Points = new List<List<Point>>() { line },
+                    Degree = lon,
+                    Direction = lon > 0 ? "E" : "W"
+                });
             }
 
-            for (int lat= -90; lat<= 90; lat += 30)
+            // latitude lines
+            for (int lat = -90; lat <= 90; lat += 30)
             {
-                List<Point> points = new List<Point>();
-                points.Add(new Point(-180, lat));
-                points.Add(new Point(180, lat));
+                List<Point> line = new List<Point>();
+                line.Add(new Point(-180, lat));
+                line.Add(new Point(180, lat));
 
-                latLines.Add(points);
+                gridlines.Add(new CoordinateLine()
+                {
+                    Points = new List<List<Point>>() { line },
+                    Degree = lat,
+                    Direction = lat > 0 ? "N" : "S"
+                });
             }
-
-            CoordinateLine lines1 = new CoordinateLine() { Points = lonLines };
-            CoordinateLine lines2 = new CoordinateLine() { Points = latLines };
-
-            gridlines.Add(lines1);
-            gridlines.Add(lines2);
 
             return gridlines;
         }
@@ -1071,6 +1087,8 @@ namespace Infragistics.Samples
     public class CoordinateLine
     {
         public List<List<Point>> Points { get; set; }
+        public double Degree { get; set; }
+        public string Direction { get; set; }
     }
     //end WorldConnections
 
