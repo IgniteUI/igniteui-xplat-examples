@@ -1,7 +1,7 @@
 {
   "hasAnimations": true,
   "strings": {
-    "legendTitle": "Energy Production by Country"
+    "legendTitle": "Energy Production by Source"
   },
   "skipAlterDataCasing": true,
   "descriptions": {
@@ -55,21 +55,25 @@
           "type": "CategoryXAxis",
           "name": "catXAxis",
           "dataSourceRef": "EnergyProductionByCountry",
-          "label": "Country"
+          "label": "Country",
+          "title": "Countries"
         },
         {
           "type": "NumericYAxis",
-          "name": "numYAxis"
+          "name": "numYAxis",
+          "minimumValue": 0
         },
         {
           "type": "CategoryYAxis",
           "name": "catYAxis",
           "dataSourceRef": "EnergyProductionByCountry",
-          "label": "Country"
+          "label": "Country",
+          "title": "Countries"
         },
         {
           "type": "NumericXAxis",
-          "name": "numXAxis"
+          "name": "numXAxis",
+          "minimumValue": 0
         }
       ],
       "series": [
@@ -90,6 +94,7 @@
       ]
     }
   },
+  "onViewInit": [ "DataChartStackedChartTypesOnViewInit" ],
   "modules": [
     "withDescriptions",
     "layouts/PropertyEditorPanelModule",

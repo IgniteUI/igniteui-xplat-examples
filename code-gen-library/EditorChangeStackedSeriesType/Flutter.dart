@@ -46,14 +46,26 @@ class EditorChangeStackedSeriesType {
         final stack = _make(name);
         stack.dataSource = chart.series![0]!.dataSource;
 
+        // Both pairs of axes are declared; only the pair this stack is plotted against stays on the
+        // chart, so the other pair does not show.
+        chart.series!.clear();
+        chart.axes!.clear();
         if (name.contains('Bar')) {
+            final numXAxis = CodeGenHelper.findByName<IgfNumericXAxisState>('numXAxis')!;
+            final catYAxis = CodeGenHelper.findByName<IgfCategoryYAxisState>('catYAxis')!;
+            chart.axes!.add(numXAxis);
+            chart.axes!.add(catYAxis);
             final vertical = stack as IgfVerticalStackedSeriesBaseState;
-            vertical.xAxis = CodeGenHelper.findByName<IgfNumericXAxisState>('numXAxis');
-            vertical.yAxis = CodeGenHelper.findByName<IgfCategoryYAxisState>('catYAxis');
+            vertical.xAxis = numXAxis;
+            vertical.yAxis = catYAxis;
         } else {
+            final catXAxis = CodeGenHelper.findByName<IgfCategoryXAxisState>('catXAxis')!;
+            final numYAxis = CodeGenHelper.findByName<IgfNumericYAxisState>('numYAxis')!;
+            chart.axes!.add(catXAxis);
+            chart.axes!.add(numYAxis);
             final horizontal = stack as IgfHorizontalStackedSeriesBaseState;
-            horizontal.xAxis = CodeGenHelper.findByName<IgfCategoryXAxisState>('catXAxis');
-            horizontal.yAxis = CodeGenHelper.findByName<IgfNumericYAxisState>('numYAxis');
+            horizontal.xAxis = catXAxis;
+            horizontal.yAxis = numYAxis;
         }
 
         for (final fuel in ['Coal', 'Hydro', 'Nuclear', 'Gas', 'Oil']) {
@@ -61,7 +73,6 @@ class EditorChangeStackedSeriesType {
                 ..valueMemberPath = fuel
                 ..title = fuel);
         }
-        chart.series!.clear();
         chart.series!.add(stack);
     }
     //end eventHandler

@@ -43,20 +43,31 @@ export class EditorChangeStackedSeriesType {
 
         // A bar stack grows along the other axis, so it reads the category down the side and the
         // numbers across the bottom; every other type is the other way round. Both pairs of axes
-        // are declared on the chart, and the swap is which pair this stack is given.
+        // are declared, and the swap is which pair is on the chart and given to this stack: the
+        // other pair is taken off, so the chart shows only the axes the stack is plotted against.
         var bar = name.indexOf("Bar") >= 0;
         var stack = this.make(name);
         stack.dataSource = chart.series.item(0).dataSource;
         // Which axis is the category one is what separates the two stacked bases, so each is reached
         // through the base that declares the pair it has rather than through the one they share.
+        chart.series.clear();
+        chart.axes.clear();
         if (bar) {
+            var numXAxis = CodeGenHelper.findByName<IgcNumericXAxisComponent>("numXAxis");
+            var catYAxis = CodeGenHelper.findByName<IgcCategoryYAxisComponent>("catYAxis");
+            chart.axes.add(numXAxis);
+            chart.axes.add(catYAxis);
             var vertical = stack as IgcVerticalStackedSeriesBaseComponent;
-            vertical.xAxis = CodeGenHelper.findByName<IgcNumericXAxisComponent>("numXAxis");
-            vertical.yAxis = CodeGenHelper.findByName<IgcCategoryYAxisComponent>("catYAxis");
+            vertical.xAxis = numXAxis;
+            vertical.yAxis = catYAxis;
         } else {
+            var catXAxis = CodeGenHelper.findByName<IgcCategoryXAxisComponent>("catXAxis");
+            var numYAxis = CodeGenHelper.findByName<IgcNumericYAxisComponent>("numYAxis");
+            chart.axes.add(catXAxis);
+            chart.axes.add(numYAxis);
             var horizontal = stack as IgcHorizontalStackedSeriesBaseComponent;
-            horizontal.xAxis = CodeGenHelper.findByName<IgcCategoryXAxisComponent>("catXAxis");
-            horizontal.yAxis = CodeGenHelper.findByName<IgcNumericYAxisComponent>("numYAxis");
+            horizontal.xAxis = catXAxis;
+            horizontal.yAxis = numYAxis;
         }
 
         var made = this.fragments();
@@ -64,7 +75,6 @@ export class EditorChangeStackedSeriesType {
             stack.series.add(made[i]);
         }
 
-        chart.series.clear();
         chart.series.add(stack);
     }
     //end eventHandler

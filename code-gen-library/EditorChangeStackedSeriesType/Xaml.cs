@@ -48,23 +48,34 @@ public class EditorChangeStackedSeriesType
 
         // A bar stack grows along the other axis, so it reads the category down the side and the
         // numbers across the bottom; every other type is the other way round. Both pairs of axes
-        // are declared on the chart, and the swap is which pair this stack is given.
+        // are declared, and the swap is which pair is on the chart and given to this stack: the
+        // other pair is taken off, so the chart shows only the axes the stack is plotted against.
         var bar = name.IndexOf("Bar") >= 0;
         var stack = Make(name);
         stack.ItemsSource = chart.Series[0].ItemsSource;
         // Which axis is the category one separates the two stacked bases, so each is reached through
         // the base that declares the pair it has rather than through the one they share.
+        chart.Series.Clear();
+        chart.Axes.Clear();
         if (bar)
         {
+            var numXAxis = CodeGenHelper.FindByName<NumericXAxis>("numXAxis");
+            var catYAxis = CodeGenHelper.FindByName<CategoryYAxis>("catYAxis");
+            chart.Axes.Add(numXAxis);
+            chart.Axes.Add(catYAxis);
             var vertical = (VerticalStackedSeriesBase)stack;
-            vertical.XAxis = CodeGenHelper.FindByName<NumericXAxis>("numXAxis");
-            vertical.YAxis = CodeGenHelper.FindByName<CategoryYAxis>("catYAxis");
+            vertical.XAxis = numXAxis;
+            vertical.YAxis = catYAxis;
         }
         else
         {
+            var catXAxis = CodeGenHelper.FindByName<CategoryXAxis>("catXAxis");
+            var numYAxis = CodeGenHelper.FindByName<NumericYAxis>("numYAxis");
+            chart.Axes.Add(catXAxis);
+            chart.Axes.Add(numYAxis);
             var horizontal = (HorizontalStackedSeriesBase)stack;
-            horizontal.XAxis = CodeGenHelper.FindByName<CategoryXAxis>("catXAxis");
-            horizontal.YAxis = CodeGenHelper.FindByName<NumericYAxis>("numYAxis");
+            horizontal.XAxis = catXAxis;
+            horizontal.YAxis = numYAxis;
         }
 
         foreach (var fragment in Fragments())
@@ -72,7 +83,6 @@ public class EditorChangeStackedSeriesType
             stack.Series.Add(fragment);
         }
 
-        chart.Series.Clear();
         chart.Series.Add(stack);
     }
     //end eventHandler
