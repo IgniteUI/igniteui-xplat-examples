@@ -117,6 +117,20 @@ class MapGeodesics {
         return degrees;
     }
 
+    /// A latitude to one decimal place, with the hemisphere it is in: 32.8°N.
+    String toStringLat(double latitude) {
+        var str = latitude.abs().toStringAsFixed(1) + "°";
+        return latitude > 0 ? str + "N" : str + "S";
+    }
+
+    /// A longitude with the hemisphere it is in, to one decimal place below 100 degrees and to the
+    /// degree above that, so that every longitude takes the same width: 96.7°W, 151°E.
+    String toStringLon(double coordinate) {
+        var val = coordinate.abs();
+        var str = val < 100 ? val.toStringAsFixed(1) : val.toStringAsFixed(0);
+        return coordinate > 0 ? str + "°E" : str + "°W";
+    }
+
     static double _lat(Map<String, Object?> location) {
         return (location["lat"] as num).toDouble();
     }
