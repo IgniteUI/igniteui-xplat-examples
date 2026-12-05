@@ -39,9 +39,7 @@
       ]
     }
   },
-  "onViewInit": [
-    "MapMultipleShapesLoad"
-  ],
+  "onViewInit": [ "MapMultipleShapesLoad", "MapZoomWindowOnViewInit" ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"

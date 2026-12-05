@@ -12,7 +12,7 @@
       "zoomable": true
     }
   },
-  "onViewInit": [ "MapBindingDataJsonPointsOnViewInit" ],
+  "onViewInit": [ "MapBindingDataJsonPointsOnViewInit", "MapZoomWindowOnViewInit" ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"
