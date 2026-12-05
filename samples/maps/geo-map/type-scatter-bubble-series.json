@@ -15,6 +15,10 @@
           "name": "WorldCitiesSeries",
           "dataSourceRef": "WorldCities",
           "markerType": "Circle",
+          "$setInCode": {
+            "radiusScale": ["react", "blazor"],
+            "fillScale": ["react", "blazor"]
+          },
           "radiusScale": {
             "type": "SizeScale",
             "minimumValue": 4,

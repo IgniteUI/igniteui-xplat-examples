@@ -19,6 +19,7 @@
           "latitudeMemberPath": "Lat",
           "valueMemberPath": "Value",
           "thickness": 4,
+          "$setInCode": { "fillScale": ["react", "blazor"] },
           "fillScale": {
             "type": "ValueBrushScale",
             "brushes": [

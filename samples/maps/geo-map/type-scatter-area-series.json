@@ -18,6 +18,7 @@
           "longitudeMemberPath": "Lon",
           "latitudeMemberPath": "Lat",
           "colorMemberPath": "Value",
+          "$setInCode": { "colorScale": ["react", "blazor"] },
           "colorScale": {
             "type": "CustomPaletteColorScale",
             "palette": [
