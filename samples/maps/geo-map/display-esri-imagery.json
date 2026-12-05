@@ -1,13 +1,15 @@
 {
   "strings": {
-    "attribution": "Imagery Tiles: © ESRI/ArcGIS"
+    "attribution": "Imagery Tiles: © ESRI/ArcGIS",
+    "evenContentSplit": "true"
   },
+  "onViewInit": [ "MapDisplayEsriImageryOnViewInit" ],
   "descriptions": {
     "leftContent": {
       "type": "GeographicMap",
       "name": "streetMap",
       "height": "100%",
-      "width": "250px",
+      "width": "100%",
       "zoomable": true,
       "backgroundContent": {
         "type": "ArcGISOnlineMapImagery",
@@ -17,6 +19,18 @@
     },
     "content": {
       "type": "GeographicMap",
+      "name": "topographicMap",
+      "height": "100%",
+      "width": "100%",
+      "zoomable": true,
+      "backgroundContent": {
+        "type": "ArcGISOnlineMapImagery",
+        "name": "topographicMapImagery",
+        "mapServerUri": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer"
+      }
+    },
+    "rightContent": {
+      "type": "GeographicMap",
       "name": "oceansMap",
       "height": "100%",
       "width": "100%",
@@ -25,18 +39,6 @@
         "type": "ArcGISOnlineMapImagery",
         "name": "oceansMapImagery",
         "mapServerUri": "https://services.arcgisonline.com/arcgis/rest/services/Ocean/World_Ocean_Base/MapServer"
-      }
-    },
-    "rightContent": {
-      "type": "GeographicMap",
-      "name": "topographicMap",
-      "height": "100%",
-      "width": "250px",
-      "zoomable": true,
-      "backgroundContent": {
-        "type": "ArcGISOnlineMapImagery",
-        "name": "topographicMapImagery",
-        "mapServerUri": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer"
       }
     }
   },
