@@ -2,6 +2,7 @@
 using Infragistics.Controls.Description;
 using Infragistics.Controls.Layouts;
 using Infragistics.Controls.Charts;
+using System.Collections;
 //end imports
 
 public class DoughnutChartSelectionOnViewInit
@@ -16,10 +17,12 @@ public class DoughnutChartSelectionOnViewInit
         // slices rather than their indexes -- so what the topic teaches, the click and the styling
         // it applies, is what this shows. The rest waits for the API to match.
         var series = CodeGenHelper.FindByName<RingSeries>("ringSeries");
-        DoughnutChartSelectionReadout.Show(
-            series,
-            CodeGenHelper.FindByName<PropertyEditorPropertyDescription>("SelectedSlice"),
-            0);
+        // The readout is the selected slice's category over its share -- "Cooling" and "37%" -- or
+        // "No Selection" and "0%" when nothing is selected.
+        var data = series.DataSource as IList;
+        var item = data != null && data.Count > 0 ? (EnergyGlobalDemandItem)data[0] : null;
+        CodeGenHelper.FindByName<PropertyEditorPropertyDescription>("SelectedSlice").PrimitiveValue = item == null ? "No Selection" : item.Category;
+        CodeGenHelper.FindByName<PropertyEditorPropertyDescription>("SelectedSliceValue").PrimitiveValue = item == null ? "0%" : item.Value + "%";
     }
     //end eventHandler
 }
