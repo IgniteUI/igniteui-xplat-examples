@@ -3,6 +3,7 @@
     "attribution": "Imagery Tiles: © OpenStreetMap"
   },
   "hasQueuedWork": true,
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",
