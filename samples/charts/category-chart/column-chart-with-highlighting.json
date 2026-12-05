@@ -1,7 +1,7 @@
 {
   "hasAnimations": true,
   "strings": {
-    "legendTitle": "Average Monthly Temperatures"
+    "legendTitle": "Average Temperatures in the U.S. Cities"
   },
   "descriptions": {
     "editor": {
@@ -14,30 +14,15 @@
       "properties": [
         {
           "type": "PropertyEditorPropertyDescription",
-          "propertyPath": "IsSeriesHighlightingEnabled",
-          "name": "IsSeriesHighlightingEnabled",
-          "label": "Highlight Series",
+          "propertyPath": "HighlightTarget",
+          "name": "HighlightTarget",
+          "label": "Highlight Target",
           "shouldOverrideDefaultEditor": true,
-          "valueType": "Boolean",
-          "primitiveValue": true
-        },
-        {
-          "type": "PropertyEditorPropertyDescription",
-          "propertyPath": "IsCategoryHighlightingEnabled",
-          "name": "IsCategoryHighlightingEnabled",
-          "label": "Highlight Category",
-          "shouldOverrideDefaultEditor": true,
-          "valueType": "Boolean",
-          "primitiveValue": false
-        },
-        {
-          "type": "PropertyEditorPropertyDescription",
-          "propertyPath": "IsItemHighlightingEnabled",
-          "name": "IsItemHighlightingEnabled",
-          "label": "Highlight Item",
-          "shouldOverrideDefaultEditor": true,
-          "valueType": "Boolean",
-          "primitiveValue": false
+          "valueType": "EnumValue",
+          "dropDownNames": [ "Series", "Item", "Category", "None" ],
+          "dropDownValues": [ "Series", "Item", "Category", "None" ],
+          "primitiveValue": "Series",
+          "changedRef": "EditorChangeCategoryChartHighlightTarget"
         },
         {
           "type": "PropertyEditorPropertyDescription",
@@ -82,8 +67,7 @@
     "content": {
       "type": "CategoryChart",
       "name": "chart",
-      "dataSourceRef": "TemperatureRangeData",
-      "includedProperties": [ "Month", "HighNY", "HighLA" ],
+      "dataSourceRef": "CityTemperatureData",
       "legendRef": "legend",
       "xAxisInterval": 1,
       "yAxisMinimumValue": 0,
