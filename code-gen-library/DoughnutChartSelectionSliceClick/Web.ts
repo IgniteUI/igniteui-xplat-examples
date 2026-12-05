@@ -1,5 +1,5 @@
 //begin imports
-import { IgcSliceClickEventArgs, IgcRingSeriesComponent } from 'igniteui-webcomponents-charts';
+import { IgcSliceClickEventArgs, IgcDoughnutChartComponent, IgcRingSeriesComponent } from 'igniteui-webcomponents-charts';
 import { IgcPropertyEditorPropertyDescriptionComponent } from 'igniteui-webcomponents-layouts';
 //end imports
 
@@ -10,7 +10,10 @@ export class DoughnutChartSelectionSliceClick {
     //begin eventHandler
     public doughnutChartSelectionSliceClick(sender: any, args: IgcSliceClickEventArgs): void {
         // A click that selects reports which slice; a click that clears the selection reports that.
-        var series = CodeGenHelper.findByName<IgcRingSeriesComponent>("ringSeries");
+        // The ring series is taken off its doughnut chart rather than looked up by its own name: a
+        // series nested in the chart has no reference of its own on every platform.
+        var chart = CodeGenHelper.getDescription<IgcDoughnutChartComponent>("content");
+        var series = chart.actualSeries[0] as IgcRingSeriesComponent;
         var index = args.isSelected ? args.index : -1;
         // The readout is the selected slice's category over its share -- "Cooling" and "37%" -- or
         // "No Selection" and "0%" when nothing is selected.
