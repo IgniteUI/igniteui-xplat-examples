@@ -9,3 +9,9 @@ Then this axis title will display text 'Latitude'
 Then this axis will have labels visible with these values: 90, 60, 30, 0, -30, -60, -90
 When we are talking about the series with name series
 Then this series will have some visible pixels
+# The editor re-ranges and re-interpolates the colour scale; the series keeps drawing through each change.
+When we move the 'Minimum' slider in the property editor panel to -4
+When we move the 'Maximum' slider in the property editor panel to 4
+When we choose 'InterpolateRGB' from the 'Scale Mode' row in the property editor panel
+When we are talking about the series with name series
+Then this series will have some visible pixels
