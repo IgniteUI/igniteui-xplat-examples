@@ -61,6 +61,12 @@ export interface EmitOptions {
     /** Emit the component as code behind rather than markup. */
     forceCodeBehind?: boolean;
     /**
+     * React project emission: look named nested elements up through their root
+     * (withReactNamedChildLookups). On by default; false turns it off, which is right once the
+     * product's TypeScript handler emitter resolves those lookups itself.
+     */
+    reactNamedChildLookups?: boolean;
+    /**
      * Style options to start from, before the sample's own $styleOptions are read.
      *
      * The renderer's defaults are what it has always emitted, which is right for a generated
@@ -92,6 +98,79 @@ function libraryFor(examplesRoot: string): any {
     cachedLibrary = CodeGenerationLibrary.fromFolder(path.join(examplesRoot, "code-gen-library"), fileAccess);
     cachedRoot = examplesRoot;
     return cachedLibrary;
+}
+
+/**
+ * The product's TypeScript handler emitter turns `CodeGenHelper.findByName<T>("name")` into
+ * `this.name`. React gives refs only to its root elements, so for an element nested inside one that
+ * field is never assigned. For a React emission, each such lookup in the library is rewritten, before
+ * the emitter sees it, into a lookup through the element's root:
+ * `(CodeGenHelper.getDescription<any>("<root>").findByName("name") as T)`, which the emitter's own
+ * getDescription transform resolves to the root's field. Only names that the sample declares on an
+ * element nested in one of its descriptions are rewritten. The library is shared and cached, so the
+ * original item content is restored once the emission is done.
+ */
+function withReactNamedChildLookups<T>(library: any, examplesRoot: string, json: string, emit: () => T): T {
+    const roots = nestedElementRoots(json);
+    if (roots.size === 0) return emit();
+    const lookup = /CodeGenHelper\.findByName<([^>]+)>\("([^"]+)"\)/g;
+    const rewritten: { content: any, original: string }[] = [];
+    for (const name of fs.readdirSync(path.join(examplesRoot, "code-gen-library"))) {
+        if (!library.hasItem(name)) continue;
+        const content = library.getItem(name).getContentForPlatform((CodeGenerationTargetPlatforms as any).React);
+        const original: string | null = content?.content ?? null;
+        if (original === null || !original.includes("findByName")) continue;
+        const rewrite = (text: string): string => text.replace(lookup, (whole: string, type: string, target: string) =>
+            roots.has(target)
+                ? `(CodeGenHelper.getDescription<any>("${roots.get(target)}").findByName("${target}") as ${type})`
+                : whole);
+        // A loaded item keeps its sections (imports, handler, ...) as a JSON object of strings.
+        let replaced: string;
+        if (content.isJson) {
+            const sections = JSON.parse(original);
+            let changed = false;
+            for (const key of Object.keys(sections)) {
+                if (typeof sections[key] !== "string") continue;
+                const next = rewrite(sections[key]);
+                if (next !== sections[key]) { sections[key] = next; changed = true; }
+            }
+            replaced = changed ? JSON.stringify(sections) : original;
+        } else {
+            replaced = rewrite(original);
+        }
+        if (replaced !== original) {
+            content.content = replaced;
+            rewritten.push({ content, original });
+        }
+    }
+    try {
+        return emit();
+    } finally {
+        for (const { content, original } of rewritten) content.content = original;
+    }
+}
+
+/** Each element name declared below the top of a sample description, mapped to that description's key. */
+function nestedElementRoots(json: string): Map<string, string> {
+    const roots = new Map<string, string>();
+    let parsed: any;
+    try {
+        parsed = JSON.parse(json);
+    } catch {
+        return roots;
+    }
+    const descriptions = parsed?.descriptions;
+    if (!descriptions || typeof descriptions !== "object") return roots;
+    const visit = (value: any, root: string, top: boolean): void => {
+        if (Array.isArray(value)) { value.forEach(one => visit(one, root, false)); return; }
+        if (value === null || typeof value !== "object") return;
+        if (!top && typeof value.name === "string" && typeof value.type === "string" && !(value.name in descriptions)) {
+            roots.set(value.name, root);
+        }
+        for (const child of Object.values(value)) visit(child, root, false);
+    };
+    for (const [key, description] of Object.entries(descriptions)) visit(description, key, true);
+    return roots;
 }
 
 // Every description module the package exports. Taken from the package's own surface rather than a
@@ -324,7 +403,9 @@ export function emitProject(json: string, platformName: string, opts: EmitOption
     template.fileAccess = fileAccess;
     template.loadTemplate(templateDirFor(opts.examplesRoot, platformName));
     renderer.loadCodeJson(shapeData?.json ?? mapImagery?.json ?? dataGridCollections?.json ?? json);
-    const result: any = renderer.emitCode(template);
+    const result: any = platformName === "React" && opts.reactNamedChildLookups !== false
+        ? withReactNamedChildLookups(options.library, opts.examplesRoot, json, () => renderer.emitCode(template))
+        : renderer.emitCode(template);
 
     // The result includes description-local names and generated ComponentRenderer properties in
     // its "missing library" set. They are intentionally not library items. Keep only names that
