@@ -5,6 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using System.Globalization;
 //end imports
 
 public class MapBindingDataModelOnViewInit
@@ -72,6 +75,25 @@ public class MapBindingDataModelOnViewInit
         lineSeries.ShapeStrokeThickness = 9;
         lineSeries.ShapeOpacity = 0.5;
         lineSeries.ShapeStroke = BrushFromName(flight.Color);
+        // the route's two cities, how far apart they are and how long the flight takes; the series asks
+        // for the tooltip's content each time it shows it, handing back the content it was given last time
+        lineSeries.ChartToolTipUpdating += (sender, args) =>
+        {
+            var content = args.CurrentView as StackPanel;
+            if (content == null)
+            {
+                content = CreateTooltipContent(null, "Distance:", "Duration:");
+                args.CurrentView = content;
+            }
+            var route = args.CurrentData.Item as FlightInfo;
+            if (route == null)
+            {
+                return;
+            }
+            SetTooltipText(content, route.Origin.Name + " - " + route.Dest.Name,
+                route.Distance.ToString("F0", CultureInfo.InvariantCulture) + " km",
+                route.Time.ToString("F1", CultureInfo.InvariantCulture) + " h");
+        };
         geoMap.Series.Add(lineSeries);
     }
 
@@ -89,7 +111,58 @@ public class MapBindingDataModelOnViewInit
         symbolSeries.MarkerBrush = BrushFromName("White");
         symbolSeries.MarkerOutline = BrushFromName(flight.Color);
         symbolSeries.Thickness = 1;
+        // the city under a title in its flight's colour, with its country and where it is
+        symbolSeries.ChartToolTipUpdating += (sender, args) =>
+        {
+            var content = args.CurrentView as StackPanel;
+            if (content == null)
+            {
+                content = CreateTooltipContent(BrushFromName(flight.Color), "Country:", "Latitude:", "Longitude:");
+                args.CurrentView = content;
+            }
+            var city = args.CurrentData.Item as WorldCity;
+            if (city == null)
+            {
+                return;
+            }
+            SetTooltipText(content, city.Name, city.Country,
+                WorldUtils.ToStringLat(city.Lat), WorldUtils.ToStringLon(city.Lon));
+        };
         geoMap.Series.Add(symbolSeries);
+    }
+
+    /// <summary>
+    /// A tooltip's content: a bold title, in the given brush when there is one, over a row for each label
+    /// with the label's value beside it.
+    /// </summary>
+    public static StackPanel CreateTooltipContent(Microsoft.UI.Xaml.Media.Brush titleBrush, params string[] labels)
+    {
+        var content = new StackPanel() { Margin = new Microsoft.UI.Xaml.Thickness(5) };
+        var title = new TextBlock() { FontWeight = Microsoft.UI.Text.FontWeights.Bold, Margin = new Microsoft.UI.Xaml.Thickness(0, 0, 0, 4) };
+        if (titleBrush != null)
+        {
+            title.Foreground = titleBrush;
+        }
+        content.Children.Add(title);
+        foreach (var label in labels)
+        {
+            var row = new StackPanel() { Orientation = Microsoft.UI.Xaml.Controls.Orientation.Horizontal };
+            row.Children.Add(new TextBlock() { Text = label, Width = 70 });
+            row.Children.Add(new TextBlock());
+            content.Children.Add(row);
+        }
+        return content;
+    }
+
+    /// <summary>Fills in a tooltip's title and, in order, the values of its rows.</summary>
+    public static void SetTooltipText(StackPanel content, string title, params string[] values)
+    {
+        ((TextBlock)content.Children[0]).Text = title;
+        for (var i = 0; i < values.Length; i++)
+        {
+            var row = (StackPanel)content.Children[i + 1];
+            ((TextBlock)row.Children[1]).Text = values[i];
+        }
     }
     /// <summary>WinUI has no BrushConverter; flight colours are named Microsoft.UI.Colors.</summary>
     public static SolidColorBrush BrushFromName(string name)

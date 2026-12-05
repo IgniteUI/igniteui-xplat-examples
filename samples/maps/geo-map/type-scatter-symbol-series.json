@@ -1,4 +1,8 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",

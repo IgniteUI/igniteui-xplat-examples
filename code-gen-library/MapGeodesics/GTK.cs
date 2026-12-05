@@ -149,16 +149,19 @@ public static class WorldUtils
         return degrees;
     }
 
+    // A latitude to one decimal place, with the hemisphere it is in: 32.8°N.
     public static string ToStringLat(double latitude)
     {
-        string str = Math.Abs(latitude) + "°";
+        string str = Math.Abs(latitude).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "°";
         return latitude > 0 ? str + "N" : str + "S";
     }
 
+    // A longitude with the hemisphere it is in, to one decimal place below 100 degrees and to the degree
+    // above that, so that every longitude takes the same width: 96.7°W, 151°E.
     public static string ToStringLon(double coordinate)
     {
         double val = Math.Abs(coordinate);
-        string str = val.ToString();
+        string str = val < 100 ? val.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) : val.ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
         return coordinate > 0 ? str + "°E" : str + "°W";
     }
 

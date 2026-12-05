@@ -113,5 +113,19 @@ export class MapGeodesics {
         degrees = (degrees + 360) % 360;
         return degrees;
     }
+
+    // converts latitude coordinate to a string: to one decimal place, with the hemisphere it is in
+    public toStringLat(latitude: number): string {
+        let str = Math.abs(latitude).toFixed(1) + "°";
+        return latitude > 0 ? str + "N" : str + "S";
+    }
+
+    // converts longitude coordinate to a string: to one decimal place below 100 degrees and to the
+    // degree above that, so that every longitude takes the same width
+    public toStringLon(coordinate: number): string {
+        let val = Math.abs(coordinate);
+        let str = val < 100 ? val.toFixed(1) : val.toFixed(0);
+        return coordinate > 0 ? str + "°E" : str + "°W";
+    }
 }
 //end supportingTypes

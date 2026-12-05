@@ -1,4 +1,7 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
   "hasQueuedWork": true,
   "descriptions": {
     "content": {
@@ -14,15 +17,15 @@
           "latitudeMemberPath": "latitude",
           "longitudeMemberPath": "longitude",
           "markerType": "Circle",
-          "markerBrush": "White",
-          "markerOutline": "rgb(2,102,196)",
+          "markerBrush": "LightGray",
+          "markerOutline": "Black",
           "markerCollisionAvoidance": "None",
           "maximumMarkers": 1000
         }
       ]
     }
   },
-  "onViewInit": ["MapBindingShpPointsLoad"],
+  "onViewInit": [ "MapBindingShpPointsLoad", "MapZoomWindowOnViewInit" ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"

@@ -1,5 +1,8 @@
 {
   "hasAnimations": true,
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
   "descriptions": {
     "editor": {
       "name": "editor",
@@ -21,6 +24,27 @@
           "dropDownValues": [ "Australia", "Caribbean", "Egypt", "European", "Hawaii", "Japan", "Poland", "SouthAfrica", "UnitedKingdom", "UnitedStates", "Uruguay" ],
           "primitiveValue": "UnitedStates",
           "changedRef": "EditorChangeMapRegion"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "GeographicRectReadout",
+          "name": "geographicRect",
+          "label": "Map Geographic Rect",
+          "valueType": "StringValue"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "WindowRectReadout",
+          "name": "windowRect",
+          "label": "Map Window Rect",
+          "valueType": "StringValue"
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "WindowPositionReadout",
+          "name": "windowPosition",
+          "label": "Map Window Position",
+          "valueType": "StringValue"
         }
       ]
     },
@@ -29,7 +53,8 @@
       "name": "map",
       "height": "100%",
       "width": "100%",
-      "zoomable": true
+      "zoomable": true,
+      "actualWindowRectChangedRef": "MapNavigationWindowRectChanged"
     }
   },
   "onViewInit": [ "MapNavigationOnViewInit" ],

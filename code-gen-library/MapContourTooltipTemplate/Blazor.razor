@@ -1,0 +1,18 @@
+//begin template
+@using IgniteUI.Blazor.Controls
+
+@code {
+    //begin content
+    public RenderFragment<IgbDataContext> MapContourTooltipTemplate = (context) => {
+        // A contour line has no data item of its own: what the series hands the tooltip is the
+        // value the hovered line is drawn at, which here is a temperature.
+        return @<div class="tooltipBox">
+            <div class="tooltipRow">
+                <div class="tooltipLbl">Temperature:</div>
+                <div class="tooltipVal">@(Convert.ToDouble(context.Item).ToString("0.0"))°C</div>
+            </div>
+        </div>;
+    };
+    //end content
+}
+//end template

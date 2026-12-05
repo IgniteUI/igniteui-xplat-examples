@@ -1,4 +1,7 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
   "descriptions": {
     "content": {
       "type": "GeographicMap",
@@ -37,6 +40,10 @@
       ]
     }
   },
+  "onViewInit": [
+    "MapZoomWindowOnViewInit",
+    "MapBindingMultipleSourcesTooltipsOnViewInit"
+  ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"

@@ -1,4 +1,8 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",
@@ -12,6 +16,11 @@
           "name": "WorldCitiesSeries",
           "dataSourceRef": "WorldCities",
           "markerType": "Circle",
+          "tooltipTemplateRef": "MapCityTooltipTemplate",
+          "$setInCode": {
+            "radiusScale": ["webComponents", "react", "angular", "blazor"],
+            "fillScale": ["webComponents", "react", "angular", "blazor"]
+          },
           "radiusScale": {
             "type": "SizeScale",
             "minimumValue": 4,

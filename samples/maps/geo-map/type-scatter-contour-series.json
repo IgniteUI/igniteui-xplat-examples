@@ -1,5 +1,9 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
   "hasQueuedWork": true,
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",
@@ -16,6 +20,8 @@
           "latitudeMemberPath": "Lat",
           "valueMemberPath": "Value",
           "thickness": 4,
+          "tooltipTemplateRef": "MapContourTooltipTemplate",
+          "$setInCode": { "fillScale": ["webComponents", "react", "angular", "blazor"] },
           "fillScale": {
             "type": "ValueBrushScale",
             "brushes": [

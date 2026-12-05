@@ -60,11 +60,21 @@
         <!-- endifdef aboveContentLeft, aboveContentRight -->
       </StackPanel>
       <Grid Grid.Row="1">
+        <!-- ifdef evenContentSplit -->
+        <!-- The side panes share the width evenly with the content instead of taking only what they need. -->
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <!-- endifdef evenContentSplit -->
+        <!-- ifdef not evenContentSplit -->
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <!-- endifdef not evenContentSplit -->
         <!-- ifdef leftContent -->
         <Grid Grid.Column="0">
           <!-- insert leftContent -->
@@ -94,6 +104,14 @@
         </Grid>
         <!-- endifdef rightContent -->
       </Grid>
+      <!-- ifdef attribution -->
+      <!-- Map imagery is licensed on condition that its source is credited where the map is shown. -->
+      <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"
+              Padding="6,3" Background="#E6FFFFFF" BorderBrush="#FFBDBDBD" BorderThickness="1"
+              CornerRadius="3">
+        <TextBlock Text="$$attribution" />
+      </Border>
+      <!-- endifdef attribution -->
       <!-- ifdef belowContent -->
       <Grid Grid.Row="2">
         <!-- insert belowContent -->

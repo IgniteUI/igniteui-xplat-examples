@@ -286,7 +286,9 @@ test('emits React map imagery as a model and empty gauge ranges without children
     assert.match(area, /IgrCustomPaletteColorScale[^;]+igniteui-react-charts/s);
     assert.doesNotMatch(area, /IgrCustomPaletteColorScale[^;]+igniteui-react-maps/s);
     assert.doesNotMatch(area, /<IgrCustomPaletteColorScale[^>]+\bpalette=/s);
-    assert.match(area, /r\.palette = \["rgba\(32, 146, 252, 0\.5\)"/);
+    // The React series ignores a colour scale given as a child element, so the sample sets it in code.
+    assert.match(area, /customPaletteColorScale1\.palette = \["rgba\(32, 146, 252, 0\.5\)"/);
+    assert.match(area, /colorScale=\{this\.customPaletteColorScale1\}/);
 
     const styling = emit('maps/geo-map/shape-styling-random.json').files['src/index.tsx'];
     assert.match(styling, /Style[^;]+igniteui-react-core/s);

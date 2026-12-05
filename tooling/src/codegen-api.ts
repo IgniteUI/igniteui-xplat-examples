@@ -548,6 +548,10 @@ function normalizeAngularPackageImports(files: Record<string, string>): void {
         files[name] = files[name].replace(
             /from\s+(['"])igniteui-angular-grids\1/g,
             "from 'igniteui-angular-data-grids'");
+        // The series scales a map sample builds in code belong to the charts package, although the
+        // product renderer imports them from the maps package, which does not export them all.
+        files[name] = moveNamedImports(files[name], "igniteui-angular-maps", "igniteui-angular-charts",
+            new Set(["IgxSizeScaleComponent", "IgxValueBrushScaleComponent", "IgxCustomPaletteColorScaleComponent"]));
         if (/\bnew Style\(\)|:\s*Style\b/.test(files[name]) &&
             !/import\s*\{[^}]*\bStyle\b[^}]*\}\s*from\s*['"]igniteui-angular-core['"]/.test(files[name])) {
             files[name] = "import { Style } from 'igniteui-angular-core';\n" + files[name];
@@ -817,8 +821,13 @@ function normalizeWebComponentsPackageImports(files: Record<string, string>): vo
             "from 'igniteui-webcomponents-charts'").replace(
             /from\s+(['"])igniteui-webcomponents-grids\1/g,
             "from 'igniteui-webcomponents-data-grids'");
+        // The series scales a map sample builds in code belong to the charts package, as the callout
+        // layer does, although the product renderer imports them from the maps package.
         files[name] = moveNamedImports(files[name], "igniteui-webcomponents-maps",
-            "igniteui-webcomponents-charts", new Set(["IgcCalloutLayerComponent"]));
+            "igniteui-webcomponents-charts", new Set([
+                "IgcCalloutLayerComponent", "IgcSizeScaleComponent", "IgcValueBrushScaleComponent",
+                "IgcCustomPaletteColorScaleComponent",
+            ]));
         if (/\bnew Style\(\)|:\s*Style\b/.test(files[name]) &&
             !/import\s*\{[^}]*\bStyle\b[^}]*\}\s*from\s*['"]igniteui-webcomponents-core['"]/s.test(files[name])) {
             files[name] = "import { Style } from 'igniteui-webcomponents-core';\n" + files[name];
