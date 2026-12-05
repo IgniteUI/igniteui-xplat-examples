@@ -94,6 +94,14 @@
         </Grid>
         <!-- endifdef rightContent -->
       </Grid>
+      <!-- ifdef attribution -->
+      <!-- Map imagery is licensed on condition that its source is credited where the map is shown. -->
+      <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"
+              Padding="6,3" Background="#E6FFFFFF" BorderBrush="#FFBDBDBD" BorderThickness="1"
+              CornerRadius="3">
+        <TextBlock Text="$$attribution" />
+      </Border>
+      <!-- endifdef attribution -->
       <!-- ifdef belowContent -->
       <Grid Grid.Row="2">
         <!-- insert belowContent -->
