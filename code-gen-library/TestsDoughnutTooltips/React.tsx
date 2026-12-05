@@ -9,7 +9,7 @@ import { CodeGenHelper } from 'igniteui-react-core';
 export class TestsDoughnutTooltips {
     //begin eventHandler
     public testsDoughnutTooltips(): void {
-        const data = CodeGenHelper.findByName<any>('TestsDoughnutTooltipBindings');
+        const data = CodeGenHelper.findByName<any>("TestsDoughnutTooltipBindings");
         if (data == null || typeof data.value !== 'string') {
             throw new Error('Doughnut tooltip bindings were not provided');
         }

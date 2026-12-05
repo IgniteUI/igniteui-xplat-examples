@@ -14,7 +14,7 @@
           "shapeMemberPath": "points",
           "shapeFilterResolution": 0.0,
           "shapeStrokeThickness": 3,
-          "shapeStroke": "rgb(82, 82, 82, 0.4)"
+          "shapeStroke": "rgba(82, 82, 82, 0.4)"
         }
       ]
     }
