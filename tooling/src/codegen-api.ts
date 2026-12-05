@@ -1597,9 +1597,27 @@ function includeBlazorProjectDataDependencies(files: Record<string, string>, exa
     if (dependencies.problems.length > 0) {
         throw new Error(dependencies.problems.map(one => `${one.item}: ${one.reason}`).join('\n'));
     }
-    for (const [file, content] of Object.entries(dependencies.files)) {
-        if (file.endsWith('.cs') && file !== 'LibraryManager.cs') files[file] = content;
+    // The page already declares a supporting item the product emitted into it (its supportingTypes),
+    // and the scan above finds that item's name there too. Its library file would declare the same
+    // types a second time, so a dependency whose types the project already has is not added.
+    const declared = new Set<string>();
+    for (const [file, content] of Object.entries(files)) {
+        if (file.endsWith('.cs') || file.endsWith('.razor')) declaredDotNetTypes(content).forEach(type => declared.add(type));
     }
+    for (const [file, content] of Object.entries(dependencies.files)) {
+        if (!file.endsWith('.cs') || file === 'LibraryManager.cs') continue;
+        if (declaredDotNetTypes(content).some(type => declared.has(type))) continue;
+        files[file] = content;
+    }
+}
+
+/** The types a C# or Razor source declares, leaving out the holder a library item is emitted into. */
+function declaredDotNetTypes(source: string): string[] {
+    const types: string[] = [];
+    for (const match of source.matchAll(/^\s*(?:(?:public|internal|private|protected|static|partial|sealed|abstract|readonly)\s+)*(?:class|struct|interface|enum|record)\s+([A-Za-z_]\w*)/gm)) {
+        if (!match[1].endsWith('Holder')) types.push(match[1]);
+    }
+    return types;
 }
 
 function isAccessibilityLibraryItem(name: string): boolean {
