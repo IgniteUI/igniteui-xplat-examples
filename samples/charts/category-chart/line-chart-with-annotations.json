@@ -46,6 +46,16 @@
           "shouldOverrideDefaultEditor": true,
           "valueType": "Boolean",
           "primitiveValue": true
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "MarkersVisible",
+          "name": "MarkersVisible",
+          "label": "Markers",
+          "shouldOverrideDefaultEditor": true,
+          "valueType": "Boolean",
+          "primitiveValue": true,
+          "changedRef": "EditorChangeToggleCategoryChartMarkers"
         }
       ]
     },
@@ -62,6 +72,7 @@
       "yAxisLabelLocation": "OutsideRight",
       "thickness": 2,
       "calloutsVisible": true,
+      "calloutsDataSourceRef": "EnergyRenewableGenerationCallouts",
       "calloutsXMemberPath": "Index",
       "calloutsYMemberPath": "Value",
       "calloutsLabelMemberPath": "Label",
