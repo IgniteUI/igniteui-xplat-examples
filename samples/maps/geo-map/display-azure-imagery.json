@@ -1,5 +1,6 @@
 {
   "hasAnimations": true,
+  "onViewInit": [ "MapNavigationOnViewInit" ],
   "descriptions": {
     "editor": {
       "type": "PropertyEditorPanel",
@@ -9,6 +10,22 @@
       "isHorizontal": true,
       "isWrappingEnabled": true,
       "properties": [
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "name": "AzureMapsKeyEditor",
+          "label": "Azure Maps API Key",
+          "shouldOverrideDefaultEditor": true,
+          "valueType": "StringValue",
+          "primitiveValue": ""
+        },
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "name": "AzureMapsKeyApply",
+          "label": "",
+          "valueType": "Button",
+          "primitiveValue": "Apply Key",
+          "buttonClickedRef": "MapAzureImageryApplyKey"
+        },
         {
           "type": "PropertyEditorPropertyDescription",
           "propertyPath": "Series[0 as GeographicTileSeries].TileImagery as AzureMapsImagery.ImageryStyle",
@@ -50,7 +67,8 @@
             "TrafficDelayOverlay",
             "TrafficReducedOverlay"
           ],
-          "primitiveValue": "Satellite"
+          "primitiveValue": "Satellite",
+          "changedRef": "MapAzureImageryStyleChanged"
         }
       ]
     },
@@ -62,7 +80,6 @@
       "backgroundContent": {
         "type": "AzureMapsImagery",
         "name": "azureImagery",
-        "apiKey": "REPLACE_WITH_AZURE_KEY",
         "imageryStyle": "Satellite"
       },
       "series": [
@@ -73,7 +90,6 @@
           "tileImagery": {
             "type": "AzureMapsImagery",
             "name": "azureOverlay",
-            "apiKey": "REPLACE_WITH_AZURE_KEY",
             "imageryStyle": "Satellite"
           }
         }
