@@ -25,6 +25,8 @@
         { "reason": "WinUI XamDataChart has no PanModifier or DragModifier", "path": "charts\\data-chart\\chart-navigation.json" },
         { "reason": "WinUI CustomPaletteColorScale has no Palette", "path": "charts\\data-chart\\type-scatter-area-series.json" },
         { "reason": "WinUI CustomPaletteColorScale has no Palette", "path": "maps\\geo-map\\type-scatter-area-series.json" },
+        { "reason": "WinUI series have no TooltipTemplate", "path": "maps\\geo-map\\type-scatter-bubble-series.json" },
+        { "reason": "WinUI series have no TooltipTemplate", "path": "maps\\geo-map\\type-scatter-contour-series.json" },
         { "reason": "WinUI has no HighDensityScatterSeries", "path": "charts\\data-chart\\type-scatter-hd-series.json" },
         { "reason": "WinUI TemplateColumn has no Template", "path": "charts\\sparkline\\grid.json" },
         { "reason": "WinUI has no XamZoomSlider", "path": "charts\\zoomslider\\overview.json" },

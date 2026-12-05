@@ -20,6 +20,7 @@
           "latitudeMemberPath": "Lat",
           "valueMemberPath": "Value",
           "thickness": 4,
+          "tooltipTemplateRef": "MapContourTooltipTemplate",
           "$setInCode": { "fillScale": ["react", "blazor"] },
           "fillScale": {
             "type": "ValueBrushScale",

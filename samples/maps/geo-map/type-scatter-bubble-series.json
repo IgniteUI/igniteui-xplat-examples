@@ -16,6 +16,7 @@
           "name": "WorldCitiesSeries",
           "dataSourceRef": "WorldCities",
           "markerType": "Circle",
+          "tooltipTemplateRef": "MapCityTooltipTemplate",
           "$setInCode": {
             "radiusScale": ["react", "blazor"],
             "fillScale": ["react", "blazor"]

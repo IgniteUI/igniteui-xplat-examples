@@ -19,6 +19,7 @@
           "longitudeMemberPath": "Lon",
           "latitudeMemberPath": "Lat",
           "colorMemberPath": "Value",
+          "tooltipTemplateRef": "MapTemperatureTooltipTemplate",
           "$setInCode": { "colorScale": ["react", "blazor"] },
           "colorScale": {
             "type": "CustomPaletteColorScale",
