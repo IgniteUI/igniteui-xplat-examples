@@ -3,6 +3,6 @@
 When we are talking about the axis with name xAxis
 Then this axis title will display text 'Plane of Rotation (in Light Years)'
 When we are talking about the axis with name yAxis
-Then this axis title will display text 'Plane of Rotation (in Light Years)'
+Then this axis title will display text 'Vertical Plane (in Light Years)'
 When we are talking about the series with name series
 Then this series will have some visible pixels

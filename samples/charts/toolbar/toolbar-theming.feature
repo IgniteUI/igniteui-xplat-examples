@@ -7,9 +7,9 @@ Then the toolbar will have the following action names:
   | ZoomMenu    |
   | AnalyzeMenu |
   | CopyMenu    |
-# America average 393/12 = 32.75.
+# America average 359/11 = 32.64.
 When we simulate a click on toolbar action path "AnalyzeMenu"
 When we simulate a click on toolbar action path "AnalyzeMenu, SeriesAvg"
 Then this domain chart will have value overlays with the following properties:
   | Orientation | Value |
-  | Horizontal  | 32.75 |
+  | Horizontal  | 32.64 |

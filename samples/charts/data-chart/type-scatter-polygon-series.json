@@ -3,9 +3,15 @@
     "legendTitle": "Airplane Seating Chart (Polygons)"
   },
   "descriptions": {
+    "legend": {
+      "type": "Legend",
+      "name": "legend",
+      "orientation": "Horizontal"
+    },
     "content": {
       "type": "DataChart",
       "name": "chart",
+      "legendRef": "legend",
       "isHorizontalZoomEnabled": true,
       "isVerticalZoomEnabled": true,
       "axes": [
@@ -27,12 +33,57 @@
       "series": [
         {
           "type": "ScatterPolygonSeries",
+          "name": "firstClassKey",
+          "xAxisRef": "xAxis",
+          "yAxisRef": "yAxis",
+          "title": "First Class",
+          "brush": "DodgerBlue",
+          "outline": "DodgerBlue"
+        },
+        {
+          "type": "ScatterPolygonSeries",
+          "name": "businessClassKey",
+          "xAxisRef": "xAxis",
+          "yAxisRef": "yAxis",
+          "title": "Business Class",
+          "brush": "LimeGreen",
+          "outline": "LimeGreen"
+        },
+        {
+          "type": "ScatterPolygonSeries",
+          "name": "premiumClassKey",
+          "xAxisRef": "xAxis",
+          "yAxisRef": "yAxis",
+          "title": "Premium Class",
+          "brush": "Orange",
+          "outline": "Orange"
+        },
+        {
+          "type": "ScatterPolygonSeries",
+          "name": "economyClassKey",
+          "xAxisRef": "xAxis",
+          "yAxisRef": "yAxis",
+          "title": "Economy Class",
+          "brush": "Red",
+          "outline": "Red"
+        },
+        {
+          "type": "ScatterPolygonSeries",
+          "name": "soldSeatKey",
+          "xAxisRef": "xAxis",
+          "yAxisRef": "yAxis",
+          "title": "Sold Seat",
+          "brush": "Gray",
+          "outline": "Gray"
+        },
+        {
+          "type": "ScatterPolygonSeries",
           "name": "airplaneShapeSeries",
           "xAxisRef": "xAxis",
           "yAxisRef": "yAxis",
           "dataSourceRef": "AirplaneShape",
           "shapeMemberPath": "Points",
-          "title": "Airplane Shape",
+          "title": "Airplane",
           "thickness": 0.5,
           "brush": "LightGray",
           "outline": "Black"
@@ -45,6 +96,7 @@
           "dataSourceRef": "AirplaneSeats",
           "shapeMemberPath": "Points",
           "title": "Airplane Seats",
+          "legendItemVisibility": "Collapsed",
           "showDefaultTooltip": false,
           "tooltipTemplateRef": "DataChartAirplaneSeatTooltipTemplate",
           "assigningShapeStyleRef": "AirplaneSeatFillStyling"
@@ -57,6 +109,7 @@
     "charts/DataChartShapeCoreModule",
     "charts/DataChartShapeModule",
     "charts/DataChartInteractivityModule",
+    "charts/LegendModule",
     "charts/ScatterPolygonSeriesModule"
   ]
 }

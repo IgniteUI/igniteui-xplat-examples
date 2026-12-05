@@ -4,7 +4,7 @@ Given the sample does not alter its data's casing
 When we are talking about the series with name lineSeries1
 Then this series shapes will match the America column of sample data named CountryRenewableElectricity within small tolerance
 When we are talking about the axis with name xAxis
-# With no interval set, a category axis shows at most 10 labels; the 12 years (2018 is listed twice) are labelled every other one.
+# With no interval set, a category axis shows at most 10 labels, so the 11 years are labelled every other one.
 Then this axis will have labels visible with these values: 2009, 2011, 2013, 2015, 2017, 2019
 When we are talking about the axis with name yAxis
 Then this axis title will display text 'TWh'
@@ -23,8 +23,7 @@ Then this callout layer will have annotations with the following properties:
   | 7 | 52 | 52 |
   | 8 | 50 | 50 |
   | 9 | 34 | 34 |
-  | 10 | 34 | 34 |
-  | 11 | 38 | 38 |
+  | 10 | 38 | 38 |
 When we are talking about the axis with name yAxis
 Then the axis will have 1 annotation label
 Then the final value layer will have the annotation labels with the following properties:

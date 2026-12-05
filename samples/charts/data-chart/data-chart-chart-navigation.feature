@@ -6,6 +6,29 @@ Then this chart will have a subtitle with attributes:
   | Stock Prices Series in Candlestick Display Type |
 When we are talking about the axis with name yAxis
 Then this axis title will display text 'Amount (in USD)'
+# The chart opens on the middle 60% of the data in both directions, so every pan button has room to move it.
+When we are talking about the series with name priceSeries
+Then this chart will have a window rect of 0.2,0.2,0.6,0.6
+# The editor's buttons move the window by 5%: each Zoom In takes 2.5% off every side, and Pan Right then shifts the
+# zoomed window right.
+When we click the 'Zoom In' row in the property editor panel
+When we click the 'Zoom In' row in the property editor panel
+When we are talking about the series with name priceSeries
+Then this chart will have a window rect of 0.25,0.25,0.5,0.5
+When we click the 'Pan Right' row in the property editor panel
+Then this chart will have a window rect of 0.3,0.25,0.5,0.5
+When we click the 'Pan Left' row in the property editor panel
+Then this chart will have a window rect of 0.25,0.25,0.5,0.5
+When we click the 'Pan Down' row in the property editor panel
+Then this chart will have a window rect of 0.25,0.3,0.5,0.5
+When we click the 'Pan Up' row in the property editor panel
+Then this chart will have a window rect of 0.25,0.25,0.5,0.5
+When we click the 'Zoom Out' row in the property editor panel
+Then this chart will have a window rect of 0.225,0.225,0.55,0.55
+When we click the 'Zoom Out' row in the property editor panel
+Then this chart will have a window rect of 0.2,0.2,0.6,0.6
+# Zoomed all the way out, every candle is plotted.
+When we set the charts window rect to 0,0,1,1
 When we are talking about the series with name priceSeries
 Then this series shapes will match these plotted OHLC values in visual order:
   | Label | Open | High | Low | Close |
@@ -14,24 +37,6 @@ Then this series shapes will match these plotted OHLC values in visual order:
   | 2020-05-12 | 46.7 | 56.2 | 46.5 | 54 |
   | 2022-03-02 | 278 | 296.6 | 233.3 | 293.3 |
   | 2025-04-28 | 243.5 | 294.9 | 222.8 | 285.9 |
-# The editor's buttons move the window by 5%: each Zoom In takes 2.5% off every side, and Pan Right then shifts the
-# zoomed window right.
-When we click the 'Zoom In' row in the property editor panel
-When we click the 'Zoom In' row in the property editor panel
-When we are talking about the series with name priceSeries
-Then this chart will have a window rect of 0.05,0.05,0.9,0.9
-When we click the 'Pan Right' row in the property editor panel
-Then this chart will have a window rect of 0.1,0.05,0.9,0.9
-When we click the 'Pan Left' row in the property editor panel
-Then this chart will have a window rect of 0.05,0.05,0.9,0.9
-When we click the 'Pan Down' row in the property editor panel
-Then this chart will have a window rect of 0.05,0.1,0.9,0.9
-When we click the 'Pan Up' row in the property editor panel
-Then this chart will have a window rect of 0.05,0.05,0.9,0.9
-When we click the 'Zoom Out' row in the property editor panel
-Then this chart will have a window rect of 0.025,0.025,0.95,0.95
-When we click the 'Zoom Out' row in the property editor panel
-Then this chart will have a window rect of 0,0,1,1
 When we set the charts window rect to 0,0,0.5,1
 When we are talking about the axis with name xAxis
 Then this axis will contain a labels for 2019-01-10

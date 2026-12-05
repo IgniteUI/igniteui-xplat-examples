@@ -21,8 +21,8 @@
           "type": "NumericYAxis",
           "name": "yAxis",
           "abbreviateLargeNumbers": true,
-          "titleBottomMargin": 10,
-          "title": "Plane of Rotation (in Light Years)"
+          "titleLeftMargin": 10,
+          "title": "Vertical Plane (in Light Years)"
         }
       ],
       "series": [

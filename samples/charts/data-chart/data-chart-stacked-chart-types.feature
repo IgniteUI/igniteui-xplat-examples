@@ -3,6 +3,7 @@
 Then this legend will have items with text: Coal,Hydro,Nuclear,Gas,Oil
 When we are talking about the axis with name catXAxis
 Then this axis will have labels visible with these values: Canada, China, Russia, Australia, United States, France
+Then this axis title will display text 'Countries'
 # Fragment shapes are read back as the stacked (cumulative) top of each fragment, in fragment order.
 When we are talking about the series with name coal
 Then this series shapes will match category values within small tolerance:
@@ -55,3 +56,7 @@ Then this legend will have items with text: Coal,Hydro,Nuclear,Gas,Oil
 When we choose 'Stacked Bar Series' from the 'Series Type' row in the property editor panel
 Then this data chart will have 5 visible fragments in 1 StackedBar series
 Then this legend will have items with text: Coal,Hydro,Nuclear,Gas,Oil
+# A bar stack swaps the pair: the categories down the side, the values along the bottom.
+When we are talking about the axis with name catYAxis
+Then this axis will contain a labels for Canada, China, Russia, Australia, United States, France
+Then this axis title will display text 'Countries'

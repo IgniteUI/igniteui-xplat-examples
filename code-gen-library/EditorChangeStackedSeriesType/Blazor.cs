@@ -45,7 +45,8 @@ public class EditorChangeStackedSeriesType
 
         // A bar stack grows along the other axis, so it reads the category down the side and the
         // numbers across the bottom; every other type is the other way round. Both pairs of axes
-        // are declared on the chart, and the swap is which pair this stack is given.
+        // are declared, and the swap is which pair is on the chart and given to this stack: the
+        // other pair is taken off, so the chart shows only the axes the stack is plotted against.
         var bar = name.IndexOf("Bar") >= 0;
         dynamic stack = Make(name);
         stack.DataSource = chart.Series[0].DataSource;
@@ -58,6 +59,17 @@ public class EditorChangeStackedSeriesType
         }
 
         chart.Series.Clear();
+        chart.Axes.Clear();
+        if (bar)
+        {
+            chart.Axes.Add(CodeGenHelper.FindByName<IgbNumericXAxis>("numXAxis"));
+            chart.Axes.Add(CodeGenHelper.FindByName<IgbCategoryYAxis>("catYAxis"));
+        }
+        else
+        {
+            chart.Axes.Add(CodeGenHelper.FindByName<IgbCategoryXAxis>("catXAxis"));
+            chart.Axes.Add(CodeGenHelper.FindByName<IgbNumericYAxis>("numYAxis"));
+        }
         chart.Series.Add(stack);
     }
     //end eventHandler
