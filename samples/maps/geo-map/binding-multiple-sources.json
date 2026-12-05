@@ -40,6 +40,10 @@
       ]
     }
   },
+  "onViewInit": [
+    "MapZoomWindowOnViewInit",
+    "MapBindingMultipleSourcesTooltipsOnViewInit"
+  ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"
