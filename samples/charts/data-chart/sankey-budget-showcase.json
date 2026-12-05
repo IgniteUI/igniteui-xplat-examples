@@ -55,7 +55,7 @@
     {
      "type": "CalloutLayer",
      "name": "nodeLabels",
-     "targetSeriesRef": "sankey",
+     "targetSeriesName": "sankey",
      "isAutoCalloutBehaviorEnabled": true,
      "useValueForAutoCalloutLabels": false,
      "useItemColorForOutline": true,

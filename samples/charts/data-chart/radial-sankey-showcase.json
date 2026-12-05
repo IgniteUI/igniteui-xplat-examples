@@ -51,7 +51,7 @@
         {
           "type": "CalloutLayer",
           "name": "nodeLabels",
-          "targetSeriesRef": "radialSankey",
+          "targetSeriesName": "radialSankey",
           "isAutoCalloutBehaviorEnabled": true,
           "useValueForAutoCalloutLabels": false,
           "calloutCollisionMode": "RadialOutsideEnd",
