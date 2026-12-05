@@ -3,6 +3,9 @@
     "attribution": "Imagery Tiles: © OpenStreetMap"
   },
   "hasQueuedWork": true,
+  "onViewInit": [
+    "MapZoomWindowOnViewInit"
+  ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",
@@ -21,7 +24,9 @@
           },
           "outline": "black",
           "thickness": 0.5,
-          "markerCollisionAvoidance": "Omit"
+          "markerCollisionAvoidance": "Omit",
+          "isCustomShapeStyleAllowed": true,
+          "assigningShapeStyleRef": "MapShapeAllianceStyling"
         }
       ]
     }
