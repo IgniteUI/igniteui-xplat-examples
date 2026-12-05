@@ -99,6 +99,22 @@ test('keeps test-opted exclusions out of the downstream emission impact set', ()
     }
 });
 
+test('includes published Sankey descriptions in the required runtime sample set', () => {
+    const examplesRoot = path.resolve(ROOT, '..');
+    const knownIssues = JSON.parse(fs.readFileSync(
+        path.join(ROOT, 'runtime/known-issues.json'), 'utf8'));
+    const quarantined = new Set(knownIssues.map(issue => issue.sample));
+    const samples = emittableSampleNames(examplesRoot, 'WebComponents', { testing: true });
+    const required = new Set(samples.filter(name => !quarantined.has(name)));
+    const sankeySamples = samples.filter(name => /sankey/i.test(name));
+
+    assert.ok(sankeySamples.length > 0);
+    for (const name of sankeySamples) {
+        assert.ok(required.has(name), `${name} must remain in the required runtime sample set`);
+        JSON.parse(fs.readFileSync(path.join(examplesRoot, 'samples', name), 'utf8'));
+    }
+});
+
 test('applies an emission impact manifest without touching unrelated downstream folders', () => {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-impact-export-test-'));
     const output = path.join(workspace, 'samples');
@@ -270,7 +286,7 @@ test('emits React map imagery as a model and empty gauge ranges without children
     assert.match(area, /IgrCustomPaletteColorScale[^;]+igniteui-react-charts/s);
     assert.doesNotMatch(area, /IgrCustomPaletteColorScale[^;]+igniteui-react-maps/s);
     assert.doesNotMatch(area, /<IgrCustomPaletteColorScale[^>]+\bpalette=/s);
-    assert.match(area, /r\.palette = \["rgba\(32, 146, 252, 0\.5019607843137255\)"/);
+    assert.match(area, /r\.palette = \["rgba\(32, 146, 252, 0\.5\)"/);
 
     const styling = emit('maps/geo-map/shape-styling-random.json').files['src/index.tsx'];
     assert.match(styling, /Style[^;]+igniteui-react-core/s);
@@ -435,9 +451,10 @@ test('adapts current Blazor collection and tooltip context APIs', () => {
     const userAnnotation = emitProject(
         fs.readFileSync(path.join(examplesRoot, 'samples/charts/data-chart/user-annotation-layer.json'), 'utf8'),
         'Blazor', { examplesRoot });
-    assert.match(userAnnotation.files['App.razor'], /IgbUserAnnotationInformation pending/);
-    assert.match(userAnnotation.files['App.razor'], /fields\.Label = this\.annotationLabel/);
-    assert.doesNotMatch(userAnnotation.files['App.razor'], /this\.AnnotationLabel/);
+    assert.match(userAnnotation.files['App.razor'], /UserAnnotationInformationRequestedScript="DataChartUserAnnotationRequested"/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /igRegisterScript\("DataChartUserAnnotationRequested"/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /info\.label = labelInput\.value/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /chart\.finishAnnotationFlow\(info\)/);
 
     const doughnut = emitProject(
         fs.readFileSync(path.join(examplesRoot, 'samples/charts/doughnut-chart/selection.json'), 'utf8'),
@@ -506,22 +523,6 @@ test('emits Blazor data types required by changed handlers and shape data items'
     assert.match(emitted.files['TestScatterShapeData8.cs'], /class TestScatterShapeData8\b/);
 });
 
-test('temporarily skips accessibility items during library emission', () => {
-    for (const platform of ['Angular', 'React', 'WebComponents', 'Blazor', 'WinUI', 'Uno']) {
-        const emitted = emitLibrary(platform, {
-            examplesRoot: path.resolve(ROOT, '..'),
-            templatesRoot: path.join(ROOT, 'library-templates'),
-            only: ['SalesData', 'AccessibilityFutureItem', 'TestsAccessibilityNodeAddAction'],
-        });
-
-        assert.deepEqual(emitted.problems, []);
-        assert.equal(Object.keys(emitted.files)
-            .some(name => name.startsWith('TestsAccessibilityNodeAddAction')), false);
-        assert.doesNotMatch(emitted.manager, /TestsAccessibilityNodeAddAction/);
-        assert.ok(emitted.files[`SalesData.${['Angular', 'React', 'WebComponents'].includes(platform) ? 'ts' : 'cs'}`]);
-    }
-});
-
 test('emits JSX tooltip handlers as TSX and type-compiles their library', () => {
     const emitted = emitLibrary('React', {
         examplesRoot: path.resolve(ROOT, '..'),
@@ -559,6 +560,20 @@ test('emits a Blazor Razor library with data, handlers, manager, and project', (
     }
 });
 
+test('emits a Blazor data-only library manager without importing Blazor holder namespace', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-blazor-data-only-library-test-'));
+    try {
+        execFileSync(process.execPath, [
+            CLI, 'library', '--platform=Blazor',
+            '--only=SalesData',
+            `--output=${output}`, '--clean',
+        ], { cwd: ROOT, stdio: 'pipe' });
+        assert.doesNotMatch(fs.readFileSync(path.join(output, 'LibraryManager.cs'), 'utf8'), /using BlazorLibrary;/);
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});
+
 test('emits WinUI and Uno libraries through the native product renderers', () => {
     for (const platform of ['WinUI', 'Uno']) {
         const output = fs.mkdtempSync(path.join(os.tmpdir(), `xplat-${platform.toLowerCase()}-library-test-`));
@@ -581,15 +596,32 @@ test('emits WinUI and Uno libraries through the native product renderers', () =>
     }
 });
 
-test('includes the data classes referenced by a selected Blazor library item', () => {
+test('retains declared data types and dependencies of selected Blazor library items', () => {
     const emitted = emitLibrary('Blazor', {
         examplesRoot: path.resolve(ROOT, '..'),
         templatesRoot: path.join(ROOT, 'library-templates'),
         only: ['RetailSalesPerformanceLocalDataSource', 'DataGridLiveDataTickerOnViewInit'],
     });
     assert.deepEqual(emitted.problems, []);
-    assert.match(emitted.files['RetailSalesPerformanceData.cs'], /class RetailSalesPerformanceDataItem/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /class RetailSalesPerformanceDataLDSItem/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /List<RetailSalesPerformanceDataLDSItem>/);
     assert.match(emitted.files['PortfolioData.cs'], /class PortfolioDataItem/);
+});
+
+test('excludes holders whose required item was excluded by the caller', () => {
+    const opts = {
+        examplesRoot: path.resolve(ROOT, '..'),
+        templatesRoot: path.join(ROOT, 'library-templates'),
+        only: ['MapBindingShpPointsLoad', 'SalesData'],
+        exclude: ['MapMultipleShapesReaders'],
+    };
+    const emitted = emitLibrary('Blazor', opts);
+    assert.deepEqual(emitted.problems, []);
+    assert.ok(emitted.files['SalesData.cs']);
+    assert.doesNotMatch(emitted.manager, /MapBindingShpPointsLoad|MapMultipleShapesReaders/);
+    assert.equal(Object.keys(emitted.files).some(file => /MapBindingShpPointsLoad/.test(file)), false);
+    assert.deepEqual(opts.only, ['MapBindingShpPointsLoad', 'SalesData']);
+    assert.deepEqual(opts.exclude, ['MapMultipleShapesReaders']);
 });
 
 test('includes referenced data classes in a standalone Blazor dashboard sample', () => {
@@ -597,7 +629,7 @@ test('includes referenced data classes in a standalone Blazor dashboard sample',
     const emitted = emitProject(fs.readFileSync(path.join(examplesRoot,
         'samples/charts/dashboard-tile/local-data-source-dashboard.json'), 'utf8'),
     'Blazor', { examplesRoot });
-    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /RetailSalesPerformanceDataItem/);
-    assert.match(emitted.files['RetailSalesPerformanceData.cs'], /class RetailSalesPerformanceDataItem/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /List<RetailSalesPerformanceDataLDSItem>/);
+    assert.match(emitted.files['RetailSalesPerformanceLocalDataSource.cs'], /class RetailSalesPerformanceDataLDSItem/);
     assert.equal(emitted.files['LibraryManager.cs'], undefined);
 });

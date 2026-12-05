@@ -2,7 +2,7 @@
 
 This directory is the Node replacement for the `code-exporter-app` / `code-exporter-dev`
 generation path. It uses the code-generating renderer shipped by
-`igniteui-webcomponents-core@7.1.1-beta.12`; it does not reproduce product generation rules.
+`igniteui-webcomponents-core@7.1.1-beta.19`; it does not reproduce product generation rules.
 
 The package has two framework-neutral jobs:
 
@@ -70,6 +70,13 @@ with .NET 10. Hosted WinUI and Uno lanes validate native source/project emission
 compilation runs in the private Windows tier described below. Full-library manual runs currently
 expose existing source debt, so the required PR lane checks changed items while retaining a manual
 `--all` audit.
+
+Two lists keep items out of `library-check`. `library-build-known-issues.json` lists items that cannot
+build for a platform at all; the dev-tools test hosts read it too and leave those items out of their
+libraries. `library-check-package-gaps.json` lists items that fail only because the pinned published
+package does not expose an API the product already has; only `library-check` reads it, so the tests,
+which build against the product source, still run those items. Remove an entry from it once a package
+with the API ships.
 
 `library` also emits WinUI and Uno projects from the same npm product renderer. Their project files
 reference the native product source tree, so the manual Windows tier writes them into the checked-out
@@ -173,3 +180,25 @@ project shell. Its default native-library smoke includes data and an event handl
 `full_library` dispatch option audits every available item. GTK builds remain gated by a suitable
 runner and product prerequisites; they are not reported as passing merely because related code can
 be emitted.
+
+## Testing sections in shared code items
+
+Use the same comment markers in C#, TypeScript, JavaScript, Dart, Swift, and Kotlin:
+
+```text
+//begin testing
+// Internal animation/work tracking used by XSharpTesting.
+//end testing
+//begin notTesting
+// Optional alternative for the public sample.
+//end notTesting
+```
+
+Sections may surround imports or code and may be nested. Public sample and snippet
+emission keeps `notTesting`; test-host library emission keeps `testing`. Both remove
+the markers and the other branch, without modifying the shared source. Keep common
+sample behavior outside the sections. Mismatched or unclosed sections are errors.
+The shared renderer uses `CodeGenerationRendererOptions.IsTesting` (false by default);
+LibraryProjectEmitter sets it for its existing testing flavor. The Node file adapter
+also resolves public sections before loading code items so published renderer versions
+can consume them before the new renderer is released.

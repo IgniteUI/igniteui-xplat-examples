@@ -11,7 +11,7 @@ public class AirplaneSeatFillStyling
         // The current Blazor event exposes the range indices but not the web getItems callback, so
         // use that index against the same named collection the series is bound to.
         var seats = CodeGenHelper.FindByName<IList>("AirplaneSeats");
-        dynamic record = seats[args.StartIndex];
+        var record = seats[args.StartIndex] as AirplaneSeatsItem;
 
         args.Opacity = 1.0;
         args.StrokeThickness = 0.5;
@@ -21,14 +21,14 @@ public class AirplaneSeatFillStyling
 
         // A seat is coloured by the cabin it is in, and a seat already sold is grey whichever cabin
         // that is -- so status is read after class rather than before it.
-        switch ((string)record.Class)
+        switch (record.Class)
         {
             case "First": args.Fill = "DodgerBlue"; break;
             case "Business": args.Fill = "LimeGreen"; break;
             case "Premium": args.Fill = "Orange"; break;
             case "Economy": args.Fill = "Red"; break;
         }
-        if ((string)record.Status == "Sold") args.Fill = "Gray";
+        if (record.Status == "Sold") args.Fill = "Gray";
     }
     //end eventHandler
 }

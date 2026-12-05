@@ -4,7 +4,7 @@
 @code {
     //begin content
     public RenderFragment<IgbDataContext> CategoryChartTooltipTemplate = (context) => {
-        dynamic item = context.Item;
+        var item = (MovieFranchiseRevenueItem)context.Item;
         return @<div class="tooltipVertical">
             <div class="tooltipTitle">Franchise: @item.Franchise</div>
             <div class="tooltipLbl">Revenue of All Movies: @item.TotalRevenue</div>

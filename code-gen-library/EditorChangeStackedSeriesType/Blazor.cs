@@ -47,9 +47,22 @@ public class EditorChangeStackedSeriesType
         // numbers across the bottom; every other type is the other way round. Both pairs of axes
         // are declared on the chart, and the swap is which pair this stack is given.
         var bar = name.IndexOf("Bar") >= 0;
-        dynamic stack = Make(name);
-        stack.XAxisName = bar ? "numXAxis" : "catXAxis";
-        stack.YAxisName = bar ? "catYAxis" : "numYAxis";
+        var stack = Make(name);
+        stack.DataSource = chart.Series[0].DataSource;
+        // Which axis is the category one separates the two stacked bases, so each is reached through
+        // the base that declares the pair it has rather than through the one they share.
+        if (bar)
+        {
+            var vertical = (IgbVerticalStackedSeriesBase)stack;
+            vertical.XAxisName = "numXAxis";
+            vertical.YAxisName = "catYAxis";
+        }
+        else
+        {
+            var horizontal = (IgbHorizontalStackedSeriesBase)stack;
+            horizontal.XAxisName = "catXAxis";
+            horizontal.YAxisName = "numYAxis";
+        }
 
         foreach (var fragment in Fragments())
         {
