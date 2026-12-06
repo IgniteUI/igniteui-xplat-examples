@@ -11,7 +11,7 @@
       "properties": [
         {
           "type": "PropertyEditorPropertyDescription",
-          "propertyPath": "CalloutsVisible",
+          "propertyPath": "AutoCalloutsVisible",
           "name": "CalloutsVisible",
           "label": "Callouts",
           "shouldOverrideDefaultEditor": true,
@@ -61,10 +61,7 @@
       "yAxisTitle": "TWh",
       "yAxisLabelLocation": "OutsideRight",
       "thickness": 2,
-      "calloutsVisible": true,
-      "calloutsXMemberPath": "Index",
-      "calloutsYMemberPath": "Value",
-      "calloutsLabelMemberPath": "Label",
+      "autoCalloutsVisible": true,
       "crosshairsSnapToData": false,
       "crosshairsDisplayMode": "Both",
       "crosshairsAnnotationEnabled": true,
