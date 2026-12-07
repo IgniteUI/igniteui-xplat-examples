@@ -10,6 +10,9 @@ name: Sync downstream pull requests
 #   + `promote-to-production`    -> production peers are set to auto-merge (once merged upstream)
 #   `no-downstream-sync` label   -> all open peers are closed
 #   closed without merging       -> all open peers are closed
+#   `full-downstream-sync`       -> every emitted sample is regenerated, not only the impacted ones
+#                                   (a deliberate bulk update; version-only changes otherwise sync nothing)
+#   `allow-version-downgrade`    -> peers may lower a dependency version (otherwise the base fails)
 # Downstream required checks and reviews still gate every merge.
 #
 # Every run reconciles from the PR's current state rather than the triggering event, so a run that
@@ -44,6 +47,8 @@ jobs:
       mode: ${{ steps.plan.outputs.mode }}
       close_reason: ${{ steps.plan.outputs.close_reason }}
       promote: ${{ steps.plan.outputs.promote }}
+      full_sync: ${{ steps.plan.outputs.full_sync }}
+      allow_downgrade: ${{ steps.plan.outputs.allow_downgrade }}
       number: ${{ steps.plan.outputs.number }}
       head_sha: ${{ steps.plan.outputs.head_sha }}
       head_ref: ${{ steps.plan.outputs.head_ref }}
@@ -81,10 +86,11 @@ jobs:
           close_reason=""
           if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
             mode=skip   # fork PRs cannot use the App keys
-          elif [ "$in_scope" = 0 ] && [ -z "$has_peers" ]; then
+          elif [ "$in_scope" = 0 ] && [ -z "$has_peers" ] && ! has_label full-downstream-sync; then
             mode=skip   # nothing generated changes and no peers exist
           elif [[ "$EVENT_ACTION" == labeled || "$EVENT_ACTION" == unlabeled ]] &&
-               [[ "$EVENT_LABEL" != no-downstream-sync && "$EVENT_LABEL" != promote-to-production ]]; then
+               [[ "$EVENT_LABEL" != no-downstream-sync && "$EVENT_LABEL" != promote-to-production &&
+                  "$EVENT_LABEL" != full-downstream-sync && "$EVENT_LABEL" != allow-version-downgrade ]]; then
             mode=skip   # unrelated label
           elif has_label no-downstream-sync; then
             mode=close; close_reason=opt-out
@@ -97,11 +103,15 @@ jobs:
             mode=close; close_reason=closed
           fi
           promote=false; if has_label promote-to-production; then promote=true; fi
+          full_sync=false; if has_label full-downstream-sync; then full_sync=true; fi
+          allow_downgrade=false; if has_label allow-version-downgrade; then allow_downgrade=true; fi
           echo "PR #$PR state=$state merged=$merged in_scope_files=$in_scope has_peers=${has_peers:+yes} -> mode=$mode promote=$promote"
           {
             echo "mode=$mode"
             echo "close_reason=$close_reason"
             echo "promote=$promote"
+            echo "full_sync=$full_sync"
+            echo "allow_downgrade=$allow_downgrade"
             echo "number=$PR"
             echo "head_sha=$(jq -r .head.sha <<<"$pr_json")"
             echo "head_ref=$(jq -r .head.ref <<<"$pr_json")"
@@ -162,6 +172,8 @@ jobs:
           GH_TOKEN: ${{ steps.downstream-token.outputs.token }}
           CLOSE_REASON: ${{ needs.plan.outputs.close_reason }}
           PROMOTE: ${{ needs.plan.outputs.promote }}
+          FULL_SYNC: ${{ needs.plan.outputs.full_sync }}
+          ALLOW_VERSION_DOWNGRADE: ${{ needs.plan.outputs.allow_downgrade }}
           UPSTREAM_REPOSITORY: ${{ github.repository }}
           UPSTREAM_PR: ${{ needs.plan.outputs.number }}
           UPSTREAM_BRANCH: ${{ needs.plan.outputs.head_ref }}
@@ -209,6 +221,7 @@ jobs:
           UPSTREAM_PR: ${{ needs.plan.outputs.number }}
           MODE: ${{ needs.plan.outputs.mode }}
           PROMOTE: ${{ needs.plan.outputs.promote }}
+          FULL_SYNC: ${{ needs.plan.outputs.full_sync }}
           STATUS_DIR: ${{ runner.temp }}/peer-status
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node tooling/src/report-downstream.mjs

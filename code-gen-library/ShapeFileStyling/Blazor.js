@@ -1,5 +1,5 @@
 ﻿//begin eventHandler
-igRegisterScript("ShapeFileStyling", (o, e) => {
+registerScript("ShapeFileStyling", (o, e) => {
     // The event describes an item range; read its record through the current event API.
     var record = e.getItems(e.startIndex, e.endIndex)[0];
     var c = record.getFieldValue("Continent");
@@ -17,5 +17,5 @@ igRegisterScript("ShapeFileStyling", (o, e) => {
         e.fill = "gray";
     }
     e.stroke = "black";
-}, false);
+});
 //end eventHandler

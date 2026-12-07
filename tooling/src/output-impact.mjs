@@ -21,14 +21,19 @@ export function outputFolderForSample(sample) {
     return sample.slice(0, -'.json'.length);
 }
 
-export function outputDigest(outputRoot, sample) {
+/**
+ * Digest of a sample's emitted folder. `transform(relative, content)` rewrites a file's content
+ * before hashing (used to compare output as a downstream channel would receive it).
+ */
+export function outputDigest(outputRoot, sample, transform = null) {
     const folder = path.join(outputRoot, outputFolderForSample(sample));
     if (!fs.existsSync(folder)) return null;
     const hash = crypto.createHash('sha256');
     for (const relative of walkFiles(folder).sort()) {
+        const content = fs.readFileSync(path.join(folder, relative));
         hash.update(relative);
         hash.update('\0');
-        hash.update(fs.readFileSync(path.join(folder, relative)));
+        hash.update(transform ? transform(relative, content) : content);
         hash.update('\0');
     }
     return hash.digest('hex');
@@ -69,6 +74,7 @@ export function emittableSampleNames(examplesRoot, platform, { testing = false }
  */
 export function compareOutputTrees({
     baseOutput, headOutput, baseSamples, headSamples, baseIncluded = null, headIncluded = null,
+    baseTransform = null, headTransform = null,
 }) {
     const baseNames = new Set(baseIncluded ?? sampleNames(baseSamples));
     const headSources = new Set(sampleNames(headSamples));
@@ -76,8 +82,8 @@ export function compareOutputTrees({
     const names = [...new Set([...baseNames, ...headNames])].sort();
     const changes = [];
     for (const sample of names) {
-        const before = baseNames.has(sample) ? outputDigest(baseOutput, sample) : null;
-        const after = headNames.has(sample) ? outputDigest(headOutput, sample) : null;
+        const before = baseNames.has(sample) ? outputDigest(baseOutput, sample, baseTransform) : null;
+        const after = headNames.has(sample) ? outputDigest(headOutput, sample, headTransform) : null;
         if (before === after) continue;
         const kind = before === null ? 'added'
             : after !== null ? 'modified'

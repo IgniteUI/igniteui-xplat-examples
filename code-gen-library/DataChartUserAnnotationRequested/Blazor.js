@@ -1,7 +1,7 @@
 // The chart asks for the annotation's label, details and colours when the reader draws one from the
 // toolbar, and draws it once the dialog answers: Done finishes the annotation with what was entered,
 // Cancel abandons it.
-igRegisterScript("DataChartUserAnnotationRequested", (sender, args) => {
+registerScript("DataChartUserAnnotationRequested", (sender, args) => {
     var chart = sender;
     var info = args.annotationInfo;
 
@@ -66,4 +66,4 @@ igRegisterScript("DataChartUserAnnotationRequested", (sender, args) => {
     };
 
     document.body.appendChild(popup);
-}, false);
+});

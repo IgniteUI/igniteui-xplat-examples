@@ -10,6 +10,8 @@ import { CODE_FENCE_LANG, fenceEmitter, libraryItemLookup } from './snippet-emit
 import {
     compareOutputTrees, emittableSampleNames, isEmittedChange, readImpactManifest,
 } from './output-impact.mjs';
+import { applyChannelVersions, channelVersionsFor, loadChannelVersions } from './channel-versions.mjs';
+import { withoutDependencyVersions } from './version-guard.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLING_ROOT = path.resolve(HERE, '..');
@@ -230,45 +232,24 @@ function safelyEmpty(dir, outputRoot) {
     fs.rmSync(target, { recursive: true, force: true });
 }
 
-function writeProject(project, destination, { sourceOverlay = false } = {}) {
+// `channel` ({ versions, label }) adapts the project to a downstream channel: its product package
+// versions.
+function writeProject(project, destination, { channel = null } = {}) {
     for (const [relative, content] of Object.entries(project.files)) {
-        if (sourceOverlay && !isUnoSourceFile(relative)) continue;
         const file = path.resolve(destination, relative);
         const boundary = path.resolve(destination) + path.sep;
         if (!file.startsWith(boundary)) throw new Error(`template tried to write outside its sample: ${relative}`);
+        // A template file the emission left empty is not part of the sample: the data helper of a
+        // sample that binds no data, or the event-script file of one without script handlers (the
+        // generator only references events.js when it has content). Nothing references these.
+        if (String(content).trim() === '') continue;
         fs.mkdirSync(path.dirname(file), { recursive: true });
         const devToolsRoot = process.env.DEV_TOOLS_ROOT;
         let portable = devToolsRoot
             ? String(content).replace(/c:\\work\\dev-tools/gi, devToolsRoot.replace(/\\/g, '/'))
             : content;
-        // TypeScript's isolatedModules rejects an empty generated helper as a global script. It is
-        // intentionally empty when a sample binds no data; make that valid module intent explicit.
-        if (relative.endsWith('.ts') && String(portable).trim() === '') portable = 'export {};\n';
+        if (channel) portable = applyChannelVersions(relative, portable, channel.versions, channel.label);
         fs.writeFileSync(file, portable, 'utf8');
-    }
-}
-
-function isUnoSourceFile(relative) {
-    const portable = relative.replace(/\\/g, '/');
-    if (portable === 'Sample.xaml') return true;
-    if (portable.includes('/') || !portable.endsWith('.cs')) return false;
-    return !new Set(['App.xaml.cs', 'MainWindow.xaml.cs']).has(portable);
-}
-
-function prepareSourceOverlay(destination, bootstrapFrom) {
-    if (!bootstrapFrom) throw new Error('--source-overlay needs --bootstrap-from');
-    const bootstrap = path.resolve(bootstrapFrom);
-    if (!fs.existsSync(bootstrap)) throw new Error(`overlay bootstrap does not exist: ${bootstrap}`);
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.cpSync(bootstrap, destination, { recursive: true });
-    // The bootstrap contributes only the platform project shell. Its sample-specific sources are
-    // removed before the newly emitted ones are overlaid.
-    for (const entry of fs.readdirSync(destination, { withFileTypes: true })) {
-        if (!entry.isFile()) continue;
-        if (entry.name === 'Sample.xaml' ||
-            (entry.name.endsWith('.cs') && !['App.xaml.cs', 'MainPage.xaml.cs', 'GlobalUsings.cs'].includes(entry.name))) {
-            fs.rmSync(path.join(destination, entry.name));
-        }
     }
 }
 
@@ -289,8 +270,8 @@ function verifyProject(project, sample, platform) {
 }
 
 function emitFiles(api, platform, files, output, {
-    clean = false, sourceOverlay = false, bootstrapFrom, collectErrors = false,
-    testing = false, includeExcluded = false, quiet = false,
+    clean = false, collectErrors = false,
+    testing = false, includeExcluded = false, quiet = false, channel = null,
 } = {}) {
     let emitted = 0, skipped = 0;
     const destinations = [];
@@ -303,7 +284,6 @@ function emitFiles(api, platform, files, output, {
             if (!exportsTo(parsed, platform)) { skipped++; continue; }
             const destination = outputDirectory(output, file);
             if (clean) safelyEmpty(destination, output);
-            if (sourceOverlay) prepareSourceOverlay(destination, bootstrapFrom);
             const project = api.emitProject(json, platform, { examplesRoot: EXAMPLES_ROOT });
             if (project.missingRefs.length) {
                 // The live renderer reports these as diagnostics rather than failures. Cross-container
@@ -312,7 +292,7 @@ function emitFiles(api, platform, files, output, {
                 console.warn(`[${platform}] ${path.relative(EXAMPLES_ROOT, file)} unresolved refs: ${project.missingRefs.join(', ')}`);
             }
             verifyProject(project, path.relative(EXAMPLES_ROOT, file), platform);
-            writeProject(project, destination, { sourceOverlay });
+            writeProject(project, destination, { channel });
             destinations.push(destination);
             emitted++;
             if (!quiet) {
@@ -452,10 +432,15 @@ function outputImpact(api, opts) {
                 baseSamples: path.join(baseRoot, 'samples'),
                 headSamples: path.join(EXAMPLES_ROOT, 'samples'),
             };
+            // Downstream emission ignores version-only differences: a version bump is its own
+            // downstream PR (the `full-downstream-sync` label), never a reason to regenerate the
+            // samples that use the package. Builds still see versions, so a bump is compiled here.
             const emissionChanges = compareOutputTrees({
                 ...common,
                 baseIncluded: emittableSampleNames(baseRoot, platform),
                 headIncluded: emittableSampleNames(EXAMPLES_ROOT, platform),
+                baseTransform: withoutDependencyVersions,
+                headTransform: withoutDependencyVersions,
             });
             const testingChanges = compareOutputTrees({
                 ...common,
@@ -490,13 +475,21 @@ async function main() {
 
     if (command === 'export') {
         if (!opts.platform || !opts.output) throw new Error('export needs --platform and --output');
+        const channel = opts.channel ? {
+            versions: channelVersionsFor(loadChannelVersions(EXAMPLES_ROOT), opts.platform, String(opts.channel)),
+            label: `${opts.platform} ${opts.channel}`,
+        } : null;
         removeChangedOutputs(opts, opts.output);
-        emitFiles(api, opts.platform, exportSourcesFromImpact(opts) ?? exportSourcesFrom(opts), opts.output, {
+        // --full regenerates every emitted sample (a deliberate bulk update, such as a version
+        // bump); an impact manifest then only contributes its deletions (removeChangedOutputs).
+        const sources = opts.full === true
+            ? walk(path.join(EXAMPLES_ROOT, 'samples'), file => file.endsWith('.json'))
+            : exportSourcesFromImpact(opts) ?? exportSourcesFrom(opts);
+        emitFiles(api, opts.platform, sources, opts.output, {
             clean: opts.clean === true,
-            sourceOverlay: opts['source-overlay'] === true,
-            bootstrapFrom: opts['bootstrap-from'],
             testing: opts.testing === true,
             quiet: opts.quiet === true,
+            channel,
         });
         return;
     }
@@ -689,7 +682,7 @@ async function main() {
         }
         return;
     }
-    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
+    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE] [--full] [--channel staging|production]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
 }
 
 main().catch(error => fail(error.stack ?? error.message));

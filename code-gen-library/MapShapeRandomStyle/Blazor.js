@@ -1,7 +1,7 @@
 //begin eventHandler
 // Cache by series and record so redraws keep each country's first chosen color.
 const randomShapeColors = new WeakMap();
-igRegisterScript("MapShapeRandomStyle", (sender, args) => {
+registerScript("MapShapeRandomStyle", (sender, args) => {
     let colors = randomShapeColors.get(sender);
     if (!colors) {
         colors = new WeakMap();
@@ -18,5 +18,5 @@ igRegisterScript("MapShapeRandomStyle", (sender, args) => {
     args.stroke = "Black";
     args.strokeThickness = 0.5;
     args.opacity = 1;
-}, false);
+});
 //end eventHandler
