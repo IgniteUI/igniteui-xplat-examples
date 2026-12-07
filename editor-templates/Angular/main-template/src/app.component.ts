@@ -55,6 +55,11 @@ export class AppComponent implements AfterViewInit
 		//end contentCode
 //endifdef contentCode
 
+//ifdef bindingCode
+		//insert bindingCode
+		//end bindingCode
+
+//endifdef bindingCode
 		//insert onViewInit
 		//end onViewInit
 	}
