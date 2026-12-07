@@ -3,7 +3,7 @@
 
 export class DataGridPerformanceKpiStyleKey {
     //begin eventHandler
-    public dataGridPerformanceKpiStyleKey(column: any, args: any): void {
+    public dataGridPerformanceKpiStyleKey(sender: any, args: any): void {
         const value = args.resolvedValue;
         if (value < 20.0) {
             args.styleKey = "kpi_red";

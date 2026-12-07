@@ -3,7 +3,7 @@
 
 export class DataGridPriceDataBound {
     //begin eventHandler
-    public dataGridPriceDataBound(grid: any, args: any): void {
+    public dataGridPriceDataBound(sender: any, args: any): void {
         const item = args.cellInfo.rowItem;
         if (item === null) { return; }
 

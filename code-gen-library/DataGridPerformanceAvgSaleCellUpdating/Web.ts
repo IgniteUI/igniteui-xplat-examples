@@ -3,7 +3,7 @@
 
 export class DataGridPerformanceAvgSaleCellUpdating {
     //begin eventHandler
-    public dataGridPerformanceAvgSaleCellUpdating(grid: any, args: any): void {
+    public dataGridPerformanceAvgSaleCellUpdating(sender: any, args: any): void {
         const valuesIncreasedColor = "#4EB862";
         const valuesDecreasedColor = "#FF134A";
 

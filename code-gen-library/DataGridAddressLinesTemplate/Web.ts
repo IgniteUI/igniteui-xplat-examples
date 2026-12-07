@@ -3,7 +3,7 @@
 
 export class DataGridAddressLinesTemplate {
     //begin eventHandler
-    public dataGridAddressLinesTemplate(s: any, args: any): void {
+    public dataGridAddressLinesTemplate(sender: any, args: any): void {
         const content = args.content;
         const item = args.cellInfo.rowItem;
         let span1: any = null;

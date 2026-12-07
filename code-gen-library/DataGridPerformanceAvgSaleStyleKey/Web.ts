@@ -6,7 +6,7 @@ import { CodeGenHelper } from 'igniteui-webcomponents-core';
 
 export class DataGridPerformanceAvgSaleStyleKey {
     //begin eventHandler
-    public dataGridPerformanceAvgSaleStyleKey(column: any, args: IgcCellStyleRequestedEventArgs): void {
+    public dataGridPerformanceAvgSaleStyleKey(sender: any, args: IgcCellStyleRequestedEventArgs): void {
         const grid = CodeGenHelper.getDescription<IgcDataGridComponent>("content");
         const row: any = grid.actualDataSource.getItemAtIndex(args.rowNumber);
         if (row != null && row.Change >= 0) {

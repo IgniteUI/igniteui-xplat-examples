@@ -8,7 +8,7 @@ export class DataGridValidateCellEdit {
 
     //begin eventHandler
     /** A cell left empty is refused with a message; anything else is taken. */
-    public dataGridValidateCellEdit(s: any, args: any): void {
+    public dataGridValidateCellEdit(sender: any, args: any): void {
         var grid = CodeGenHelper.getDescription<IgcDataGridComponent>("content");
         if (args.newValue === "") {
             grid.setEditError(args.editID, "Error, cell is empty");

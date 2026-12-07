@@ -3,7 +3,7 @@
 
 export class DataGridPerformancePercentStyleKey {
     //begin eventHandler
-    public dataGridPerformancePercentStyleKey(column: any, args: any): void {
+    public dataGridPerformancePercentStyleKey(sender: any, args: any): void {
         if (args.resolvedValue >= 0) {
             args.styleKey = "pricePercentUp";
         } else {

@@ -9,7 +9,7 @@ export class DataGridCommitUpdatesOnly {
 
     //begin eventHandler
     /** Only an update is committed; anything else the grid proposes is refused. */
-    public dataGridCommitUpdatesOnly(s: any, args: any): void {
+    public dataGridCommitUpdatesOnly(sender: any, args: any): void {
         var grid = CodeGenHelper.getDescription<IgcDataGridComponent>("content");
         if (args.changes[0].transactionType === TransactionType.Update) {
             grid.acceptCommit(args.commitID);

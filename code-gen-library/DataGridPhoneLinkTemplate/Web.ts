@@ -3,7 +3,7 @@
 
 export class DataGridPhoneLinkTemplate {
     //begin eventHandler
-    public dataGridPhoneLinkTemplate(s: any, args: any): void {
+    public dataGridPhoneLinkTemplate(sender: any, args: any): void {
         const content = args.content;
         const item = args.cellInfo.rowItem;
         let link: any = null;
