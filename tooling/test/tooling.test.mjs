@@ -493,6 +493,21 @@ test('type-compiles React JSX handlers and Angular JSON format handlers', () => 
     ], { cwd: ROOT, stdio: 'pipe' });
 });
 
+test('a Blazor library of scripts only does not import the library namespace', () => {
+    // Scripts are .js files, not types in BlazorLibrary, so a change touching only script items
+    // would otherwise import a namespace nothing declares.
+    const emitted = emitLibrary('Blazor', {
+        examplesRoot: path.resolve(ROOT, '..'),
+        templatesRoot: path.join(ROOT, 'library-templates'),
+        only: ['DataGridDeleteRowButtonTemplate'],
+    });
+
+    assert.deepEqual(emitted.problems, []);
+    assert.ok(emitted.files['DataGridDeleteRowButtonTemplate.js']);
+    assert.doesNotMatch(emitted.manager, /using BlazorLibrary;/);
+    assert.match(emitted.manager, /_isScript\.Add\("DataGridDeleteRowButtonTemplate"\);/);
+});
+
 test('emits Blazor CSS when a style-only handler intentionally omits its script', () => {
     const emitted = emitLibrary('Blazor', {
         examplesRoot: path.resolve(ROOT, '..'),
