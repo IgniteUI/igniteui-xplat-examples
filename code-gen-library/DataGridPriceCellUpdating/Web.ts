@@ -3,7 +3,7 @@
 
 export class DataGridPriceCellUpdating {
     //begin eventHandler
-    public dataGridPriceCellUpdating(grid: any, args: any): void {
+    public dataGridPriceCellUpdating(sender: any, args: any): void {
         const valuesIncreasedColor = "#4EB862";
         const valuesDecreasedColor = "#FF134A";
 

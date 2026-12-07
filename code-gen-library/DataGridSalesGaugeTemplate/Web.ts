@@ -3,7 +3,7 @@
 
 export class DataGridSalesGaugeTemplate {
     //begin eventHandler
-    public dataGridSalesGaugeTemplate(s: any, args: any): void {
+    public dataGridSalesGaugeTemplate(sender: any, args: any): void {
         const content = args.content;
         const info = args.cellInfo;
         const sales = info.rowItem.Sales;

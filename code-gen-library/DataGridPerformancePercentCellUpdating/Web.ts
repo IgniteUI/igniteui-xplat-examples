@@ -3,7 +3,7 @@
 
 export class DataGridPerformancePercentCellUpdating {
     //begin eventHandler
-    public dataGridPerformancePercentCellUpdating(grid: any, args: any): void {
+    public dataGridPerformancePercentCellUpdating(sender: any, args: any): void {
         const goodBorder = "4px solid #4EB862";
         const badBorder = "4px solid #FF134A";
 
