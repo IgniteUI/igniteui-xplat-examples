@@ -1,5 +1,5 @@
 // A tooltip template must produce DOM synchronously, as the existing TestsAddNameTooltip item does.
-igRegisterScript("TestsDoughnutTooltips", function (container) {
+registerScript("TestsDoughnutTooltips", function (container) {
     const data = CodeGenHelper.findByName("TestsDoughnutTooltipBindings");
     if (data == null || typeof data.value !== "string") {
         throw new Error("Doughnut tooltip bindings were not provided");
@@ -38,4 +38,4 @@ igRegisterScript("TestsDoughnutTooltips", function (container) {
         series.tooltipTemplate = templates.get(key);
     }
     return null;
-}, false);
+});

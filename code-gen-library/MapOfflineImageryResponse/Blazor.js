@@ -53,4 +53,4 @@ function offlineImageryResponse(sender, args) {
     args.responseContent = "data:image/bmp;base64," + btoa(binary);
 }
 
-igRegisterScript("MapOfflineImageryResponse", offlineImageryResponse, false);
+registerScript("MapOfflineImageryResponse", offlineImageryResponse);
