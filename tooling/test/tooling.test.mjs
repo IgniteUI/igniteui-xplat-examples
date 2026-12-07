@@ -485,7 +485,10 @@ test('adapts current Blazor collection and tooltip context APIs', () => {
         fs.readFileSync(path.join(examplesRoot, 'samples/charts/data-chart/user-annotation-layer.json'), 'utf8'),
         'Blazor', { examplesRoot });
     assert.match(userAnnotation.files['App.razor'], /UserAnnotationInformationRequestedScript="DataChartUserAnnotationRequested"/);
-    assert.match(userAnnotation.files['wwwroot/events.js'], /igRegisterScript\("DataChartUserAnnotationRequested"/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /^import \{ registerScript, html \} from '\.\/_content\/IgniteUI\.Blazor\/api\.js';/);
+    assert.match(userAnnotation.files['wwwroot/events.js'], /registerScript\("DataChartUserAnnotationRequested"/);
+    assert.match(userAnnotation.files['wwwroot/index.html'], /<script type="module" src="events\.js"><\/script>/);
+    assert.doesNotMatch(userAnnotation.files['wwwroot/index.html'], /app\.bundle\.js/);
     assert.match(userAnnotation.files['wwwroot/events.js'], /info\.label = labelInput\.value/);
     assert.match(userAnnotation.files['wwwroot/events.js'], /chart\.finishAnnotationFlow\(info\)/);
 

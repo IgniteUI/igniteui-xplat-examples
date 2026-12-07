@@ -14,12 +14,13 @@ function toggleTreeGridColumnGroup(name) {
     }
     columnGroupStatesTreeGrid.set(name, !columnGroupStatesTreeGrid.get(name));
 }
-igRegisterScript("WebTreeGridColumnGroupHeaderTemplate", (ctx) => {
-    var html = window.igTemplating.html;
+// Called by name from the template's markup, which a module's own names do not reach.
+window.toggleTreeGridColumnGroup = toggleTreeGridColumnGroup;
+registerScript("WebTreeGridColumnGroupHeaderTemplate", (ctx) => {
     var iconName = columnGroupStatesTreeGrid.get(ctx.column.header) ? '🔽' : '🔼';
     return html`<div>
     <span draggable="false" onclick='toggleTreeGridColumnGroup("${ctx.column.header}")'>${iconName}</span>
     <span>${ctx.column.header}</span>
 </div>`;
-}, false);
+});
 //end template

@@ -21,12 +21,12 @@ const regionColors = {
     "Polynesia": "#b64fff",
     "Australia": "#b64fff"
 };
-igRegisterScript("MapShapeComparisonStyle", (sender, args) => {
+registerScript("MapShapeComparisonStyle", (sender, args) => {
     const record = args.getItems(args.startIndex, args.endIndex)[0];
     const region = record.getFieldValue("Region");
     args.fill = Object.prototype.hasOwnProperty.call(regionColors, region) ? regionColors[region] : "Gray";
     args.stroke = "Black";
     args.strokeThickness = 0.5;
     args.opacity = 1;
-}, false);
+});
 //end eventHandler

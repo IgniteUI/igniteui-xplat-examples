@@ -21,7 +21,7 @@ const populationRanges = [
         "maximum": 2000000000
     }
 ];
-igRegisterScript("MapShapeRangeStyle", (sender, args) => {
+registerScript("MapShapeRangeStyle", (sender, args) => {
     const record = args.getItems(args.startIndex, args.endIndex)[0];
     const population = record.getFieldValue("Population");
     const range = population == null ? null : populationRanges.find(band =>
@@ -30,5 +30,5 @@ igRegisterScript("MapShapeRangeStyle", (sender, args) => {
     args.stroke = "Black";
     args.strokeThickness = 0.5;
     args.opacity = 1;
-}, false);
+});
 //end eventHandler

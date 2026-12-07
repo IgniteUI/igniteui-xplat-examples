@@ -8,7 +8,7 @@
 // {axes,series} JSON the C# ChartStateData produces. Invoked by name through the CR's generic
 // library-item ref-invoke. Sibling of ExtractDomainChartState (which handles the domain charts whose
 // series/axes live on an internal MainDataChart instead of directly on the element).
-igRegisterScript("ExtractDataChartState", (container) => {
+registerScript("ExtractDataChartState", (container) => {
 
     // --- manager shims (exact WC PlatformManager behaviour) ---
     var getInternalTypeName = (control) => {
@@ -289,5 +289,5 @@ igRegisterScript("ExtractDataChartState", (container) => {
         console.error("ExtractDataChartState: extraction failed", e);
     }
     return result;
-}, false);
+});
 //end eventHandler

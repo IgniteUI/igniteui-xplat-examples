@@ -1,6 +1,6 @@
 //begin eventHandler
 const populationColors = ["DodgerBlue", "yellow", "#c2f542", "#e8c902", "#e8b602", "#e87902", "brown"];
-igRegisterScript("MapShapeScaleStyle", (sender, args) => {
+registerScript("MapShapeScaleStyle", (sender, args) => {
     const record = args.getItems(args.startIndex, args.endIndex)[0];
     const population = record.getFieldValue("Population");
     let fill = "Gray";
@@ -14,5 +14,5 @@ igRegisterScript("MapShapeScaleStyle", (sender, args) => {
     args.stroke = "Black";
     args.strokeThickness = 0.5;
     args.opacity = 1;
-}, false);
+});
 //end eventHandler
