@@ -1510,8 +1510,9 @@ function dotNetManagerFor(items: { name: string; access?: string; script?: boole
     const scripts = items.filter(item => item.script)
         .map(item => `            _isScript.Add("${item.name}");`).join("\n");
     // The platform namespace is declared by the item files, so a library with no items for this
-    // platform (a change touching only Android handlers) has nothing to import from it.
-    const platformUsing = extraUsing && items.length > 0 ? `using ${extraUsing};\n` : "";
+    // platform (a change touching only Android handlers) has nothing to import from it. Nor has one
+    // whose items are all scripts: a script is a .js file, not a type in that namespace.
+    const platformUsing = extraUsing && items.some(item => !item.script) ? `using ${extraUsing};\n` : "";
     return `using System;\nusing System.Collections.Generic;\n${platformUsing}\nnamespace CodeLibrary\n{\n` +
 `    public class LibraryManager\n    {\n        private static LibraryManager _instance;\n` +
 `        public static LibraryManager Instance => _instance ??= new LibraryManager();\n` +

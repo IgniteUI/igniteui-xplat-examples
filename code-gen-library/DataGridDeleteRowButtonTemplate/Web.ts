@@ -5,9 +5,8 @@ import { IgcDataGridComponent } from 'igniteui-webcomponents-data-grids';
 import { CodeGenHelper } from 'igniteui-webcomponents-core';
 
 export class DataGridDeleteRowButtonTemplate {
-    //begin template
-    //begin content
-    public dataGridDeleteRowButtonTemplate(s: any, args: any): void {
+    //begin eventHandler
+    public dataGridDeleteRowButtonTemplate(sender: any, args: any): void {
         const content = args.content as HTMLDivElement;
         if (content.childElementCount === 0) {
             const button = document.createElement("button") as HTMLButtonElement;
@@ -26,6 +25,5 @@ export class DataGridDeleteRowButtonTemplate {
         button.disabled = args.cellInfo.isDeleted;
         button.id = args.cellInfo.dataRow.toString();
     }
-    //end content
-    //end template
+    //end eventHandler
 }
