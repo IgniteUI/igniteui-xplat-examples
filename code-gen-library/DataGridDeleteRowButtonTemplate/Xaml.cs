@@ -1,4 +1,3 @@
-//begin template
 //begin imports
 using System.Windows.Controls;
 using Infragistics.Controls.Grids;
@@ -6,8 +5,9 @@ using Infragistics.Controls.Grids;
 
 public class DataGridDeleteRowButtonTemplate
 {
-    //begin content
-    public TemplateCellUpdatingEventHandler DataGridDeleteRowButtonTemplate = (sender, args) =>
+    //begin eventHandler
+    //WPF: Infragistics.Controls.Grids.TemplateCellUpdatingEventHandler
+    public void DataGridDeleteRowButtonTemplate(object sender, TemplateCellUpdatingEventArgs args)
     {
         var content = args.Content;
         Button button;
@@ -32,7 +32,6 @@ public class DataGridDeleteRowButtonTemplate
 
         button.IsEnabled = !args.CellInfo.IsDeleted;
         button.Tag = args.CellInfo.RowItem;
-    };
-    //end content
+    }
+    //end eventHandler
 }
-//end template
