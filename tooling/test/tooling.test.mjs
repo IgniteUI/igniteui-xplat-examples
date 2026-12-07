@@ -802,49 +802,7 @@ test('exports a sample with the product versions of the requested channel', () =
     }
 });
 
-test('rewrites Blazor scripts from the global API to the module API', async () => {
-    const { toModuleScriptApi, withModuleScriptApi } = await import('../src/blazor-script-api.mjs');
-    const global = [
-        '',
-        'igRegisterScript("Cell", (ctx) => {',
-        '    var html = window.igTemplating.html;',
-        '    return html`<b>${ctx.cell.value}</b>`;',
-        '}, false);',
-        'igRegisterScript("Shown", (e) => {',
-        '    el.addEventListener("x", () => {',
-        '    }, false);',
-        '}, true);',
-        '',
-    ].join('\n');
-    assert.equal(toModuleScriptApi(global), [
-        "import { registerScript, html } from './_content/IgniteUI.Blazor/api.js';",
-        '',
-        'registerScript("Cell", (ctx) => {',
-        '    return html`<b>${ctx.cell.value}</b>`;',
-        '});',
-        'registerScript("Shown", (e) => {',
-        '    el.addEventListener("x", () => {',
-        '    }, false);',
-        '}, true);',
-        '',
-    ].join('\n'));
-    const plain = 'igRegisterScript("A", (s, e) => {\n}, false);\n';
-    assert.match(toModuleScriptApi(plain), /^import \{ registerScript \} from/);
-
-    const files = {
-        'wwwroot/events.js': plain,
-        'wwwroot/index.html': '<body>\n    <script src="events.js"></script>\n</body>',
-        'App.razor': '<p />',
-    };
-    const adapted = withModuleScriptApi(files);
-    assert.match(adapted['wwwroot/index.html'], /<script type="module" src="events\.js"><\/script>/);
-    assert.equal(adapted['App.razor'], '<p />');
-    assert.equal(withModuleScriptApi({ 'App.razor': '<p />' })['App.razor'], '<p />');
-    assert.throws(() => withModuleScriptApi({ 'wwwroot/events.js': plain, 'wwwroot/index.html': '<body />' }),
-        /must load events\.js/);
-});
-
-test('Blazor staging exports scripts on the module API; production keeps the global API', () => {
+test('Blazor exports its scripts on the module API on every channel', () => {
     const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-blazor-scripts-test-'));
     try {
         for (const channel of ['staging', 'production']) {
@@ -854,11 +812,13 @@ test('Blazor staging exports scripts on the module API; production keeps the glo
         }
         const read = (channel, file) => fs.readFileSync(
             path.join(output, channel, 'maps/geo-map/shape-styling/wwwroot', file), 'utf8');
-        assert.match(read('staging', 'events.js'), /^import \{ registerScript \} from '\.\/_content\/IgniteUI\.Blazor\/api\.js';/);
-        assert.doesNotMatch(read('staging', 'events.js'), /igRegisterScript/);
-        assert.match(read('staging', 'index.html'), /<script type="module" src="events\.js">/);
-        assert.match(read('production', 'events.js'), /igRegisterScript\(/);
-        assert.match(read('production', 'index.html'), /<script src="events\.js">/);
+        for (const channel of ['staging', 'production']) {
+            assert.match(read(channel, 'events.js'), /^import \{ registerScript, html \} from '\.\/_content\/IgniteUI\.Blazor\/api\.js';/);
+            assert.match(read(channel, 'events.js'), /registerScript\("ShapeFileStyling"/);
+            assert.doesNotMatch(read(channel, 'events.js'), /igRegisterScript|igTemplating/);
+            assert.match(read(channel, 'index.html'), /<script type="module" src="events\.js"><\/script>/);
+            assert.doesNotMatch(read(channel, 'index.html'), /app\.bundle\.js/);
+        }
     } finally {
         fs.rmSync(output, { recursive: true, force: true });
     }

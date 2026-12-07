@@ -81,14 +81,10 @@ files.
   doesn't push that base, sets no auto-merge on it, and lists the downgrades in the status
   comment. This usually means downstream bumped and `versions.json` (or a template) has not caught
   up. Add `allow-version-downgrade` to the upstream PR to permit an intended downgrade.
-- **Blazor scripts follow each channel's script API.** Staging (vnext) loads scripts through the
-  module API: `registerScript` and `html` imported from `_content/IgniteUI.Blazor/api.js`, with
-  `events.js` loaded as a module. Production (master) uses the global API (`igRegisterScript`).
-  The product generator emits the global API, so a staging export rewrites it
-  (`tooling/src/blazor-script-api.mjs`), exactly as vnext writes its scripts. The public staging
-  package `26.2.16-beta.0` does not ship `api.js`, so staging samples with scripts can't load them
-  until a package that ships it is published. That's preferred to reverting vnext's migration.
-  When master moves to the module API, add `production` to the module-API channels in that file.
+- **Blazor scripts are ES modules on every channel.** They import `registerScript` and `html` from
+  `_content/IgniteUI.Blazor/api.js` and `events.js` loads with `<script type="module">`, as vnext's
+  do; the library and the Blazor template write them that way. The public `26.2.16-beta.0` package
+  does not ship `api.js`, so samples with scripts need a package that does.
 - **Template versions are what our CI builds.** Keep them equal to staging.
 - **Uno declares no versions here.** Uno projects use central package management, so their
   versions come from the root `Directory.Packages.props` in uno-samples, and the Uno.Sdk version
