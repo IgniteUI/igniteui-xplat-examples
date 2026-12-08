@@ -6,6 +6,9 @@
 # Atlanta-Johannesburg Black, New York-Doha Purple, Los Angeles-Sydney Gray.
 # The map is zoomed to world window (0.2, 0.1, 0.6, 0.6) = roughly lon -108..108, lat -58..81; marker counts are
 # asserted only for flights whose two cities both fall inside that window.
+# Each route and each pair of cities has a tooltip of its own: a route names its two cities with the distance (km)
+# and duration (h) of the flight, a city is titled in its flight's color with its country, latitude and longitude.
+# How a tooltip's title and label/value rows read back as text differs by platform, so the tooltips are not asserted.
 Given the sample uses offline imagery responses from MapOfflineImageryResponse
 When we are talking about the series with name flight0Route
 Then this series will have main shapes with outline Green

@@ -1,0 +1,27 @@
+<!--begin template-->
+<!--begin content-->
+<local:MapTooltipFormatConverter x:Key="MapTooltipFormatConverter" />
+<DataTemplate x:Key="MapTemperatureTooltipTemplate">
+    <!-- The isotherm point under the pointer: the temperature it carries and where it is. -->
+    <StackPanel Orientation="Vertical" Margin="5">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Temperature:" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Item.Value, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Temperature}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Latitude:" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Item.Lat, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Latitude}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Longitude:" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Item.Lon, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Longitude}" />
+        </Grid>
+    </StackPanel>
+</DataTemplate>
+<!--end content-->
+<!--end template-->

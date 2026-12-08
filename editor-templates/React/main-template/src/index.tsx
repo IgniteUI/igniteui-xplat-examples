@@ -158,6 +158,10 @@ export default class Sample extends React.Component<any, any> {
                 //end belowContent
             </div>
 //endifdef belowContent
+//ifdef attribution
+            {/* Map imagery is licensed on condition that its source is credited where the map is shown. */}
+            <div className="overlay-bottom-right overlay-border">$$attribution</div>
+//endifdef attribution
         </div>
         );
     }

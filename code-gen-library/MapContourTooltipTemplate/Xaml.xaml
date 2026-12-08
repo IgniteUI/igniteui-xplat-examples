@@ -1,0 +1,22 @@
+<!--begin template-->
+<!--begin content-->
+<local:MapTooltipFormatConverter x:Key="MapTooltipFormatConverter" />
+<DataTemplate x:Key="MapContourTooltipTemplate">
+    <!-- A contour line has no data item of its own: what the series hands the tooltip is the
+         value the hovered line is drawn at, which here is a temperature. -->
+    <StackPanel Orientation="Vertical" Margin="5">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Temperature:" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Item, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Temperature}" />
+        </Grid>
+    </StackPanel>
+</DataTemplate>
+<!--end content-->
+<!--end template-->

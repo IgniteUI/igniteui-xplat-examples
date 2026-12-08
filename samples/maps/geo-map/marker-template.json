@@ -1,5 +1,32 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "descriptions": {
+    "editor": {
+      "name": "editor",
+      "type": "PropertyEditorPanel",
+      "componentRendererRef": "renderer",
+      "targetRef": "map",
+      "descriptionType": "GeographicMap",
+      "isHorizontal": true,
+      "isWrappingEnabled": true,
+      "properties": [
+        {
+          "type": "PropertyEditorPropertyDescription",
+          "propertyPath": "MarkerCollisionAvoidanceHandler",
+          "name": "MarkerCollisionAvoidanceEditor",
+          "label": "Marker Collision Avoidance",
+          "valueType": "EnumValue",
+          "shouldOverrideDefaultEditor": true,
+          "dropDownNames": [ "Fade", "FadeAndShift", "Omit", "OmitAndShift", "None" ],
+          "dropDownValues": [ "Fade", "FadeAndShift", "Omit", "OmitAndShift", "None" ],
+          "primitiveValue": "Fade",
+          "changedRef": "EditorChangeMapMarkerCollisionAvoidance"
+        }
+      ]
+    },
     "content": {
       "type": "GeographicMap",
       "name": "map",
@@ -21,6 +48,8 @@
     }
   },
   "modules": [
+    "withDescriptions",
+    "layouts/PropertyEditorPanelModule",
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"
   ]

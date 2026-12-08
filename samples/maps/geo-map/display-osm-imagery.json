@@ -1,4 +1,8 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
+  "onViewInit": [ "MapDisplayOsmImageryOnViewInit" ],
   "descriptions": {
     "content": {
       "type": "GeographicMap",

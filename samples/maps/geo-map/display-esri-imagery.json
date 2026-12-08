@@ -1,4 +1,8 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © ESRI/ArcGIS"
+  },
+  "onViewInit": [ "MapDisplayEsriImageryOnViewInit" ],
   "descriptions": {
     "leftContent": {
       "type": "GeographicMap",

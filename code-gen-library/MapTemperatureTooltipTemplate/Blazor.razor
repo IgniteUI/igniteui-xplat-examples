@@ -1,0 +1,43 @@
+//begin template
+@using IgniteUI.Blazor.Controls
+
+@code {
+    //begin content
+    public RenderFragment<IgbDataContext> MapTemperatureTooltipTemplate = (context) => {
+        dynamic item = context.Item;
+        // The isotherm point under the pointer: the temperature it carries and where it is.
+        return @<div class="tooltipBox">
+            <div class="tooltipRow">
+                <div class="tooltipLbl">Temperature:</div>
+                <div class="tooltipVal">@(Convert.ToDouble(item.Value).ToString("0.0"))°C</div>
+            </div>
+            <div class="tooltipRow">
+                <div class="tooltipLbl">Latitude:</div>
+                <div class="tooltipVal">@FormatLatitude(item.Lat)</div>
+            </div>
+            <div class="tooltipRow">
+                <div class="tooltipLbl">Longitude:</div>
+                <div class="tooltipVal">@FormatLongitude(item.Lon)</div>
+            </div>
+        </div>;
+    };
+    //end content
+
+    //begin supportingMethods
+    // The coordinates as a map reader names them: hemisphere letters rather than signs, and a
+    // longitude of three figures loses its decimal.
+    private static string FormatLatitude(object value)
+    {
+        var latitude = Convert.ToDouble(value);
+        return Math.Abs(latitude).ToString("0.0") + "°" + (latitude > 0 ? "N" : "S");
+    }
+
+    private static string FormatLongitude(object value)
+    {
+        var longitude = Convert.ToDouble(value);
+        var magnitude = Math.Abs(longitude);
+        return magnitude.ToString(magnitude < 100 ? "0.0" : "0") + (longitude > 0 ? "°E" : "°W");
+    }
+    //end supportingMethods
+}
+//end template

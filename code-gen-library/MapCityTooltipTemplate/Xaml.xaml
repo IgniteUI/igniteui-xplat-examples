@@ -1,0 +1,32 @@
+<!--begin template-->
+<!--begin content-->
+<local:MapTooltipFormatConverter x:Key="MapTooltipFormatConverter" />
+<DataTemplate x:Key="MapCityTooltipTemplate">
+    <!-- The city under the pointer, with the population its bubble is sized and coloured by
+         (in millions) and where it is. -->
+    <StackPanel Orientation="Vertical" Margin="5">
+        <TextBlock Text="{Binding Item.Name}" FontWeight="Bold" Margin="0,0,0,4" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Country:" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Item.Country}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Population:" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Item.Population, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Population}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Latitude:" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Item.Y, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Latitude}" />
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Longitude:" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Item.X, Converter={StaticResource MapTooltipFormatConverter}, ConverterParameter=Longitude}" />
+        </Grid>
+    </StackPanel>
+</DataTemplate>
+<!--end content-->
+<!--end template-->

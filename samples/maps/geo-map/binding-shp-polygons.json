@@ -1,4 +1,7 @@
 {
+  "strings": {
+    "attribution": "Imagery Tiles: © OpenStreetMap"
+  },
   "hasQueuedWork": true,
   "descriptions": {
     "content": {
@@ -23,6 +26,7 @@
       ]
     }
   },
+  "onViewInit": [ "MapZoomWindowOnViewInit" ],
   "modules": [
     "charts/DataChartInteractivityModule",
     "maps/GeographicMapModule"
