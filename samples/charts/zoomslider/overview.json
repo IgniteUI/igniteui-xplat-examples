@@ -1,14 +1,152 @@
 {
   "descriptions": {
     "content": {
+      "type": "DataChart",
+      "name": "mainChart",
+      "chartTitle": "World GDP vs Population",
+      "titleTopMargin": 10,
+      "isHorizontalZoomEnabled": true,
+      "isVerticalZoomEnabled": false,
+      "actualWindowRectChangedRef": "ZoomSliderOverviewChartWindowChanged",
+      "gridAreaRectChangedRef": "ZoomSliderOverviewGridAreaChanged",
+      "axes": [
+        {
+          "type": "NumericXAxis",
+          "name": "mainXAxis",
+          "isLogarithmic": true,
+          "abbreviateLargeNumbers": true,
+          "title": "Population"
+        },
+        {
+          "type": "NumericYAxis",
+          "name": "mainYAxis",
+          "isLogarithmic": true,
+          "abbreviateLargeNumbers": true,
+          "title": "Total GDP ($)",
+          "titleLeftMargin": 10,
+          "labelExtent": 60
+        }
+      ],
+      "series": [
+        {
+          "type": "BubbleSeries",
+          "name": "mainHighIncomeSeries",
+          "title": "High Income Country",
+          "dataSourceRef": "CountryGdpHighIncome",
+          "xAxisRef": "mainXAxis",
+          "yAxisRef": "mainYAxis",
+          "xMemberPath": "Population",
+          "yMemberPath": "GdpTotal",
+          "radiusMemberPath": "GdpPerCapita",
+          "markerType": "Circle",
+          "showDefaultTooltip": false,
+          "radiusScale": {
+            "type": "SizeScale",
+            "minimumValue": 15,
+            "maximumValue": 40
+          }
+        },
+        {
+          "type": "BubbleSeries",
+          "name": "mainLowIncomeSeries",
+          "title": "Low Income Country",
+          "dataSourceRef": "CountryGdpLowIncome",
+          "xAxisRef": "mainXAxis",
+          "yAxisRef": "mainYAxis",
+          "xMemberPath": "Population",
+          "yMemberPath": "GdpTotal",
+          "radiusMemberPath": "GdpPerCapita",
+          "markerType": "Circle",
+          "showDefaultTooltip": false,
+          "radiusScale": {
+            "type": "SizeScale",
+            "minimumValue": 5,
+            "maximumValue": 15
+          }
+        }
+      ]
+    },
+    "belowContent": {
+      "type": "DataChart",
+      "name": "zoomChart",
+      "height": "160px",
+      "width": "100%",
+      "isHorizontalZoomEnabled": true,
+      "isVerticalZoomEnabled": true,
+      "axes": [
+        {
+          "type": "NumericXAxis",
+          "name": "zoomXAxis",
+          "isLogarithmic": true,
+          "abbreviateLargeNumbers": true,
+          "labelVisibility": "Collapsed"
+        },
+        {
+          "type": "NumericYAxis",
+          "name": "zoomYAxis",
+          "isLogarithmic": true,
+          "abbreviateLargeNumbers": true,
+          "labelVisibility": "Collapsed"
+        }
+      ],
+      "series": [
+        {
+          "type": "BubbleSeries",
+          "name": "zoomHighIncomeSeries",
+          "title": "High Income Country",
+          "dataSourceRef": "CountryGdpHighIncome",
+          "xAxisRef": "zoomXAxis",
+          "yAxisRef": "zoomYAxis",
+          "xMemberPath": "Population",
+          "yMemberPath": "GdpTotal",
+          "radiusMemberPath": "GdpPerCapita",
+          "markerType": "Circle",
+          "showDefaultTooltip": false,
+          "radiusScale": {
+            "type": "SizeScale",
+            "minimumValue": 15,
+            "maximumValue": 40
+          }
+        },
+        {
+          "type": "BubbleSeries",
+          "name": "zoomLowIncomeSeries",
+          "title": "Low Income Country",
+          "dataSourceRef": "CountryGdpLowIncome",
+          "xAxisRef": "zoomXAxis",
+          "yAxisRef": "zoomYAxis",
+          "xMemberPath": "Population",
+          "yMemberPath": "GdpTotal",
+          "radiusMemberPath": "GdpPerCapita",
+          "markerType": "Circle",
+          "showDefaultTooltip": false,
+          "radiusScale": {
+            "type": "SizeScale",
+            "minimumValue": 5,
+            "maximumValue": 15
+          }
+        }
+      ]
+    },
+    "belowContentOverlay": {
       "type": "ZoomSlider",
       "name": "zoomSlider",
       "areThumbCalloutsEnabled": true,
+      "trackStartInset": 5,
+      "trackEndInset": 5,
+      "barExtent": 16,
       "height": "100%",
-      "width": "100%"
+      "width": "100%",
+      "windowRectChangedRef": "ZoomSliderOverviewSliderWindowChanged",
+      "resolvingAxisValueRef": "ZoomSliderOverviewResolvingAxisValue"
     }
   },
   "modules": [
-    "charts/ZoomSliderModule"
+    "charts/ZoomSliderModule",
+    "charts/NumberAbbreviatorModule",
+    "charts/DataChartCoreModule",
+    "charts/DataChartScatterModule",
+    "charts/DataChartScatterCoreModule",
+    "charts/DataChartInteractivityModule"
   ]
 }

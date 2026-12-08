@@ -291,7 +291,7 @@ registerModules();
 })();
 
 const SLOTS = ['content', 'contentBottom', 'editor', 'legend', 'aboveContent', 'aboveContentLeft',
-               'aboveContentRight', 'belowContent', 'leftContent', 'rightContent'];
+               'aboveContentRight', 'belowContent', 'belowContentOverlay', 'leftContent', 'rightContent'];
 
 /** The container a description slot is keyed to. */
 const containerFor = (key) => document.getElementById(key);

@@ -548,6 +548,7 @@ function normalizeAngularPackageImports(files: Record<string, string>): void {
         files[name] = files[name].replace(
             /from\s+(['"])igniteui-angular-grids\1/g,
             "from 'igniteui-angular-data-grids'");
+        files[name] = deduplicateNamedImports(files[name]);
         if (/\bnew Style\(\)|:\s*Style\b/.test(files[name]) &&
             !/import\s*\{[^}]*\bStyle\b[^}]*\}\s*from\s*['"]igniteui-angular-core['"]/.test(files[name])) {
             files[name] = "import { Style } from 'igniteui-angular-core';\n" + files[name];
@@ -759,6 +760,7 @@ function normalizeReactEmptyModelElements(files: Record<string, string>): void {
             .replace(
                 /<IgrRadialGaugeRange\b([^>]*)>\s*<\/IgrRadialGaugeRange>/g,
                 "<IgrRadialGaugeRange$1 />");
+        files[name] = deduplicateNamedImports(files[name]);
         files[name] = deduplicateSharedHolderState(files[name]);
     }
 }
@@ -792,6 +794,28 @@ function normalizeReactPackageImports(files: Record<string, string>): void {
     }
 }
 
+/**
+ * Drops a named import a module has already imported from the same package. The package rewrites above
+ * can leave two imports naming one package: the renderer imports the ZoomSlider component type from the
+ * former navigation package, and a handler importing the same type from the charts package then imports
+ * it twice once the former is rewritten, which TypeScript rejects as a duplicate identifier.
+ */
+function deduplicateNamedImports(source: string): string {
+    const seen = new Set<string>();
+    return source.replace(/^import\s*\{([^}]*)\}\s*from\s*(['"])([^'"]+)\2;?[ \t]*\r?\n?/gm,
+        (whole, list: string, quote: string, from: string) => {
+            const entries = list.split(",").map(one => one.trim()).filter(Boolean);
+            const kept = entries.filter(entry => {
+                const key = `${from}|${entry.split(/\s+as\s+/).pop()!.trim()}`;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+            if (kept.length === entries.length) return whole;
+            return kept.length > 0 ? `import { ${kept.join(", ")} } from '${from}';\n` : "";
+        });
+}
+
 function moveNamedImports(source: string, fromPackage: string, toPackage: string, names: Set<string>): string {
     const moved = new Set<string>();
     const escaped = fromPackage.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -819,6 +843,7 @@ function normalizeWebComponentsPackageImports(files: Record<string, string>): vo
             "from 'igniteui-webcomponents-data-grids'");
         files[name] = moveNamedImports(files[name], "igniteui-webcomponents-maps",
             "igniteui-webcomponents-charts", new Set(["IgcCalloutLayerComponent"]));
+        files[name] = deduplicateNamedImports(files[name]);
         if (/\bnew Style\(\)|:\s*Style\b/.test(files[name]) &&
             !/import\s*\{[^}]*\bStyle\b[^}]*\}\s*from\s*['"]igniteui-webcomponents-core['"]/s.test(files[name])) {
             files[name] = "import { Style } from 'igniteui-webcomponents-core';\n" + files[name];
