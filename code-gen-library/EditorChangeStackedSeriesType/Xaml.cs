@@ -2,6 +2,8 @@
 using Infragistics.Controls.Description;
 using Infragistics.Controls.Layouts;
 using Infragistics.Controls.Charts;
+using System.Collections;
+
 //end imports
 
 public class EditorChangeStackedSeriesType

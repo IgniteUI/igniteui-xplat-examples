@@ -1,4 +1,8 @@
 {
+  "sampleTesting": {
+    "enabled": false,
+    "reason": "Azure Maps tile imagery needs a live subscription key; the sample ships the REPLACE_WITH_AZURE_KEY placeholder, so no tiles can load"
+  },
   "hasAnimations": true,
   "descriptions": {
     "editor": {
@@ -58,7 +62,14 @@
       "type": "GeographicMap",
       "name": "map",
       "zoomable": true,
-      "$setInCode": { "backgroundContent": ["webComponents", "react", "angular", "blazor"] },
+      "$setInCode": {
+        "backgroundContent": [
+          "webComponents",
+          "react",
+          "angular",
+          "blazor"
+        ]
+      },
       "backgroundContent": {
         "type": "AzureMapsImagery",
         "name": "azureImagery",
@@ -69,7 +80,14 @@
         {
           "type": "GeographicTileSeries",
           "name": "imagerySeries",
-          "$setInCode": { "tileImagery": ["webComponents", "react", "angular", "blazor"] },
+          "$setInCode": {
+            "tileImagery": [
+              "webComponents",
+              "react",
+              "angular",
+              "blazor"
+            ]
+          },
           "tileImagery": {
             "type": "AzureMapsImagery",
             "name": "azureOverlay",

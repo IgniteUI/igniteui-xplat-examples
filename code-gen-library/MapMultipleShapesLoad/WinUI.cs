@@ -15,19 +15,20 @@ public void MapMultipleShapesLoad()
 {
     var root = "https://static.infragistics.com/xplatform/shapes/";
     var readers = CodeGenHelper.GetSharedSupporting<MapMultipleShapesReaders>("MapMultipleShapesReaders");
+    var map = CodeGenHelper.GetDescription<XamGeographicMap>("content");
 
     var sdsPolygons = new ShapeDataSource();
-    sdsPolygons.ImportCompleted += (s, e) => readers.ReadPolygons(s, e, this.geoMap);
+    sdsPolygons.ImportCompleted += (s, e) => readers.ReadPolygons(s, e, map);
     sdsPolygons.ShapefileSource = new Uri(root + "WorldCountries.shp");
     sdsPolygons.DatabaseSource = new Uri(root + "WorldCountries.dbf");
 
     var sdsPolylines = new ShapeDataSource();
-    sdsPolylines.ImportCompleted += (s, e) => readers.ReadPolylines(s, e, this.geoMap);
+    sdsPolylines.ImportCompleted += (s, e) => readers.ReadPolylines(s, e, map);
     sdsPolylines.ShapefileSource = new Uri(root + "WorldCableRoutes.shp");
     sdsPolylines.DatabaseSource = new Uri(root + "WorldCableRoutes.dbf");
 
     var sdsLocations = new ShapeDataSource();
-    sdsLocations.ImportCompleted += (s, e) => readers.ReadPoints(s, e, this.geoMap);
+    sdsLocations.ImportCompleted += (s, e) => readers.ReadPoints(s, e, map);
     sdsLocations.ShapefileSource = new Uri(root + "WorldCities.shp");
     sdsLocations.DatabaseSource = new Uri(root + "WorldCities.dbf");
 

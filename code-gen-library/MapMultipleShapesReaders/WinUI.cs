@@ -1,6 +1,7 @@
 //begin imports
 using Infragistics.Controls.Charts;
 using Infragistics.Controls.Maps;
+using Infragistics.Controls;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

@@ -19,10 +19,10 @@
       "headerDisplayMode": "Auto",
       "isFillScaleLogarithmic": true,
       "labelVerticalAlignment": "Top",
-      "parentNodeTopMargin": 10,
+      "parentNodeTopMargin": 2,
       "fillScaleMode": "Value",
       "textColor": "black",
-      "fontSize": 25,
+      "fontSize": 20,
       "fontWeight": "Bold"
     }
   },
