@@ -15,7 +15,7 @@ import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper
 class MapShpFileReaders
 {
     /// Each record is one cable route, with the fields the database holds beside it.
-    void readRoutes(IgfShapeDataSourceState sds) {
+    void readRoutes(IgfShapeDataSourceState sds, IgfGeographicMapState map) {
         var geoRoutes = <Map<String, Object?>>[];
         // parsing shapefile data and creating geo-locations
         for (var record in sds.getPointData()) {
@@ -29,7 +29,6 @@ class MapShpFileReaders
             });
         }
 
-        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
         var lineSeries = map.series![0] as IgfGeographicPolylineSeriesState;
         lineSeries.dataSource = geoRoutes;
     }

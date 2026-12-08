@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:igniteui_flutter_charts/src/igf-category-chart.dart' show IgfCategoryChartState;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show TypeInfo, String_$type, Double_$type;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
 
 //begin supportingTypes
@@ -67,9 +66,8 @@ abstract class CategoryChartFrequency {
         var wasMounted = target.mounted;
         _timer = Timer.periodic(Duration(milliseconds: refreshMilliseconds), (_) {
             // View-init can run before the first Flutter frame mounts the chart.
-            // Once mounted, disposing or replacing it releases the timer and its data.
-            if (!identical(CodeGenHelper.getDescription<Object>('content'), target) ||
-                (wasMounted && !target.mounted)) {
+            // Once mounted, disposing it releases the timer and its data.
+            if (wasMounted && !target.mounted) {
                 stopTimer();
                 running = false;
                 _chart = null;

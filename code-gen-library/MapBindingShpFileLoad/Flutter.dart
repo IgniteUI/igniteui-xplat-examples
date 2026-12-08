@@ -2,6 +2,7 @@
 import 'package:igniteui_flutter_core/src/igf-shape-data-source.dart' show IgfShapeDataSourceState;
 import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 import './MapShpFileReaders.dart' show MapShpFileReaders;
+import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
 //end imports
 
 class MapBindingShpFileLoad
@@ -13,9 +14,10 @@ class MapBindingShpFileLoad
     void mapBindingShpFileLoad() {
         var root = "https://static.infragistics.com/xplatform/shapes/";
         var readers = CodeGenHelper.getSharedSupporting<MapShpFileReaders>("MapShpFileReaders")!;
+        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
 
         var sds = IgfShapeDataSourceState();
-        sds.importCompleted = (IgfShapeDataSourceState s) => readers.readRoutes(s);
+        sds.importCompleted = (IgfShapeDataSourceState s) => readers.readRoutes(s, map);
         sds.shapefileSource = root + "WorldCableRoutes.shp";
         sds.databaseSource = root + "WorldCableRoutes.dbf";
     }
