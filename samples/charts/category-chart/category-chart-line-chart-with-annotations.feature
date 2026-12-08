@@ -8,6 +8,9 @@ When we are talking about the series at index 0
 Then this series shapes will match the America column of sample data named EnergyRenewableGeneration within small tolerance
 Then this series will have main shapes with thickness 2
 Then this series will have markers with type Circle
+# check annotation layers are originally present
+Then this domain chart will have a FinalValueLayer annotation layer
+Then this domain chart will have a CalloutLayer annotation layer
 # The editor turns each annotation off: callouts and final values are unchecked, and the crosshairs set to None.
 When we click the 'Callouts' row in the property editor panel
 Then this domain chart will not have a CalloutLayer annotation layer

@@ -2,6 +2,8 @@
 using Infragistics.Controls.Description;
 using Infragistics.Controls.Layouts;
 using Infragistics.Controls.Charts;
+using System.Collections;
+
 //end imports
 
 public class EditorChangeStackedSeriesType
@@ -66,6 +68,9 @@ public class EditorChangeStackedSeriesType
             horizontal.XAxis = CodeGenHelper.FindByName<CategoryXAxis>("catXAxis");
             horizontal.YAxis = CodeGenHelper.FindByName<NumericYAxis>("numYAxis");
         }
+
+        var data = CodeGenHelper.FindByName<IList>("EnergyProductionByCountry");       
+        stack.ItemsSource = data;
 
         foreach (var fragment in Fragments())
         {

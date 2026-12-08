@@ -18,6 +18,7 @@
           "propertyPath": "SeriesType",
           "name": "SeriesType",
           "label": "Series Type",
+          "editorWidth": 300,
           "shouldOverrideDefaultEditor": true,
           "valueType": "EnumValue",
           "dropDownNames": [
