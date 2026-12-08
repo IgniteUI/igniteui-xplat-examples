@@ -3,10 +3,10 @@
 # The slider configures thumb callouts and a resizable zoom-range window.
 Then zoom slider named zoomSlider will have thumb callouts enabled
 And zoom slider named zoomSlider will have window 0, 0, 1, 1
-When we set zoom slider named zoomSlider window to 0.2, 0, 0.5, 1
+When the user moves zoom slider named zoomSlider to window 0.2, 0, 0.5, 1
 Then zoom slider named zoomSlider will have window 0.2, 0, 0.5, 1
 And zoom slider named zoomSlider will have thumb callouts enabled
-When we set zoom slider named zoomSlider window to 0.6, 0, 0.25, 1
+When the user moves zoom slider named zoomSlider to window 0.6, 0, 0.25, 1
 Then zoom slider named zoomSlider will have window 0.6, 0, 0.25, 1
 And zoom slider named zoomSlider will have thumb callouts enabled
 # Zooming the main chart moves the slider's range with it, and fits the chart's vertical window to the GDP of
