@@ -23,6 +23,7 @@
           "propertyPath": "SelectionMode",
           "name": "SelectionModeEditor",
           "label": "Selection Mode: ",
+          "editorWidth": 250,
           "primitiveValue": "SelectionColorFill"
         },
         {
@@ -30,6 +31,7 @@
           "propertyPath": "SelectionBehavior",
           "name": "SelectionBehaviorEditor",
           "label": "Selection Behavior: ",
+          "editorWidth": 375,
           "primitiveValue": "PerSeriesAndDataItemGlobalSingleSelect"
         }
       ]

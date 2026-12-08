@@ -15,6 +15,7 @@
           "propertyPath": "HighlightingBehavior",
           "name": "HighlightingBehaviorEditor",
           "label": "Highlighting Behavior: ",
+          "editorWidth": 275,
           "primitiveValue": "DirectlyOver"
         }
       ]

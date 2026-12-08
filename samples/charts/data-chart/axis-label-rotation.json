@@ -22,6 +22,7 @@
           "propertyPath": "AutoMarginAndAngleUpdateMode",
           "name": "AutoMarginAndAngleUpdateMode",
           "label": "AutoMarginAndAngleUpdateMode: ",
+          "editorWidth": 225,
           "shouldOverrideDefaultEditor": true,
           "valueType": "EnumValue",
           "dropDownNames": ["None", "SizeChanging", "SizeChangingAndZoom"],

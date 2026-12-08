@@ -28,6 +28,7 @@
           "propertyPath": "SelectionMode",
           "name": "SelectionModeEditor",
           "label": "Selection Mode: ",
+          "editorWidth": 250,
           "primitiveValue": "Brighten"
         }
       ]

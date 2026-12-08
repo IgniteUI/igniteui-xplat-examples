@@ -16,6 +16,7 @@
           "propertyPath": "HeaderClickAction",
           "name": "HeaderClickActionEditor",
           "label": "Header Click Action",
+          "editorWidth": 300,
           "shouldOverrideDefaultEditor": true,
           "valueType": "EnumValue",
           "dropDownNames": ["SortByMultipleColumns", "SortByMultipleColumnsTriState", "SortByOneColumnOnly", "SortByOneColumnOnlyTriState"],
