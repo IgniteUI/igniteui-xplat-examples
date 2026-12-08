@@ -5,8 +5,8 @@ Given the sample does not alter its data's casing
 When we are talking about the series with name lineSeries1
 Then this series shapes will match the America column of sample data named CountryRenewableElectricity within small tolerance
 When we are talking about the axis with name xAxis
-# With no interval set, a category axis shows at most 10 labels; the 12 years (2018 is listed twice) are labelled every other one.
-Then this axis will have labels visible with these values: 2009, 2011, 2013, 2015, 2017, 2019
+# With no interval set, a category axis with measured labels shows up to 11 of them, so all 11 years fit.
+Then this axis will have labels visible with these values: 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019
 When we are talking about annotation layer CalloutLayer1 targeting series lineSeries1
 # Callout padding is not asserted: the visual data carries the callout's background but not its text's measured size.
 Then this callout layer will have annotations with the following properties:
@@ -21,8 +21,7 @@ Then this callout layer will have annotations with the following properties:
   | 7 | 52 | 52 TWh |
   | 8 | 50 | 50 TWh |
   | 9 | 34 | 34 TWh |
-  | 10 | 34 | 38 TWh |
-  | 11 | 38 | 38 TWh |
+  | 10 | 38 | 38 TWh |
 When we are talking about the axis with name yAxis
 Then the axis will have 1 annotation label
 Then the final value layer will have the annotation labels with the following properties:

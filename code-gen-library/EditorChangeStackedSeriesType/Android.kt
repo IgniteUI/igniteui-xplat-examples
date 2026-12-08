@@ -39,13 +39,25 @@ public class EditorChangeStackedSeriesType {
             else -> IgaStackedColumnSeries()
         }
         stack.dataSource = chart.series!![0]!!.dataSource
+        // Both pairs of axes are declared; only the pair this stack is plotted against stays on the
+        // chart, so the other pair does not show.
+        chart.series!!.clear()
+        chart.axes!!.clear()
         if (stack is IgaVerticalStackedSeriesBase) {
-            stack.xAxis = CodeGenHelper.findByName<IgaNumericXAxis>("numXAxis")
-            stack.yAxis = CodeGenHelper.findByName<IgaCategoryYAxis>("catYAxis")
+            val numXAxis = CodeGenHelper.findByName<IgaNumericXAxis>("numXAxis")!!
+            val catYAxis = CodeGenHelper.findByName<IgaCategoryYAxis>("catYAxis")!!
+            chart.axes!!.add(numXAxis)
+            chart.axes!!.add(catYAxis)
+            stack.xAxis = numXAxis
+            stack.yAxis = catYAxis
         } else {
+            val catXAxis = CodeGenHelper.findByName<IgaCategoryXAxis>("catXAxis")!!
+            val numYAxis = CodeGenHelper.findByName<IgaNumericYAxis>("numYAxis")!!
+            chart.axes!!.add(catXAxis)
+            chart.axes!!.add(numYAxis)
             val horizontal = stack as IgaHorizontalStackedSeriesBase
-            horizontal.xAxis = CodeGenHelper.findByName<IgaCategoryXAxis>("catXAxis")
-            horizontal.yAxis = CodeGenHelper.findByName<IgaNumericYAxis>("numYAxis")
+            horizontal.xAxis = catXAxis
+            horizontal.yAxis = numYAxis
         }
         for (fuel in arrayOf("Coal", "Hydro", "Nuclear", "Gas", "Oil")) {
             val fragment = IgaStackedFragmentSeries()
@@ -53,7 +65,6 @@ public class EditorChangeStackedSeriesType {
             fragment.title = fuel
             stack.series!!.add(fragment)
         }
-        chart.series!!.clear()
         chart.series!!.add(stack)
     }
     //end eventHandler

@@ -3,6 +3,8 @@
     "content": {
       "type": "DataChart",
       "name": "chart",
+      "subtitle": "Stock Prices and Trade Volume",
+      "subtitleTopMargin": 10,
       "isHorizontalZoomEnabled": true,
       "isVerticalZoomEnabled": true,
       "axes": [
@@ -10,19 +12,26 @@
           "type": "CategoryXAxis",
           "name": "xAxisShared",
           "dataSourceRef": "StockTesla",
-          "label": "Date"
+          "label": "Date",
+          "gap": 0.75
         },
         {
           "type": "NumericYAxis",
           "name": "yAxisRight",
           "labelLocation": "OutsideRight",
-          "title": "Stock Price ($)"
+          "title": "Stock Price ($)",
+          "minimumValue": -250,
+          "maximumValue": 500,
+          "interval": 250
         },
         {
           "type": "NumericYAxis",
           "name": "yAxisLeft",
           "labelLocation": "OutsideLeft",
           "title": "Trade Volume",
+          "minimumValue": 0,
+          "maximumValue": 15000000000,
+          "interval": 5000000000,
           "majorStrokeThickness": 0,
           "abbreviateLargeNumbers": true
         }
@@ -34,7 +43,9 @@
           "xAxisRef": "xAxisShared",
           "yAxisRef": "yAxisLeft",
           "dataSourceRef": "StockTesla",
-          "valueMemberPath": "Volume"
+          "valueMemberPath": "Volume",
+          "showDefaultTooltip": true,
+          "title": "Trade Volume"
         },
         {
           "type": "FinancialPriceSeries",
@@ -46,7 +57,10 @@
           "highMemberPath": "High",
           "lowMemberPath": "Low",
           "closeMemberPath": "Close",
-          "openMemberPath": "Open"
+          "openMemberPath": "Open",
+          "volumeMemberPath": "Volume",
+          "showDefaultTooltip": true,
+          "title": "Stock Price"
         }
       ]
     }

@@ -55,7 +55,8 @@
           "label": "Zooming",
           "shouldOverrideDefaultEditor": true,
           "valueType": "Boolean",
-          "primitiveValue": true
+          "primitiveValue": true,
+          "changedRef": "EditorChangeChartZoomEnabled"
         }
       ]
     },
@@ -106,6 +107,7 @@
       ]
     }
   },
+  "onViewInit": [ "DataChartNavigationOnViewInit" ],
   "modules": [
     "withDescriptions",
     "layouts/PropertyEditorPanelModule",
