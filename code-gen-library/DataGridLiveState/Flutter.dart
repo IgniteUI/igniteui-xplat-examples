@@ -8,7 +8,6 @@ import 'package:igniteui_flutter_grid/src/ColumnSortDescription.dart' show Colum
 import 'package:igniteui_flutter_grid/src/igf-column-sort-description.dart' show IgfColumnSortDescriptionState;
 import 'package:igniteui_flutter_grid/src/igf-column-group-description.dart';
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description.dart';
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 import 'package:igniteui_flutter_library/PortfolioData.dart';
 import 'package:igniteui_flutter_library/DataGridSampleCells.dart';
 //end imports
@@ -16,8 +15,8 @@ import 'package:igniteui_flutter_library/DataGridSampleCells.dart';
 //begin supportingTypes
 abstract class DataGridLiveState {
   static final _states = Expando<DataGridLiveSettings>('live grid sample');
-  static DataGridLiveSettings get current {
-    final grid = CodeGenHelper.getDescription<IgfDataGridState>('content')!;
+  /// The live settings of the given grid: the handler that asks has the grid.
+  static DataGridLiveSettings of(IgfDataGridState grid) {
     return _states[grid] ??= DataGridLiveSettings(grid);
   }
 }
@@ -30,6 +29,8 @@ class DataGridLiveSettings {
   bool useHeat = true;
   bool useRowGrouping = true;
   bool running = false;
+  IgfPropertyEditorPropertyDescriptionState? _allPricesEditor;
+  IgfPropertyEditorPropertyDescriptionState? _somePricesEditor;
   bool updatingAll = false;
   int frequency = 1000;
 
@@ -52,24 +53,27 @@ class DataGridLiveSettings {
     grid.invalidateVisibleRows();
   }
 
-  void _label(String name, String label) {
-    CodeGenHelper.findByName<IgfPropertyEditorPropertyDescriptionState>(name)
-        ?.primitiveValue = label;
+  void _label(IgfPropertyEditorPropertyDescriptionState? editor, String label) {
+    editor?.primitiveValue = label;
   }
 
-  void toggle(bool all) {
+  /// Starts or stops the updates. The handler that toggles them has the two buttons, which say
+  /// which updates are running.
+  void toggle(bool all, IgfPropertyEditorPropertyDescriptionState? allPricesEditor,
+      IgfPropertyEditorPropertyDescriptionState? somePricesEditor) {
+    _allPricesEditor = allPricesEditor;
+    _somePricesEditor = somePricesEditor;
     if (running && updatingAll != all) return;
     if (running) {
       stop();
     } else {
       updatingAll = all;
       running = true;
-      _label(all ? 'LiveAllPricesEditor' : 'LiveSomePricesEditor',
+      _label(all ? _allPricesEditor : _somePricesEditor,
           all ? 'Stop All Prices' : 'Stop Prices');
       var wasMounted = grid.mounted;
       _timer = Timer.periodic(Duration(milliseconds: frequency), (_) {
-        if ((wasMounted && !grid.mounted) ||
-            !identical(CodeGenHelper.getDescription<IgfDataGridState>('content'), grid)) {
+        if (wasMounted && !grid.mounted) {
           stop(updateLabels: false);
           return;
         }
@@ -84,8 +88,8 @@ class DataGridLiveSettings {
     _timer = null;
     running = false;
     if (updateLabels) {
-      _label('LiveAllPricesEditor', 'Live All Prices');
-      _label('LiveSomePricesEditor', 'Live Prices');
+      _label(_allPricesEditor, 'Live All Prices');
+      _label(_somePricesEditor, 'Live Prices');
     }
   }
 
