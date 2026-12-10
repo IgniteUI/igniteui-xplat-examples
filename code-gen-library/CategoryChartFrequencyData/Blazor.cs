@@ -3,7 +3,7 @@ using IgniteUI.Blazor.Controls;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Timers;
+using Timer = System.Timers.Timer;
 //end imports
 
 //begin supportingTypes
