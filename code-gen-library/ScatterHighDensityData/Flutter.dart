@@ -1,5 +1,8 @@
 //begin data
 import 'dart:math' as math;
+//begin testing
+import 'package:igniteui_flutter_core/src/TestRandomness.dart' show TestRandomness;
+//end testing
 import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Double_$type, TypeInfo;
@@ -41,9 +44,18 @@ class ScatterHighDensityItem implements IReflectableData {
 }
 
 class ScatterHighDensityData extends ArrayList<ScatterHighDensityItem?> {
-    static math.Random random = math.Random();
+    // What this data set draws from.
+    double Function() nextDouble = math.Random().nextDouble;
 
     ScatterHighDensityData() {
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data.
+        var source = TestRandomness.instance!.testRandomnessSource;
+        if (source != null) {
+            nextDouble = source.getGenerator("ScatterHighDensityData")!.nextDouble;
+        }
+        //end testing
         var amount = 25000;
 
         generate(amount ~/ 2, 0, 0, 75000, 20000);
@@ -54,9 +66,9 @@ class ScatterHighDensityData extends ArrayList<ScatterHighDensityItem?> {
 
     void generate(int count, int centerX, int centerY, int spreadX, int spreadY) {
         for (var i = 0; i <= count; i++) {
-            var rangeX = random.nextDouble() * spreadX;
-            var rangeY = random.nextDouble() * spreadY;
-            var prop = random.nextDouble();
+            var rangeX = nextDouble() * spreadX;
+            var rangeY = nextDouble() * spreadY;
+            var prop = nextDouble();
             var flip = 1;
 
             if (prop < .25) {
@@ -73,8 +85,8 @@ class ScatterHighDensityData extends ArrayList<ScatterHighDensityItem?> {
                 rangeY *= -flip;
             }
 
-            var dispersionX = random.nextDouble() + 0.12;
-            var dispersionY = random.nextDouble() + 0.12;
+            var dispersionX = nextDouble() + 0.12;
+            var dispersionY = nextDouble() + 0.12;
             var x = (centerX + (rangeX * dispersionX)).roundToDouble();
             var y = (centerY + (rangeY * dispersionY)).roundToDouble();
 

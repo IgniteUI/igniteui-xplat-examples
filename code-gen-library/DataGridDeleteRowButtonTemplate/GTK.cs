@@ -1,12 +1,12 @@
-//begin template
 //begin imports
 using Infragistics.Controls.Grids;
 //end imports
 
 public class DataGridDeleteRowButtonTemplate
 {
-    //begin content
-    public TemplateCellUpdatingEventHandler DataGridDeleteRowButtonTemplate = (sender, args) =>
+    //begin eventHandler
+    //WPF: Infragistics.Controls.Grids.TemplateCellUpdatingEventHandler
+    public void DataGridDeleteRowButtonTemplate(object sender, TemplateCellUpdatingEventArgs args)
     {
         var content = args.Content;
         Gtk.Button button;
@@ -34,7 +34,6 @@ public class DataGridDeleteRowButtonTemplate
         button.Sensitive = !args.CellInfo.IsDeleted;
         // The row the button deletes, as the XAML template keeps it in the button's Tag.
         button.Data["RowItem"] = args.CellInfo.RowItem;
-    };
-    //end content
+    }
+    //end eventHandler
 }
-//end template

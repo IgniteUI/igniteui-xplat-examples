@@ -1,5 +1,8 @@
 //begin imports
 import 'dart:math' as math;
+//begin testing
+import 'package:igniteui_flutter_core/src/TestRandomness.dart' show TestRandomness;
+//end testing
 import 'package:igniteui_flutter_core/src/IgfBrush.dart' show IgfBrush, IgfSolidColorBrush;
 import 'package:igniteui_flutter_core/src/igf-shapefile-record.dart' show IgfShapefileRecordState;
 //end imports
@@ -54,11 +57,24 @@ class ShapeRandomStyling extends ShapeStyling
     List<String> shapeFillColors = <String>["red", "orange", "yellow"];
 
     Map<String, ShapeStyle> styleMappings = <String, ShapeStyle>{};
-    final math.Random _random = math.Random();
+    // What this styling draws from: unseeded, except that the test hosts install a seeded
+    // randomness source, so that every run gives each shape the same colors.
+    final int Function(int, int) _next = _createNext();
+
+    static int Function(int, int) _createNext() {
+        //begin testing
+        var source = TestRandomness.instance!.testRandomnessSource;
+        if (source != null) {
+            return source.getGenerator("ShapeRandomStyling")!.next;
+        }
+        //end testing
+        var random = math.Random();
+        return (min, max) => min + random.nextInt(max - min);
+    }
 
     ShapeStyle generate(Object? record) {
         var name = getValue("Name", record);
-        var id = name == null ? _random.nextInt(1000).toString() : name.toString();
+        var id = name == null ? _next(0, 1000).toString() : name.toString();
 
         // Kept per record, so a shape keeps the color it was first given rather than picking a new
         // one every time the series restyles.
@@ -68,8 +84,8 @@ class ShapeRandomStyling extends ShapeStyling
         }
 
         var shapeStyle = ShapeStyle();
-        shapeStyle.stroke = IgfSolidColorBrush.fromString(shapeStrokeColors[_random.nextInt(shapeStrokeColors.length)]);
-        shapeStyle.fill = IgfSolidColorBrush.fromString(shapeFillColors[_random.nextInt(shapeFillColors.length)]);
+        shapeStyle.stroke = IgfSolidColorBrush.fromString(shapeStrokeColors[_next(0, shapeStrokeColors.length)]);
+        shapeStyle.fill = IgfSolidColorBrush.fromString(shapeFillColors[_next(0, shapeFillColors.length)]);
         shapeStyle.opacity = shapeOpacity;
         shapeStyle.strokeThickness = shapeThickness;
         styleMappings[id] = shapeStyle;

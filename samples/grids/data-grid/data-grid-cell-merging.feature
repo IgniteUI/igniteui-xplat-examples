@@ -13,4 +13,4 @@ Then this grid will have cells with these values visible and 14 merged cells:
   | Natural Gas |            |
   | Cotton      |            |
 # Star columns at their minimum widths can overflow the sample's width, so the trailing visible columns depend on the host's viewport.
-Then this grid will have the header cells with the following text: Category, Type, Contract, Settlement, Region, Country
+Then this grid will have the header cells with the following text: Category, Type, Contract, Settlement, Region, Country, Open, Close, Change

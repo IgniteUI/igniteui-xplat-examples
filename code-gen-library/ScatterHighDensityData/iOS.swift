@@ -10,8 +10,18 @@ public class ScatterHighDensityItem: NSObject {
 
 public class ScatterHighDensityData: ArrayList<ScatterHighDensityItem> {
 
+    // What this data set draws from.
+    private var nextDouble: () -> Double = { Double.random(in: 0...1) }
+
     public init() {
         super.init();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data.
+        if let generator = TestRandomness.instance?.testRandomnessSource?.getGenerator(randomnessFunction: "ScatterHighDensityData") {
+            self.nextDouble = { generator.nextDouble() }
+        }
+        //end testing
         let amount = 25000
         self.generate(count: amount / 2, centerX: 0.0, centerY: 0.0, spreadX: 75000.0, spreadY: 20000.0)
         self.generate(count: amount / 4, centerX: 0.0, centerY: 0.0, spreadX: 100000.0, spreadY: 25000.0)
@@ -28,9 +38,9 @@ public class ScatterHighDensityData: ArrayList<ScatterHighDensityItem> {
                          spreadX: Double, spreadY: Double) {
 
         for _ in 0...count {
-            var rangeX = Double.random(in: 0...1) * spreadX
-            var rangeY = Double.random(in: 0...1) * spreadY
-            let prop = Double.random(in: 0...1)
+            var rangeX = self.nextDouble() * spreadX
+            var rangeY = self.nextDouble() * spreadY
+            let prop = self.nextDouble()
 
             switch prop {
             case ..<0.25:
@@ -44,8 +54,8 @@ public class ScatterHighDensityData: ArrayList<ScatterHighDensityItem> {
                 rangeY *= -1
             }
 
-            let dispersionX = Double.random(in: 0...1) + 0.12
-            let dispersionY = Double.random(in: 0...1) + 0.12
+            let dispersionX = self.nextDouble() + 0.12
+            let dispersionY = self.nextDouble() + 0.12
 
             let item = ScatterHighDensityItem()
             item.x = centerX + (rangeX * dispersionX)

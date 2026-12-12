@@ -99,12 +99,26 @@ public class ShapeRandomStyling : ShapeStyling
     public string[] ShapeFillColors = new string[] { "red", "orange", "yellow" };
 
     public Dictionary<string, ShapeStyle> StyleMappings = new Dictionary<string, ShapeStyle>();
-    private Random _random = new Random();
+    // What this styling draws from: unseeded, except that the test hosts install a seeded
+    // randomness source, so that every run gives each shape the same colors.
+    private Func<int, int, int> _next = CreateNext();
+
+    private static Func<int, int, int> CreateNext()
+    {
+        //begin testing
+        var source = TestRandomness.Instance.TestRandomnessSource;
+        if (source != null)
+        {
+            return source.GetGenerator("ShapeRandomStyling").Next;
+        }
+        //end testing
+        return new Random().Next;
+    }
 
     public override ShapeStyle Generate(object record)
     {
         var name = GetValue("Name", record);
-        var id = name == null ? _random.Next(0, 1000).ToString() : name.ToString();
+        var id = name == null ? _next(0, 1000).ToString() : name.ToString();
 
         // Kept per record, so a shape keeps the color it was first given rather than picking a new
         // one every time the series restyles.
@@ -115,8 +129,8 @@ public class ShapeRandomStyling : ShapeStyling
 
         var shapeStyle = new ShapeStyle()
         {
-            Stroke = ToBrush(ShapeStrokeColors[_random.Next(0, ShapeStrokeColors.Length)]),
-            Fill = ToBrush(ShapeFillColors[_random.Next(0, ShapeFillColors.Length)]),
+            Stroke = ToBrush(ShapeStrokeColors[_next(0, ShapeStrokeColors.Length)]),
+            Fill = ToBrush(ShapeFillColors[_next(0, ShapeFillColors.Length)]),
             Opacity = ShapeOpacity,
             StrokeThickness = ShapeThickness
         };

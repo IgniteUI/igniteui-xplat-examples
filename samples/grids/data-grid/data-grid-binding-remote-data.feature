@@ -12,4 +12,4 @@ Then this grid will have data cells with these values in the visible rows:
   | 10249 | Toms Spezialitäten        |
   | 10250 | Hanari Carnes             |
 # Star columns at their minimum widths can overflow the sample's width, so the trailing visible columns depend on the host's viewport.
-Then this grid will have the header cells with the following text: ID, Order Date, Name, Freight, Ship Date, Shipping Address
+Then this grid will have the header cells with the following text: ID, Order Date, Name, Freight, Ship Date, Shipping Address, City, Country

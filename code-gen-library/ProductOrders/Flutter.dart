@@ -1,5 +1,8 @@
 //begin data
 import 'dart:math' as math;
+//begin testing
+import 'package:igniteui_flutter_core/src/TestRandomness.dart' show TestRandomness;
+//end testing
 import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, String_$type, TypeInfo;
@@ -133,10 +136,26 @@ class ProductOrdersGenerator {
     static const List<String> citiesJP = <String>["Tokyo", "Osaka", "Kyoto", "Yokohama"];
     static const List<String> citiesGR = <String>["Berlin", "Bonn", "Cologne", "Munich", "Hamburg"];
 
-    static math.Random rand = math.Random();
+    // What the data set being generated draws from; reset starts each one.
+    static double Function() nextDouble = math.Random().nextDouble;
+    static DateTime today = DateTime.now();
+
+    static void reset() {
+        nextDouble = math.Random().nextDouble;
+        today = DateTime.now();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        var source = TestRandomness.instance!.testRandomnessSource;
+        if (source != null) {
+            nextDouble = source.getGenerator("ProductOrders")!.nextDouble;
+            today = DateTime(2025, 1, 1);
+        }
+        //end testing
+    }
 
     static double getNumber(double min, double max) {
-        return (min + (rand.nextDouble() * (max - min))).roundToDouble();
+        return (min + (nextDouble() * (max - min))).roundToDouble();
     }
 
     static int getInteger(double min, double max) {
@@ -159,7 +178,7 @@ class ProductOrdersGenerator {
     }
 
     static DateTime getDate() {
-        var year = DateTime.now().year;
+        var year = today.year;
         var month = getNumber(10, 12);
         var day = getNumber(20, 27);
         return DateTime(year, month.toInt(), day.toInt());
@@ -180,6 +199,7 @@ class ProductOrdersGenerator {
 
 class ProductOrders extends ArrayList<ProductOrdersItem?> {
     ProductOrders([int count = 100]) {
+        ProductOrdersGenerator.reset();
         const List<String> names = <String>[
             "Intel CPU", "AMD CPU",
             "Intel Motherboard", "AMD Motherboard", "NVIDIA Motherboard",

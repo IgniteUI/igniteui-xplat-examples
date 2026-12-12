@@ -2,11 +2,15 @@
 //end imports
 
 //begin data
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 export class RealEstateData extends Array<RealEstateDataItem> {
 
     public constructor(count?: number) {
         super();
         if (count === undefined) count = 100;
+        RealEstateDataGenerator.reset();
 
         const property = ["Townhouse", "Single", "Condo", "Villa"];
         const emails = ["estates.com", "remax.com", "zillow.com", "realtor.com", "coldwell.com"];
@@ -73,6 +77,25 @@ export class RealEstateDataItem {
 }
 
 class RealEstateDataGenerator {
+    // What the data set being generated draws from; reset starts each one.
+    public static nextDouble: () => number = Math.random;
+    public static today: Date = new Date();
+
+    public static reset(): void {
+        this.nextDouble = Math.random;
+        this.today = new Date();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data, on the same date.
+        const source = TestRandomness.instance.testRandomnessSource;
+        if (source != null) {
+            const generator = source.getGenerator("RealEstateData");
+            this.nextDouble = () => generator.nextDouble();
+            this.today = new Date(2025, 0, 1);
+        }
+        //end testing
+    }
+
     static readonly genders = ["male", "female"];
     static readonly maleNames = ["Kyle", "Oscar", "Ralph", "Mike", "Bill", "Frank", "Howard", "Jack", "Larry", "Pete", "Steve", "Vince", "Mark", "Alex", "Max", "Brian", "Chris", "Andrew", "Martin", "Mike", "Steve", "Glenn", "Bruce"];
     static readonly femaleNames = ["Gina", "Irene", "Katie", "Brenda", "Casey", "Fiona", "Holly", "Kate", "Liz", "Pamela", "Nelly", "Marisa", "Monica", "Anna", "Jessica", "Sofia", "Isabella", "Margo", "Jane", "Audrey", "Sally", "Melanie", "Greta", "Aurora", "Sally"];
@@ -87,7 +110,7 @@ class RealEstateDataGenerator {
     static readonly roadSuffixes = ["Road", "Street", "Way"];
     static readonly roadNames = ["Main", "Garden", "Broad", "Oak", "Cedar", "Park", "Pine", "Elm", "Market", "Hill"];
 
-    public static getNumber(min: number, max: number): number { return Math.round(min + Math.random() * (max - min)); }
+    public static getNumber(min: number, max: number): number { return Math.round(min + this.nextDouble() * (max - min)); }
     public static getInteger(min: number, max: number): number { return Math.round(this.getNumber(min, max)); }
 
     public static getPhone(): string {
@@ -124,7 +147,7 @@ class RealEstateDataGenerator {
     }
 
     public static getDate(): Date {
-        const year = new Date().getFullYear();
+        const year = this.today.getFullYear();
         const month = this.getNumber(10, 12);
         const day = this.getNumber(20, 27);
         return new Date(year, month - 1, day);

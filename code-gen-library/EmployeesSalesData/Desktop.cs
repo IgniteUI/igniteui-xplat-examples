@@ -13,6 +13,7 @@ namespace Infragistics.Samples
 
         public EmployeesSalesData(int count, bool useProductivity)
         {
+            EmployeesSalesDataGenerator.Reset();
             for (int i = 0; i < count; i++)
             {
                 var age = Math.Round(EmployeesSalesDataGenerator.GetNumber(20, 40));
@@ -104,9 +105,15 @@ namespace Infragistics.Samples
             {
                 if (_Country != value)
                 {
+                    // A new country takes a city in it. The first one is the item being built, which
+                    // has already picked its city (the one its address names), so it keeps that.
+                    var moved = _Country != null;
                     _Country = value;
                     CountryFlag = EmployeesSalesDataGenerator.GetCountryFlag(value);
-                    City = EmployeesSalesDataGenerator.GetCity(value);
+                    if (moved)
+                    {
+                        City = EmployeesSalesDataGenerator.GetCity(value);
+                    }
                 }
             }
         }
@@ -133,11 +140,31 @@ namespace Infragistics.Samples
         static readonly string[] roadSuffixes = { "Road", "Street", "Way" };
         static readonly string[] roadNames = { "Main", "Garden", "Broad", "Oak", "Cedar", "Park", "Pine", "Elm", "Market", "Hill" };
 
-        public static Random Rand = new Random();
+        // What the data set being generated draws from; Reset starts each one.
+        public static Func<double> NextDouble = new Random().NextDouble;
+        public static DateTime Today = DateTime.Today;
+
+        public static void Reset()
+        {
+            NextDouble = new Random().NextDouble;
+            Today = DateTime.Today;
+            //begin testing
+            // The test hosts install a seeded randomness source, so that every run on every platform
+            // generates the same data, on the same date.
+            var source = TestRandomness.Instance.TestRandomnessSource;
+            if (source != null)
+            {
+                NextDouble = source.GetGenerator("EmployeesSalesData").NextDouble;
+                Today = new DateTime(2025, 1, 1);
+            }
+            //end testing
+            maleCount = 0;
+            femaleCount = 0;
+        }
 
         public static string GetWebsite() { return GetItem(websites); }
         public static string GetEmail() { return GetItem(emails); }
-        public static double GetNumber(double min, double max) { return Math.Round(min + (Rand.NextDouble() * (max - min))); }
+        public static double GetNumber(double min, double max) { return Math.Round(min + (NextDouble() * (max - min))); }
         public static int GetInteger(double min, double max) { return (int)GetNumber(min, max); }
 
         public static string GetPhone()
@@ -181,7 +208,7 @@ namespace Infragistics.Samples
 
         public static DateTime GetBirthday()
         {
-            var year = DateTime.Now.Year - GetInteger(30, 50);
+            var year = Today.Year - GetInteger(30, 50);
             var month = GetNumber(10, 12);
             var day = GetNumber(20, 27);
             return new DateTime(year, (int)month, (int)day);

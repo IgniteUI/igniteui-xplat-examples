@@ -2,6 +2,9 @@
 //end imports
 
 //begin data
+//begin testing
+import { TestRandomness } from 'igniteui-webcomponents-core';
+//end testing
 export class ScatterHighDensityItem {
     public X: number;
     public Y: number;
@@ -9,8 +12,20 @@ export class ScatterHighDensityItem {
 
 export class ScatterHighDensityData extends Array<ScatterHighDensityItem> {
 
+    // What this data set draws from.
+    private nextDouble: () => number = Math.random;
+
     public constructor() {
         super();
+        //begin testing
+        // The test hosts install a seeded randomness source, so that every run on every platform
+        // generates the same data.
+        const source = TestRandomness.instance.testRandomnessSource;
+        if (source != null) {
+            const generator = source.getGenerator("ScatterHighDensityData");
+            this.nextDouble = () => generator.nextDouble();
+        }
+        //end testing
         var amount = 25000;
         this.generate(amount / 2, 0, 0, 75000, 20000);
         this.generate(amount / 4, 0, 0, 100000, 25000);
@@ -24,10 +39,10 @@ export class ScatterHighDensityData extends Array<ScatterHighDensityItem> {
 
         for (let i = 0; i <= count; i++)
         {
-            let rangeX = Math.random() * spreadX;
-            let rangeY = Math.random() * spreadY;
+            let rangeX = this.nextDouble() * spreadX;
+            let rangeY = this.nextDouble() * spreadY;
             const flip = 1;
-            const prop = Math.random();
+            const prop = this.nextDouble();
             if (prop < .25) {
                 rangeX *= flip;
                 rangeY *= flip;
@@ -44,8 +59,8 @@ export class ScatterHighDensityData extends Array<ScatterHighDensityItem> {
                 rangeX *= -flip;
                 rangeY *= -flip;
             }
-            const dispersionX = Math.random() + 0.12;
-            const dispersionY = Math.random() + 0.12;
+            const dispersionX = this.nextDouble() + 0.12;
+            const dispersionY = this.nextDouble() + 0.12;
             var item = new ScatterHighDensityItem();
             item.X = Math.round(centerX + (rangeX * dispersionX));
             item.Y = Math.round(centerY + (rangeY * dispersionY));
