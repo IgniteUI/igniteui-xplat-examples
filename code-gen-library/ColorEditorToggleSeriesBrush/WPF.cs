@@ -12,12 +12,12 @@ public class ColorEditorToggleSeriesBrush
 	public void ColorEditorToggleSeriesBrush(object sender, ToolCommandEventArgs e)
 	{
 		var target = (XamDataChart)((XamToolbar)sender).Target;
-		var color = e.Command.ArgumentsList[0].Value;
 		if (e.Command.CommandId == "ToggleSeriesBrush" && target.Series.Count != 0)
 		{
+			// The color editor's value is the brush that was picked.
+			var brush = (Brush)e.Command.ArgumentsList[0].Value;
 			Series series = target.Series[0];
-			BrushConverter converter = new BrushConverter();
-			series.Brush = (Brush)converter.ConvertFromString(color.ToString());
+			series.Brush = brush;
 		}
 	}
 	//end eventHandler
