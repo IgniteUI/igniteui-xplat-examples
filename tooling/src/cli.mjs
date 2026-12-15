@@ -230,9 +230,97 @@ function safelyEmpty(dir, outputRoot) {
     fs.rmSync(target, { recursive: true, force: true });
 }
 
-function writeProject(project, destination, { sourceOverlay = false } = {}) {
+/**
+ * What `--sources-only` writes, per platform. The React, Web Components and Blazor downstream
+ * repositories generate each sample's project files themselves and keep only the sources in the
+ * sample folder: package.json, tsconfig.json and the bundler config for React and Web Components;
+ * the .csproj, .sln, launch settings, _Imports.razor and wwwroot/index.html for Blazor. A sample
+ * there may also keep its own project file when it needs a different one (a Tailwind or Sass
+ * config, for example), which an export must not overwrite or delete.
+ *
+ * Each entry is a directory (trailing slash), a file, `dir/*.ext` for the files with that
+ * extension in one folder, or `**\/*.ext` for those in any folder, the sample's own included.
+ */
+const SAMPLE_SOURCES = {
+    React: { include: ['src/'] },
+    WebComponents: { include: ['src/', 'index.html'] },
+    Blazor: {
+        include: ['**/*.razor', '**/*.cs', 'wwwroot/*.js', 'wwwroot/*.css'],
+        exclude: ['_Imports.razor', 'bin/', 'obj/'],
+    },
+};
+
+function sampleSourcesOf(platform) {
+    const sources = SAMPLE_SOURCES[platform];
+    if (!sources) {
+        const names = Object.keys(SAMPLE_SOURCES);
+        throw new Error(`--sources-only supports ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, not ${platform}`);
+    }
+    return sources;
+}
+
+function matchesSource(entry, portable) {
+    if (entry.endsWith('/')) return portable.startsWith(entry);
+    const star = entry.lastIndexOf('*');
+    if (star < 0) return portable === entry;
+    const extension = entry.slice(star + 1);
+    if (entry.startsWith('**/')) return portable.endsWith(extension);
+    const folder = entry.slice(0, entry.lastIndexOf('/') + 1);
+    return portable.startsWith(folder) && !portable.slice(folder.length).includes('/')
+        && portable.endsWith(extension);
+}
+
+function isSampleSource(platform, relative) {
+    const portable = relative.replace(/\\/g, '/');
+    const { include, exclude = [] } = sampleSourcesOf(platform);
+    return include.some(entry => matchesSource(entry, portable))
+        && !exclude.some(entry => matchesSource(entry, portable));
+}
+
+/**
+ * A Blazor source the template writes for every sample, empty unless the sample fills it: an
+ * `events.js` with no scripts, or a data class with nothing but using directives. Downstream sample
+ * folders don't keep these, so `--sources-only` skips them.
+ */
+function isEmptyPlaceholder(platform, relative, content) {
+    if (platform !== 'Blazor') return false;
+    const lines = String(content).replace(/^﻿/, '').split(/\r?\n/);
+    if (relative.endsWith('.js')) return lines.every(line => line.trim() === '');
+    if (relative.endsWith('.cs')) return lines.every(line => /^\s*(using\s[^;]*;)?\s*$/.test(line));
+    return false;
+}
+
+function listFiles(dir, base = dir) {
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+        const full = path.join(dir, entry.name);
+        if (!entry.isDirectory()) return [path.relative(base, full)];
+        return entry.name === 'node_modules' ? [] : listFiles(full, base);
+    });
+}
+
+/** Empties a sample's output folder, or with `sourcesOnly` only the sources an export writes. */
+function emptySample(destination, outputRoot, { sourcesOnly = false, platform } = {}) {
+    if (!sourcesOnly) {
+        safelyEmpty(destination, outputRoot);
+        return;
+    }
+    const { include } = sampleSourcesOf(platform);
+    for (const entry of include.filter(entry => entry.endsWith('/') || !entry.includes('*'))) {
+        safelyEmpty(path.join(destination, entry), outputRoot);
+    }
+    if (include.some(entry => !entry.endsWith('/') && entry.includes('*'))) {
+        for (const relative of listFiles(destination)) {
+            if (isSampleSource(platform, relative)) safelyEmpty(path.join(destination, relative), outputRoot);
+        }
+    }
+}
+
+function writeProject(project, destination, { sourceOverlay = false, sourcesOnly = false, platform } = {}) {
     for (const [relative, content] of Object.entries(project.files)) {
         if (sourceOverlay && !isUnoSourceFile(relative)) continue;
+        if (sourcesOnly && !isSampleSource(platform, relative)) continue;
+        if (sourcesOnly && isEmptyPlaceholder(platform, relative, content)) continue;
         const file = path.resolve(destination, relative);
         const boundary = path.resolve(destination) + path.sep;
         if (!file.startsWith(boundary)) throw new Error(`template tried to write outside its sample: ${relative}`);
@@ -284,14 +372,19 @@ function writeLibrary(library, destination) {
     fs.writeFileSync(path.join(destination, library.managerFile ?? 'libraryManager.ts'), library.manager, 'utf8');
 }
 
-function verifyProject(project, sample, platform) {
+function verifyProject(project, sample, platform, { sourcesOnly = false } = {}) {
     if (Object.keys(project.files).length === 0) throw new Error(`${sample} emitted no files for ${platform}`);
+    if (sourcesOnly && !Object.keys(project.files).some(relative => isSampleSource(platform, relative))) {
+        throw new Error(`${sample} emitted no sample sources for ${platform}`);
+    }
 }
 
 function emitFiles(api, platform, files, output, {
-    clean = false, sourceOverlay = false, bootstrapFrom, collectErrors = false,
+    clean = false, sourceOverlay = false, sourcesOnly = false, bootstrapFrom, collectErrors = false,
     testing = false, includeExcluded = false, quiet = false,
 } = {}) {
+    if (sourcesOnly && sourceOverlay) throw new Error('--sources-only and --source-overlay cannot be combined');
+    if (sourcesOnly) sampleSourcesOf(platform);
     let emitted = 0, skipped = 0;
     const destinations = [];
     const failures = [];
@@ -302,7 +395,7 @@ function emitFiles(api, platform, files, output, {
             const parsed = JSON.parse(json);
             if (!exportsTo(parsed, platform)) { skipped++; continue; }
             const destination = outputDirectory(output, file);
-            if (clean) safelyEmpty(destination, output);
+            if (clean) emptySample(destination, output, { sourcesOnly, platform });
             if (sourceOverlay) prepareSourceOverlay(destination, bootstrapFrom);
             const project = api.emitProject(json, platform, { examplesRoot: EXAMPLES_ROOT });
             if (project.missingRefs.length) {
@@ -311,8 +404,8 @@ function emitFiles(api, platform, files, output, {
                 // and are supplied by the downstream host at runtime.
                 console.warn(`[${platform}] ${path.relative(EXAMPLES_ROOT, file)} unresolved refs: ${project.missingRefs.join(', ')}`);
             }
-            verifyProject(project, path.relative(EXAMPLES_ROOT, file), platform);
-            writeProject(project, destination, { sourceOverlay });
+            verifyProject(project, path.relative(EXAMPLES_ROOT, file), platform, { sourcesOnly });
+            writeProject(project, destination, { sourceOverlay, sourcesOnly, platform });
             destinations.push(destination);
             emitted++;
             if (!quiet) {
@@ -334,7 +427,13 @@ function emitFiles(api, platform, files, output, {
 function removeChangedOutputs(opts, output) {
     const impact = exportChangesFrom(opts);
     if (impact !== null && opts.clean) {
-        for (const change of impact) safelyEmpty(path.join(path.resolve(output), change.folder), output);
+        // A removed sample loses its whole folder. With --sources-only a changed sample loses only
+        // its sources, so project files the downstream repository keeps in the folder survive.
+        const sourcesOnly = opts['sources-only'] === true;
+        for (const change of impact) {
+            emptySample(path.join(path.resolve(output), change.folder), output,
+                { sourcesOnly: sourcesOnly && change.kind !== 'removed', platform: opts.platform });
+        }
         return;
     }
     if (!opts['changed-since'] || !opts.clean) return;
@@ -490,6 +589,7 @@ async function main() {
         emitFiles(api, opts.platform, exportSourcesFromImpact(opts) ?? exportSourcesFrom(opts), opts.output, {
             clean: opts.clean === true,
             sourceOverlay: opts['source-overlay'] === true,
+            sourcesOnly: opts['sources-only'] === true,
             bootstrapFrom: opts['bootstrap-from'],
             testing: opts.testing === true,
             quiet: opts.quiet === true,
@@ -685,7 +785,7 @@ async function main() {
         }
         return;
     }
-    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--impact-manifest FILE]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
+    console.log('Usage:\n  xplat-codegen impact --changed-since REF --output FILE [--platform A,B]\n  xplat-codegen export --platform NAME --source PATH --output PATH [--clean] [--sources-only] [--impact-manifest FILE]\n  xplat-codegen check [--platform A,B] [--include-excluded]\n  xplat-codegen sample-build --platform NAME [--impact-manifest FILE | --source PATH] [--output PATH] [--limit N] [--shard-index N --shard-total N] [--include-excluded] [--include-web-grids] [--include-known-issues]\n  xplat-codegen library --platform NAME --output PATH [--only A,B] [--clean]\n  xplat-codegen library-check --platform NAME [--changed-since REF | --only A,B | --all]\n  xplat-codegen snippets --source PATH --output PATH [--platform A,B]');
 }
 
 main().catch(error => fail(error.stack ?? error.message));
