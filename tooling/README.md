@@ -35,12 +35,20 @@ node src/cli.mjs export \
   --clean
 ```
 
-The React and Web Components downstream repositories keep only each sample's sources and generate
-its project files (`package.json`, `tsconfig.json`, bundler config) themselves. `--sources-only`
-writes only those sources, `src/` for React and `src/` plus `index.html` for Web Components, and
-`--clean` then empties only them, so a project file a downstream sample keeps (a Tailwind or Sass
-config, for example) survives. A removed sample still loses its whole folder. Downstream sync passes
-`--sources-only` for both platforms; validation and sample builds keep emitting the full template.
+The React, Web Components and Blazor downstream repositories keep only each sample's sources and
+generate its project files themselves: `package.json`, `tsconfig.json` and the bundler config for
+React and Web Components, and the `.csproj`, `.sln`, `Properties/launchSettings.json`,
+`_Imports.razor` and `wwwroot/index.html` for Blazor. `--sources-only` writes only the sources:
+- React: `src/`
+- Web Components: `src/` and `index.html`
+- Blazor: the `.razor` files except `_Imports.razor`, the `.cs` files, and `wwwroot/*.js` and
+  `wwwroot/*.css`. It skips the template's empty placeholders, an `events.js` with no scripts and a
+  data class with only its using directives, which downstream sample folders don't keep.
+
+`--clean` then empties only those sources, so a project file a downstream sample keeps (a Tailwind
+or Sass config, for example) survives. A removed sample still loses its whole folder. Downstream
+sync passes `--sources-only` for all three platforms; validation and sample builds keep emitting the
+full template.
 
 Validate emission for every platform (Angular, React, Web Components, Blazor, WPF, WinUI,
 and Uno):
@@ -144,7 +152,7 @@ builds passed`, and `Emitted libraries passed`) are the checks intended for repo
 `.github/workflows/sync-downstream-prs.yml` creates or refreshes ten downstream PRs:
 four web repositories, each targeting both `vnext` (staging) and `master` (production), plus
 `Infragistics/winui-samples` and `Infragistics/uno-samples`, whose current downstream base is `main`.
-The React and Web Components PRs change only sample sources (see `--sources-only` above).
+The React, Web Components and Blazor PRs change only sample sources (see `--sources-only` above).
 For an upstream branch named `feature/foo`, the downstream branches are:
 
 - `feature/foo--vnext`

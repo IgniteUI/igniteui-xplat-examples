@@ -231,29 +231,72 @@ function safelyEmpty(dir, outputRoot) {
 }
 
 /**
- * What `--sources-only` writes, per platform. The React and Web Components downstream repositories
- * generate each sample's project files (package.json, tsconfig.json, bundler config) themselves and
- * keep only the sources in the sample folder; a sample there may also keep its own project file
- * when it needs a different one (a Tailwind or Sass config, for example), which an export must not
- * overwrite or delete. Each entry is a top-level file or a directory (trailing slash).
+ * What `--sources-only` writes, per platform. The React, Web Components and Blazor downstream
+ * repositories generate each sample's project files themselves and keep only the sources in the
+ * sample folder: package.json, tsconfig.json and the bundler config for React and Web Components;
+ * the .csproj, .sln, launch settings, _Imports.razor and wwwroot/index.html for Blazor. A sample
+ * there may also keep its own project file when it needs a different one (a Tailwind or Sass
+ * config, for example), which an export must not overwrite or delete.
+ *
+ * Each entry is a directory (trailing slash), a file, `dir/*.ext` for the files with that
+ * extension in one folder, or `**\/*.ext` for those in any folder, the sample's own included.
  */
 const SAMPLE_SOURCES = {
-    React: ['src/'],
-    WebComponents: ['src/', 'index.html'],
+    React: { include: ['src/'] },
+    WebComponents: { include: ['src/', 'index.html'] },
+    Blazor: {
+        include: ['**/*.razor', '**/*.cs', 'wwwroot/*.js', 'wwwroot/*.css'],
+        exclude: ['_Imports.razor', 'bin/', 'obj/'],
+    },
 };
 
 function sampleSourcesOf(platform) {
     const sources = SAMPLE_SOURCES[platform];
     if (!sources) {
-        throw new Error(`--sources-only supports ${Object.keys(SAMPLE_SOURCES).join(' and ')}, not ${platform}`);
+        const names = Object.keys(SAMPLE_SOURCES);
+        throw new Error(`--sources-only supports ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, not ${platform}`);
     }
     return sources;
 }
 
+function matchesSource(entry, portable) {
+    if (entry.endsWith('/')) return portable.startsWith(entry);
+    const star = entry.lastIndexOf('*');
+    if (star < 0) return portable === entry;
+    const extension = entry.slice(star + 1);
+    if (entry.startsWith('**/')) return portable.endsWith(extension);
+    const folder = entry.slice(0, entry.lastIndexOf('/') + 1);
+    return portable.startsWith(folder) && !portable.slice(folder.length).includes('/')
+        && portable.endsWith(extension);
+}
+
 function isSampleSource(platform, relative) {
     const portable = relative.replace(/\\/g, '/');
-    return sampleSourcesOf(platform).some(source =>
-        source.endsWith('/') ? portable.startsWith(source) : portable === source);
+    const { include, exclude = [] } = sampleSourcesOf(platform);
+    return include.some(entry => matchesSource(entry, portable))
+        && !exclude.some(entry => matchesSource(entry, portable));
+}
+
+/**
+ * A Blazor source the template writes for every sample, empty unless the sample fills it: an
+ * `events.js` with no scripts, or a data class with nothing but using directives. Downstream sample
+ * folders don't keep these, so `--sources-only` skips them.
+ */
+function isEmptyPlaceholder(platform, relative, content) {
+    if (platform !== 'Blazor') return false;
+    const lines = String(content).replace(/^﻿/, '').split(/\r?\n/);
+    if (relative.endsWith('.js')) return lines.every(line => line.trim() === '');
+    if (relative.endsWith('.cs')) return lines.every(line => /^\s*(using\s[^;]*;)?\s*$/.test(line));
+    return false;
+}
+
+function listFiles(dir, base = dir) {
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+        const full = path.join(dir, entry.name);
+        if (!entry.isDirectory()) return [path.relative(base, full)];
+        return entry.name === 'node_modules' ? [] : listFiles(full, base);
+    });
 }
 
 /** Empties a sample's output folder, or with `sourcesOnly` only the sources an export writes. */
@@ -262,8 +305,14 @@ function emptySample(destination, outputRoot, { sourcesOnly = false, platform } 
         safelyEmpty(destination, outputRoot);
         return;
     }
-    for (const source of sampleSourcesOf(platform)) {
-        safelyEmpty(path.join(destination, source), outputRoot);
+    const { include } = sampleSourcesOf(platform);
+    for (const entry of include.filter(entry => entry.endsWith('/') || !entry.includes('*'))) {
+        safelyEmpty(path.join(destination, entry), outputRoot);
+    }
+    if (include.some(entry => !entry.endsWith('/') && entry.includes('*'))) {
+        for (const relative of listFiles(destination)) {
+            if (isSampleSource(platform, relative)) safelyEmpty(path.join(destination, relative), outputRoot);
+        }
     }
 }
 
@@ -271,6 +320,7 @@ function writeProject(project, destination, { sourceOverlay = false, sourcesOnly
     for (const [relative, content] of Object.entries(project.files)) {
         if (sourceOverlay && !isUnoSourceFile(relative)) continue;
         if (sourcesOnly && !isSampleSource(platform, relative)) continue;
+        if (sourcesOnly && isEmptyPlaceholder(platform, relative, content)) continue;
         const file = path.resolve(destination, relative);
         const boundary = path.resolve(destination) + path.sep;
         if (!file.startsWith(boundary)) throw new Error(`template tried to write outside its sample: ${relative}`);

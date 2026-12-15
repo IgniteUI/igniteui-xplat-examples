@@ -208,6 +208,34 @@ test('--sources-only writes index.html and src for Web Components', () => {
     }
 });
 
+test('--sources-only writes and cleans only the Blazor sample sources', () => {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-sources-only-blazor-test-'));
+    const sample = path.join(output, 'gauges/linear-gauge/needle');
+    try {
+        fs.mkdirSync(path.join(sample, 'wwwroot'), { recursive: true });
+        fs.mkdirSync(path.join(sample, 'Services'), { recursive: true });
+        fs.writeFileSync(path.join(sample, 'Stale.cs'), 'old');
+        fs.writeFileSync(path.join(sample, 'Services/StaleData.cs'), 'old');
+        fs.writeFileSync(path.join(sample, 'wwwroot/stale.js'), 'old');
+        fs.writeFileSync(path.join(sample, 'package.json'), 'downstream override');
+        fs.writeFileSync(path.join(sample, 'tailwind.config.cjs'), 'downstream override');
+        execFileSync(process.execPath, [
+            CLI, 'export', '--platform=Blazor',
+            '--source=../samples/gauges/linear-gauge/needle.json',
+            `--output=${output}`, '--clean', '--sources-only',
+        ], { cwd: ROOT, stdio: 'pipe' });
+        const files = fs.readdirSync(sample, { recursive: true })
+            .map(file => file.replace(/\\/g, '/'))
+            .filter(file => fs.statSync(path.join(sample, file)).isFile())
+            .sort();
+        assert.deepEqual(files, ['App.razor', 'Program.cs', 'package.json', 'tailwind.config.cjs', 'wwwroot/index.css']);
+        assert.match(fs.readFileSync(path.join(sample, 'App.razor'), 'utf8'), /IgbLinearGauge/);
+        assert.equal(fs.readFileSync(path.join(sample, 'package.json'), 'utf8'), 'downstream override');
+    } finally {
+        fs.rmSync(output, { recursive: true, force: true });
+    }
+});
+
 test('--sources-only with an impact manifest keeps overrides of changed samples only', () => {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-sources-only-impact-test-'));
     const output = path.join(workspace, 'samples');
@@ -252,7 +280,7 @@ test('--sources-only rejects platforms without a sources-only layout', () => {
             CLI, 'export', '--platform=Angular',
             '--source=../samples/gauges/linear-gauge/needle.json',
             `--output=${output}`, '--sources-only',
-        ], { cwd: ROOT, stdio: 'pipe' }), /--sources-only supports React and WebComponents, not Angular/);
+        ], { cwd: ROOT, stdio: 'pipe' }), /--sources-only supports React, WebComponents and Blazor, not Angular/);
     } finally {
         fs.rmSync(output, { recursive: true, force: true });
     }
