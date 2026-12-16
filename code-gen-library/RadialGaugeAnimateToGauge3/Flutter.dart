@@ -4,14 +4,14 @@ import 'package:flutter/widgets.dart' as flutterWidgets;
 import 'package:igniteui_flutter_core/src/IgfBrush.dart' show IgfSolidColorBrush;
 import 'package:igniteui_flutter_core/src/SweepDirection.dart' show SweepDirection;
 import 'package:igniteui_flutter_gauges/src/igf-radial-gauge.dart' show IgfRadialGaugeState;
-import 'package:igniteui_flutter_gauges/src/igf-radial-gauge-range.dart' show IgfRadialGaugeRangeState;
 import 'package:igniteui_flutter_gauges/src/RadialGaugeBackingShape.dart' show RadialGaugeBackingShape;
 import 'package:igniteui_flutter_gauges/src/RadialGaugeNeedleShape.dart' show RadialGaugeNeedleShape;
 import 'package:igniteui_flutter_gauges/src/RadialGaugePivotShape.dart' show RadialGaugePivotShape;
 import 'package:igniteui_flutter_gauges/src/RadialGaugeScaleOversweepShape.dart' show RadialGaugeScaleOversweepShape;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-button-click-event-args.dart' show IgfPropertyEditorPropertyDescriptionButtonClickEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class RadialGaugeAnimateToGauge3
 {
@@ -65,18 +65,6 @@ class RadialGaugeAnimateToGauge3
         gauge.minorTickCount = 6;
 
         gauge.ranges!.clear();
-    }
-    IgfRadialGaugeRangeState _range(double startValue, double endValue, ui.Color color, double inner, double outer) {
-        var range = IgfRadialGaugeRangeState();
-        range.startValue = startValue;
-        range.endValue = endValue;
-        range.brush = IgfSolidColorBrush(color);
-        range.outline = IgfSolidColorBrush(color);
-        range.innerStartExtent = inner;
-        range.innerEndExtent = inner;
-        range.outerStartExtent = outer;
-        range.outerEndExtent = outer;
-        return range;
     }
 //end eventHandler
 }

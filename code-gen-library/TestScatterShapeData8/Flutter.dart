@@ -1,10 +1,28 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/Point.dart' show Point;
 
 // A list of rings, each a list of points -- no item type and no member paths,
 // so nothing here answers to reflection the way the other data items do.
-class TestScatterShapeData8 extends ArrayList<ArrayList<Point?>?> {
+class TestScatterShapeData8 extends ListBase<ArrayList<Point?>?> {
+    final List<ArrayList<Point?>?> _items = <ArrayList<Point?>?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    ArrayList<Point?>? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, ArrayList<Point?>? value) => _items[index] = value;
+
+    @override
+    void add(ArrayList<Point?>? element) => _items.add(element);
+
     TestScatterShapeData8() {
         _ring(10, 10, 10, 40, 40, 40, 40, 10);
         _ring(60, 10, 60, 40, 90, 40, 90, 10);

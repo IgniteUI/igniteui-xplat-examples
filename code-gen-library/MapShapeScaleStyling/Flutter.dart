@@ -3,9 +3,13 @@ import 'package:igniteui_flutter_charts/src/igf-assigning-shape-style-event-args
 import 'package:igniteui_flutter_core/src/igf-shape-data-source.dart' show IgfShapeDataSourceState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-shape-series.dart' show IgfGeographicShapeSeriesState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import './ShapeStylingUtility.dart' show ShapeScaleStyling;
 //end imports
+
+// Declared by the ShapeStylingUtility supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './ShapeStylingUtility.dart' show ShapeScaleStyling;
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapShapeScaleStyling
 {

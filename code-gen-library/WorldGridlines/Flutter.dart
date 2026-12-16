@@ -1,11 +1,28 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart';
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/List\$1.dart';
 import 'package:igniteui_flutter_core/src/Point.dart';
-import 'package:igniteui_flutter_library/WorldFlights.dart';
+import './WorldFlights.dart';
 
 /// Meridians and parallels every thirty degrees, matching the other platforms.
-class WorldGridlines extends ArrayList<WorldFlightPath?> {
+class WorldGridlines extends ListBase<WorldFlightPath?> {
+  final List<WorldFlightPath?> _items = <WorldFlightPath?>[];
+
+  @override
+  int get length => _items.length;
+
+  @override
+  set length(int value) => _items.length = value;
+
+  @override
+  WorldFlightPath? operator [](int index) => _items[index];
+
+  @override
+  void operator []=(int index, WorldFlightPath? value) => _items[index] = value;
+
+  @override
+  void add(WorldFlightPath? element) => _items.add(element);
+
   WorldGridlines() {
     for (var lon = -180.0; lon <= 180; lon += 30) {
       _add(lon, -90, lon, 90, lon, lon > 0 ? 'E' : 'W');

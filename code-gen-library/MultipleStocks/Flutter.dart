@@ -1,15 +1,16 @@
 //begin async data
+import 'dart:collection' show ListBase;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import "package:igniteui_flutter_core/src/ObservableCollection\$1.dart" show ObservableCollection$1;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, String_$type, TypeInfo;
 import 'package:igniteui_flutter_core/src/type.dart' show TypeInfo, markType;
 
 // The keys stay as the C# and TypeScript spell them for the member paths the
-// descriptions ask for. The JSON this fetches spells its own keys in lower
+// descriptions ask for, and are answered camel cased too, as the Flutter sample
+// asks for them (a member path is camel cased on Flutter, as on the web). The JSON this fetches spells its own keys in lower
 // case, and those are read separately below.
 class MultipleStocksItem implements IReflectableData {
     // ObservableCollection needs the element's TypeInfo, so this one is marked.
@@ -36,16 +37,22 @@ class MultipleStocksItem implements IReflectableData {
     Object? getValue(String? propertyName) {
         switch (propertyName) {
             case "Date":
+            case "date":
                 return this.date;
             case "Open":
+            case "open":
                 return this.open;
             case "High":
+            case "high":
                 return this.high;
             case "Low":
+            case "low":
                 return this.low;
             case "Close":
+            case "close":
                 return this.close;
             case "Volume":
+            case "volume":
                 return this.volume;
         }
         return null;
@@ -54,21 +61,27 @@ class MultipleStocksItem implements IReflectableData {
     void setValue(String? propertyName, Object? value) {
         switch (propertyName) {
             case "Date":
+            case "date":
                 this.date = value as DateTime?;
                 break;
             case "Open":
+            case "open":
                 this.open = (value as num).toDouble();
                 break;
             case "High":
+            case "high":
                 this.high = (value as num).toDouble();
                 break;
             case "Low":
+            case "low":
                 this.low = (value as num).toDouble();
                 break;
             case "Close":
+            case "close":
                 this.close = (value as num).toDouble();
                 break;
             case "Volume":
+            case "volume":
                 this.volume = (value as num).toDouble();
                 break;
         }
@@ -103,7 +116,24 @@ class TitledStockData extends ObservableCollection$1<MultipleStocksItem?> implem
     }
 }
 
-class MultipleStocks extends ArrayList<TitledStockData?> {
+class MultipleStocks extends ListBase<TitledStockData?> {
+    final List<TitledStockData?> _items = <TitledStockData?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    TitledStockData? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, TitledStockData? value) => _items[index] = value;
+
+    @override
+    void add(TitledStockData? element) => _items.add(element);
+
     static Future<MultipleStocks> fetch() async {
         var google = await MultipleStocks.getGoogleStock();
         var amazon = await MultipleStocks.getAmazonStock();

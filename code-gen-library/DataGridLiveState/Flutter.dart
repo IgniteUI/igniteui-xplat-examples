@@ -1,23 +1,25 @@
 //begin imports
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart';
 import 'package:igniteui_flutter_core/src/ListSortDirection.dart';
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
 import 'package:igniteui_flutter_grid/src/ColumnSortDescription.dart' show ColumnSortDescription;
 import 'package:igniteui_flutter_grid/src/igf-column-sort-description.dart' show IgfColumnSortDescriptionState;
 import 'package:igniteui_flutter_grid/src/igf-column-group-description.dart';
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description.dart';
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import 'package:igniteui_flutter_library/PortfolioData.dart';
-import 'package:igniteui_flutter_library/DataGridSampleCells.dart';
+import './PortfolioData.dart';
 //end imports
 
+// Declared by the DataGridSampleCells supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './DataGridSampleCells.dart';
+
 //begin supportingTypes
+// The live settings of a grid, which the sample's handlers hand it: a supporting type looks
+// nothing up itself.
 abstract class DataGridLiveState {
   static final _states = Expando<DataGridLiveSettings>('live grid sample');
-  static DataGridLiveSettings get current {
-    final grid = CodeGenHelper.getDescription<IgfDataGridState>('content')!;
+  static DataGridLiveSettings of(IgfDataGridState grid) {
     return _states[grid] ??= DataGridLiveSettings(grid);
   }
 }
@@ -52,24 +54,29 @@ class DataGridLiveSettings {
     grid.invalidateVisibleRows();
   }
 
-  void _label(String name, String label) {
-    CodeGenHelper.findByName<IgfPropertyEditorPropertyDescriptionState>(name)
-        ?.primitiveValue = label;
+  // The buttons that start and stop the updates, which name what a press will do.
+  IgfPropertyEditorPropertyDescriptionState? _liveAllEditor;
+  IgfPropertyEditorPropertyDescriptionState? _liveSomeEditor;
+
+  void _label(IgfPropertyEditorPropertyDescriptionState? editor, String label) {
+    editor?.primitiveValue = label;
   }
 
-  void toggle(bool all) {
+  void toggle(bool all, IgfPropertyEditorPropertyDescriptionState? liveAllEditor,
+      IgfPropertyEditorPropertyDescriptionState? liveSomeEditor) {
+    _liveAllEditor = liveAllEditor;
+    _liveSomeEditor = liveSomeEditor;
     if (running && updatingAll != all) return;
     if (running) {
       stop();
     } else {
       updatingAll = all;
       running = true;
-      _label(all ? 'LiveAllPricesEditor' : 'LiveSomePricesEditor',
+      _label(all ? _liveAllEditor : _liveSomeEditor,
           all ? 'Stop All Prices' : 'Stop Prices');
       var wasMounted = grid.mounted;
       _timer = Timer.periodic(Duration(milliseconds: frequency), (_) {
-        if ((wasMounted && !grid.mounted) ||
-            !identical(CodeGenHelper.getDescription<IgfDataGridState>('content'), grid)) {
+        if (wasMounted && !grid.mounted) {
           stop(updateLabels: false);
           return;
         }
@@ -84,17 +91,15 @@ class DataGridLiveSettings {
     _timer = null;
     running = false;
     if (updateLabels) {
-      _label('LiveAllPricesEditor', 'Live All Prices');
-      _label('LiveSomePricesEditor', 'Live Prices');
+      _label(_liveAllEditor, 'Live All Prices');
+      _label(_liveSomeEditor, 'Live Prices');
     }
   }
 
   void _tick() {
     final source = grid.dataSource;
     final List<Object?> rows;
-    if (source is ArrayList) {
-      rows = source.asArray().cast<Object?>();
-    } else if (source is List) {
+    if (source is List) {
       rows = source.cast<Object?>();
     } else {
       throw StateError('Unsupported live grid data source: ${source.runtimeType}');

@@ -1,8 +1,9 @@
 //begin imports
 import 'package:igniteui_flutter_core/src/SvgIconRegistry.dart' show SvgIconRegistry;
 import 'package:igniteui_flutter_layouts/src/igf-toolbar.dart' show IgfToolbarState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //begin eventHandler
 //Flutter: Action
 void toolbarCustomIconOnViewInit() {

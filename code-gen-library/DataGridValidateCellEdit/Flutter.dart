@@ -1,8 +1,9 @@
 //begin imports
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart' show IgfDataGridState;
 import 'package:igniteui_flutter_grid/src/igf-grid-cell-value-changing-event-args.dart' show IgfGridCellValueChangingEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class DataGridValidateCellEdit {
     //begin eventHandler

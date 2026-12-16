@@ -4,8 +4,9 @@ import 'package:igniteui_flutter_layouts/src/igf-property-editor-panel.dart' sho
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description.dart' show IgfPropertyEditorPropertyDescriptionState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart' show IgfPropertyEditorPropertyDescriptionChangedEventArgsState;
 import 'package:igniteui_flutter_layouts/src/PropertyEditorValueType.dart' show PropertyEditorValueType;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //begin eventHandler
 void propertyEditorInitAggregationsOnViewInit() {
     var editor = CodeGenHelper.getDescription<IgfPropertyEditorPanelState>("editor")!;

@@ -1,9 +1,13 @@
 //begin imports
 import 'dart:ui' as ui;
 import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import './MapDensityCsvData.dart' show MapDensityCsvData;
 //end imports
+
+// Declared by the MapDensityCsvData supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './MapDensityCsvData.dart' show MapDensityCsvData;
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapBindingDataCsvOnViewInit {
     //begin eventHandler

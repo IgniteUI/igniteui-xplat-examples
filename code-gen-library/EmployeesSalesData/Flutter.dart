@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/MathUtilCore.dart' show MathUtilCore;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Base, Date_$type, Double_$type, Int_$type, String_$type, TypeInfo;
@@ -59,7 +59,7 @@ class EmployeesSalesDataItem implements IReflectableData {
     String? income = null;
     int index = 0;
     DateTime? birthday = null;
-    ArrayList<ProductivityItem?>? productivity = null;
+    List<ProductivityItem?>? productivity = null;
     String? countryFlag = null;
 
     // Setting the country also settles the flag and the city, as it does in the
@@ -201,7 +201,7 @@ class EmployeesSalesDataItem implements IReflectableData {
                 this.birthday = value as DateTime?;
                 break;
             case "Productivity":
-                this.productivity = value as ArrayList<ProductivityItem?>?;
+                this.productivity = value as List<ProductivityItem?>?;
                 break;
             case "Country":
                 this.country = value as String?;
@@ -346,7 +346,24 @@ class EmployeesSalesDataGenerator {
     }
 }
 
-class EmployeesSalesData extends ArrayList<EmployeesSalesDataItem?> {
+class EmployeesSalesData extends ListBase<EmployeesSalesDataItem?> {
+    final List<EmployeesSalesDataItem?> _items = <EmployeesSalesDataItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    EmployeesSalesDataItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, EmployeesSalesDataItem? value) => _items[index] = value;
+
+    @override
+    void add(EmployeesSalesDataItem? element) => _items.add(element);
+
     EmployeesSalesData([int count = 100, bool useProductivity = false]) {
         for (var i = 0; i < count; i++) {
             var age = EmployeesSalesDataGenerator.getNumber(20, 40).roundToDouble();
@@ -385,8 +402,8 @@ class EmployeesSalesData extends ArrayList<EmployeesSalesDataItem?> {
         }
     }
 
-    static ArrayList<ProductivityItem?> getProductivity(int weekCount) {
-        var productivity = ArrayList<ProductivityItem?>();
+    static List<ProductivityItem?> getProductivity(int weekCount) {
+        var productivity = <ProductivityItem?>[];
         for (var w = 1; w <= weekCount; w++) {
             var value = EmployeesSalesDataGenerator.getNumber(-50, 50);
             productivity.add((ProductivityItem()

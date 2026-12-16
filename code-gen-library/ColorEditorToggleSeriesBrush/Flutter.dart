@@ -2,8 +2,9 @@
 import 'package:igniteui_flutter_layouts/src/igf-tool-command-event-args.dart' show IgfToolCommandEventArgsState;
 import 'package:igniteui_flutter_charts/src/igf-data-chart.dart' show IgfDataChartState;
 import 'package:igniteui_flutter_core/src/IgfBrush.dart' show IgfBrush;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class ColorEditorToggleSeriesBrush
 {

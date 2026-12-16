@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart'
     show TypeInfo, Double_$type, String_$type, Date_$type, Base;
@@ -76,7 +76,7 @@ class ProductWithHistory implements IReflectableData {
     String? countryName = null;
     double margin = 0;
     double orderCount = 0;
-    ArrayList<ProductWeeklySale?>? orderHistory = null;
+    List<ProductWeeklySale?>? orderHistory = null;
     double orderShipped = 0;
     double orderValue = 0;
     DateTime? orderDate = null;
@@ -84,7 +84,7 @@ class ProductWithHistory implements IReflectableData {
     String? productName = null;
     double productPrice = 0;
     double profit = 0;
-    ArrayList<ProductWeeklyBalance?>? returnRate = null;
+    List<ProductWeeklyBalance?>? returnRate = null;
     String? status = null;
 
     Map<String, TypeInfo?> get propertyTypes => {
@@ -146,7 +146,7 @@ class ProductWithHistory implements IReflectableData {
                 this.orderCount = (value as num).toDouble();
                 break;
             case "OrderHistory":
-                this.orderHistory = value as ArrayList<ProductWeeklySale?>?;
+                this.orderHistory = value as List<ProductWeeklySale?>?;
                 break;
             case "OrderShipped":
                 this.orderShipped = (value as num).toDouble();
@@ -170,7 +170,7 @@ class ProductWithHistory implements IReflectableData {
                 this.profit = (value as num).toDouble();
                 break;
             case "ReturnRate":
-                this.returnRate = value as ArrayList<ProductWeeklyBalance?>?;
+                this.returnRate = value as List<ProductWeeklyBalance?>?;
                 break;
             case "Status":
                 this.status = value as String?;
@@ -200,8 +200,8 @@ class ProductsWithHistoryGenerator {
 
     static List<String> statuses = <String>["Packing", "Shipped", "Delivered"];
 
-    static ArrayList<ProductWeeklySale?> getOrderHistory(int weekCount) {
-        var sales = ArrayList<ProductWeeklySale?>();
+    static List<ProductWeeklySale?> getOrderHistory(int weekCount) {
+        var sales = <ProductWeeklySale?>[];
         for (var w = 0; w < weekCount; w++) {
             sales.add((ProductWeeklySale()
                 ..sold = getNumber(0, 100)
@@ -211,8 +211,8 @@ class ProductsWithHistoryGenerator {
         return sales;
     }
 
-    static ArrayList<ProductWeeklyBalance?> getReturnRate(int weekCount) {
-        var rates = ArrayList<ProductWeeklyBalance?>();
+    static List<ProductWeeklyBalance?> getReturnRate(int weekCount) {
+        var rates = <ProductWeeklyBalance?>[];
         for (var w = 0; w < weekCount; w++) {
             rates.add((ProductWeeklyBalance()
                 ..balance = getNumber(-100, 100)
@@ -240,7 +240,24 @@ class ProductsWithHistoryGenerator {
     }
 }
 
-class ProductsWithHistory extends ArrayList<ProductWithHistory?> {
+class ProductsWithHistory extends ListBase<ProductWithHistory?> {
+    final List<ProductWithHistory?> _items = <ProductWithHistory?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    ProductWithHistory? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, ProductWithHistory? value) => _items[index] = value;
+
+    @override
+    void add(ProductWithHistory? element) => _items.add(element);
+
     ProductsWithHistory([int count = 20]) {
         for (var i = 0; i < count; i++) {
             var price = ProductsWithHistoryGenerator.getNumber(10000, 90000) / 100.0;

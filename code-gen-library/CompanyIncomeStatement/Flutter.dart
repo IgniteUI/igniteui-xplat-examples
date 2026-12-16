@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart'
     show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart'
@@ -128,7 +128,24 @@ class _ReportedIncome {
   const _ReportedIncome(this.date, this.revenue, this.expenses);
 }
 
-class CompanyIncomeStatement extends ArrayList<CompanyIncomeStatementItem?> {
+class CompanyIncomeStatement extends ListBase<CompanyIncomeStatementItem?> {
+  final List<CompanyIncomeStatementItem?> _items = <CompanyIncomeStatementItem?>[];
+
+  @override
+  int get length => _items.length;
+
+  @override
+  set length(int value) => _items.length = value;
+
+  @override
+  CompanyIncomeStatementItem? operator [](int index) => _items[index];
+
+  @override
+  void operator []=(int index, CompanyIncomeStatementItem? value) => _items[index] = value;
+
+  @override
+  void add(CompanyIncomeStatementItem? element) => _items.add(element);
+
   CompanyIncomeStatement() {
     // Quarterly revenue and expenses are reported in thousands.
     const reported = <_ReportedIncome>[

@@ -5,9 +5,9 @@ import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart'
     show IgfGeographicMapState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-shape-series.dart'
     show IgfGeographicShapeSeriesState;
-import 'package:igniteui_flutter_library/libraryManager.dart'
-    show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 //begin eventHandler
 //Flutter: Action

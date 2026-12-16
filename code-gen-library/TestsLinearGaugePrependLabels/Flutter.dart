@@ -4,8 +4,9 @@ import 'package:igniteui_flutter_core/src/JsonDictionaryParser.dart' show JsonDi
 import 'package:igniteui_flutter_core/src/JsonDictionaryValue.dart' show JsonDictionaryValue;
 import 'package:igniteui_flutter_core/src/JsonDictionaryObject.dart' show JsonDictionaryObject;
 import 'package:igniteui_flutter_core/src/number.dart' show NumberUtil;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class TestsLinearGaugePrependLabels
 {

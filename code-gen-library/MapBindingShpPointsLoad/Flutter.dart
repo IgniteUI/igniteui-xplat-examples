@@ -3,9 +3,14 @@ import 'package:igniteui_flutter_core/src/igf-shape-data-source.dart' show IgfSh
 //begin testing
 import 'package:igniteui_flutter_core/src/GlobalQueuedWorkState.dart' show GlobalQueuedWorkState;
 //end testing
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import './MapMultipleShapesReaders.dart' show MapMultipleShapesReaders;
+import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
 //end imports
+
+// Declared by the MapMultipleShapesReaders supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './MapMultipleShapesReaders.dart' show MapMultipleShapesReaders;
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapBindingShpPointsLoad
 {
@@ -16,6 +21,7 @@ class MapBindingShpPointsLoad
     void mapBindingShpPointsLoad() {
         var root = "https://static.infragistics.com/xplatform/shapes/";
         var readers = CodeGenHelper.getSharedSupporting<MapMultipleShapesReaders>("MapMultipleShapesReaders")!;
+        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
 
         var sds = IgfShapeDataSourceState();
         //begin testing
@@ -25,10 +31,10 @@ class MapBindingShpPointsLoad
         //end testing
         sds.importCompleted = (IgfShapeDataSourceState s) {
             //begin testing
-            try { readers.readPoints(s); }
+            try { readers.readPoints(s, map); }
             //end testing
             //begin notTesting
-            readers.readPoints(s);
+            readers.readPoints(s, map);
             //end notTesting
             //begin testing
             finally { work.notifyWorkCompleted(channel); }

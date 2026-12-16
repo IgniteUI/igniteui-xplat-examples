@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart'
     show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart'
@@ -59,7 +59,24 @@ class ScatterMagneticFieldItem implements IReflectableData {
   }
 }
 
-class ScatterMagneticFieldData extends ArrayList<ScatterMagneticFieldItem?> {
+class ScatterMagneticFieldData extends ListBase<ScatterMagneticFieldItem?> {
+  final List<ScatterMagneticFieldItem?> _items = <ScatterMagneticFieldItem?>[];
+
+  @override
+  int get length => _items.length;
+
+  @override
+  set length(int value) => _items.length = value;
+
+  @override
+  ScatterMagneticFieldItem? operator [](int index) => _items[index];
+
+  @override
+  void operator []=(int index, ScatterMagneticFieldItem? value) => _items[index] = value;
+
+  @override
+  void add(ScatterMagneticFieldItem? element) => _items.add(element);
+
   ScatterMagneticFieldData() {
     // Eleven by eleven readings over the same longitude/latitude grid as
     // the other platforms. Values form a banded field for the color scale.
@@ -69,7 +86,7 @@ class ScatterMagneticFieldData extends ArrayList<ScatterMagneticFieldItem?> {
           ..x = x
           ..y = y
           ..z = math.cos(x) + math.cos(y)
-          ..index = count.toDouble());
+          ..index = length.toDouble());
       }
     }
   }

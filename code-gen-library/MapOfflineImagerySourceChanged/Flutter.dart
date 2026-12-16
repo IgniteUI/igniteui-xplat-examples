@@ -4,8 +4,9 @@ import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeogr
 import 'package:igniteui_flutter_maps/src/igf-geographic-map-imagery.dart' show IgfGeographicMapImageryState;
 import 'package:igniteui_flutter_maps/src/igf-open-street-map-imagery.dart' show IgfOpenStreetMapImageryState;
 import 'package:igniteui_flutter_maps/src/igf-arc-gis-online-map-imagery.dart' show IgfArcGISOnlineMapImageryState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapOfflineImagerySourceChanged {
   //begin eventHandler

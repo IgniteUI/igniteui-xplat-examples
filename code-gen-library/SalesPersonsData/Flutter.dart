@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, Int_$type, String_$type, TypeInfo;
 
@@ -411,7 +411,24 @@ class SalesPerson implements IReflectableData {
     }
 }
 
-class SalesPersonsData extends ArrayList<SalesPerson?> {
+class SalesPersonsData extends ListBase<SalesPerson?> {
+    final List<SalesPerson?> _items = <SalesPerson?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    SalesPerson? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, SalesPerson? value) => _items[index] = value;
+
+    @override
+    void add(SalesPerson? element) => _items.add(element);
+
     SalesPersonsData([int count = 8000]) {
         var firstNames = <String>["Kyle","Gina","Irene","Katie","Michael","Oscar","Ralph","Torrey","William","Bill","Daniel","Frank","Brenda","Danielle","Fiona","Howard","Jack","Larry","Holly","Jennifer","Liz","Pete","Steve","Vince","Zeke"];
         var lastNames = <String>["Adams","Crowley","Ellis","Gable","Irvine","Keefe","Mendoza","Owens","Rooney","Waddell","Thomas","Betts","Doran","Fitzgerald","Holmes","Jefferson","Landry","Newberry","Perez","Spencer","Vargas","Grimes","Edwards","Stark","Cruise","Fitz","Chief","Blanc","Perry","Stone","Williams","Lane","Jobs"];

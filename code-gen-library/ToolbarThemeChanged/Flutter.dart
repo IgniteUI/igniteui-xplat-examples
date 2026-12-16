@@ -3,8 +3,9 @@ import 'package:igniteui_flutter_layouts/src/igf-tool-command-event-args.dart' s
 import 'package:igniteui_flutter_charts/src/igf-data-chart.dart' show IgfDataChartState;
 import 'package:igniteui_flutter_charts/src/igf-series.dart' show IgfSeriesState;
 import 'package:igniteui_flutter_charts/src/igf-data-tool-tip-layer.dart' show IgfDataToolTipLayerState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class ToolbarThemeChanged
 {

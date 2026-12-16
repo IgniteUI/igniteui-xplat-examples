@@ -1,8 +1,12 @@
 //begin imports
 import 'package:igniteui_flutter_charts/src/igf-category-chart.dart' show IgfCategoryChartState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import 'package:igniteui_flutter_library/CategoryChartVolumeData.dart' show CategoryChartVolumeData;
 //end imports
+
+// Declared by the CategoryChartVolumeData supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './CategoryChartVolumeData.dart' show CategoryChartVolumeData;
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class CategoryChartHighVolumeOnViewInit {
     //begin eventHandler

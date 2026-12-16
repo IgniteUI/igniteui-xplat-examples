@@ -1,4 +1,5 @@
 //begin async data
+import 'dart:collection' show ListBase;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -17,6 +18,8 @@ import 'package:igniteui_flutter_core/src/type.dart' show Base, TypeInfo;
 //
 // The keys stay as the C# and TypeScript spell them: a data item defined in code keeps its own
 // casing across platforms, and these are the names the member paths in the descriptions ask for.
+// Each is answered camel cased too, as the Flutter sample asks for it (a member path is camel
+// cased on Flutter, as on the web) and as a data item the sample writes out answers it.
 class AirplaneShapeItem implements IReflectableData {
     ArrayList<ArrayList<Point?>?>? points = null;
 
@@ -29,6 +32,7 @@ class AirplaneShapeItem implements IReflectableData {
     Object? getValue(String? propertyName) {
         switch (propertyName) {
             case "Points":
+            case "points":
                 return this.points;
         }
         return null;
@@ -37,13 +41,31 @@ class AirplaneShapeItem implements IReflectableData {
     void setValue(String? propertyName, Object? value) {
         switch (propertyName) {
             case "Points":
+            case "points":
                 this.points = value as ArrayList<ArrayList<Point?>?>?;
                 break;
         }
     }
 }
 
-class AirplaneShape extends ArrayList<AirplaneShapeItem?> {
+class AirplaneShape extends ListBase<AirplaneShapeItem?> {
+    final List<AirplaneShapeItem?> _items = <AirplaneShapeItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    AirplaneShapeItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, AirplaneShapeItem? value) => _items[index] = value;
+
+    @override
+    void add(AirplaneShapeItem? element) => _items.add(element);
+
     // HttpClient out of dart:io rather than a package: the emitted library
     // depends on the product packages and intl, and nothing else.
     static Future<AirplaneShape> fetch() async {

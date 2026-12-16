@@ -1,4 +1,5 @@
 //begin async data
+import 'dart:collection' show ListBase;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -16,6 +17,8 @@ import 'package:igniteui_flutter_core/src/type.dart' show Base, String_$type, Ty
 //
 // The keys stay as the C# and TypeScript spell them: a data item defined in code keeps its own
 // casing across platforms, and these are the names the member paths in the descriptions ask for.
+// Each is answered camel cased too, as the Flutter sample asks for it (a member path is camel
+// cased on Flutter, as on the web) and as a data item the sample writes out answers it.
 class AirplaneSeatsItem implements IReflectableData {
     String? seat = null;
     String? price = null;
@@ -40,18 +43,25 @@ class AirplaneSeatsItem implements IReflectableData {
     Object? getValue(String? propertyName) {
         switch (propertyName) {
             case "Seat":
+            case "seat":
                 return this.seat;
             case "Price":
+            case "price":
                 return this.price;
             case "Class":
+            case "class":
                 return this.seatClass;
             case "Status":
+            case "status":
                 return this.status;
             case "Row":
+            case "row":
                 return this.row;
             case "Column":
+            case "column":
                 return this.column;
             case "Points":
+            case "points":
                 return this.points;
         }
         return null;
@@ -60,31 +70,55 @@ class AirplaneSeatsItem implements IReflectableData {
     void setValue(String? propertyName, Object? value) {
         switch (propertyName) {
             case "Seat":
+            case "seat":
                 this.seat = value as String?;
                 break;
             case "Price":
+            case "price":
                 this.price = value as String?;
                 break;
             case "Class":
+            case "class":
                 this.seatClass = value as String?;
                 break;
             case "Status":
+            case "status":
                 this.status = value as String?;
                 break;
             case "Row":
+            case "row":
                 this.row = value as String?;
                 break;
             case "Column":
+            case "column":
                 this.column = value as String?;
                 break;
             case "Points":
+            case "points":
                 this.points = value as ArrayList<ArrayList<Point?>?>?;
                 break;
         }
     }
 }
 
-class AirplaneSeats extends ArrayList<AirplaneSeatsItem?> {
+class AirplaneSeats extends ListBase<AirplaneSeatsItem?> {
+    final List<AirplaneSeatsItem?> _items = <AirplaneSeatsItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    AirplaneSeatsItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, AirplaneSeatsItem? value) => _items[index] = value;
+
+    @override
+    void add(AirplaneSeatsItem? element) => _items.add(element);
+
     // HttpClient out of dart:io rather than a package: the emitted library
     // depends on the product packages and intl, and nothing else.
     static Future<AirplaneSeats> fetch() async {

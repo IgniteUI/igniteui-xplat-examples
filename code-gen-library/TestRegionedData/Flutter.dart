@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show String_$type, TypeInfo;
 
@@ -38,7 +38,24 @@ class TestRegionedLookup {
 }
 //end TestRegionedLookup
 //begin TestRegionedRows
-class TestRegionedData extends ArrayList<TestRegionedDataItem?> {
+class TestRegionedData extends ListBase<TestRegionedDataItem?> {
+    final List<TestRegionedDataItem?> _items = <TestRegionedDataItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    TestRegionedDataItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, TestRegionedDataItem? value) => _items[index] = value;
+
+    @override
+    void add(TestRegionedDataItem? element) => _items.add(element);
+
     TestRegionedData() {
         for (var name in TestRegionedLookup.names()) {
             this.add((TestRegionedDataItem()..name = name));

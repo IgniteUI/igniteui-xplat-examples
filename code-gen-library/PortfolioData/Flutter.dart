@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, Int_$type, String_$type, TypeInfo;
 
@@ -398,7 +398,24 @@ class PortfolioDataRandomizer {
     }
 }
 
-class PortfolioData extends ArrayList<PortfolioDataItem?> {
+class PortfolioData extends ListBase<PortfolioDataItem?> {
+    final List<PortfolioDataItem?> _items = <PortfolioDataItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    PortfolioDataItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, PortfolioDataItem? value) => _items[index] = value;
+
+    @override
+    void add(PortfolioDataItem? element) => _items.add(element);
+
     static List<String> dealType = <String>["Buy", "Sell"];
     static List<String> contracts = <String>["Forwards", "Futures", "Options", "Swap", "CFD"];
     static List<String> settlements = <String>["Credit", "Cash", "Loan"];

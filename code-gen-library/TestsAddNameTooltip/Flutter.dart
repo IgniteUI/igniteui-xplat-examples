@@ -2,8 +2,9 @@
 import 'package:flutter/widgets.dart' as flutterWidgets;
 import 'package:igniteui_flutter_charts/src/igf-data-chart.dart' show IgfDataChartState;
 import 'package:igniteui_flutter_core/src/ChartToolTipAdapter.dart' show ChartToolTipUpdatingEventArgs;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class TestsAddNameTooltip
 {

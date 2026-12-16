@@ -4,8 +4,9 @@ import 'package:igniteui_flutter_core/src/IgfBrush.dart' show IgfSolidColorBrush
 import 'package:igniteui_flutter_gauges/src/igf-bullet-graph.dart' show IgfBulletGraphState;
 import 'package:igniteui_flutter_gauges/src/igf-linear-graph-range.dart' show IgfLinearGraphRangeState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-button-click-event-args.dart' show IgfPropertyEditorPropertyDescriptionButtonClickEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class BulletGraphAnimateToGauge2
 {
@@ -43,12 +44,12 @@ class BulletGraphAnimateToGauge2
         gauge.backingStrokeThickness = 0;
 
         gauge.ranges!.clear();
-        gauge.ranges!.add(_range(100, 150, ui.Color.fromARGB(0xFF, 0x00, 0x78, 0xC8)));
-        gauge.ranges!.add(_range(150, 175, ui.Color.fromARGB(0xFF, 0x21, 0xA7, 0xFF)));
-        gauge.ranges!.add(_range(175, 200, ui.Color.fromARGB(0xFF, 0x4F, 0xB9, 0xFF)));
+        gauge.ranges!.add(_bulletGraphAnimateToGauge2Range(100, 150, ui.Color.fromARGB(0xFF, 0x00, 0x78, 0xC8)));
+        gauge.ranges!.add(_bulletGraphAnimateToGauge2Range(150, 175, ui.Color.fromARGB(0xFF, 0x21, 0xA7, 0xFF)));
+        gauge.ranges!.add(_bulletGraphAnimateToGauge2Range(175, 200, ui.Color.fromARGB(0xFF, 0x4F, 0xB9, 0xFF)));
     }
 
-    IgfLinearGraphRangeState _range(double startValue, double endValue, ui.Color color) {
+    IgfLinearGraphRangeState _bulletGraphAnimateToGauge2Range(double startValue, double endValue, ui.Color color) {
         var range = IgfLinearGraphRangeState();
         range.startValue = startValue;
         range.endValue = endValue;

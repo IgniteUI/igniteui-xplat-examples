@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, Int_$type, String_$type, TypeInfo;
 
@@ -88,7 +88,24 @@ class HistoricalStockInfo implements IReflectableData {
     }
 }
 
-class HistoricalStockTSLA extends ArrayList<HistoricalStockInfo?> {
+class HistoricalStockTSLA extends ListBase<HistoricalStockInfo?> {
+    final List<HistoricalStockInfo?> _items = <HistoricalStockInfo?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    HistoricalStockInfo? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, HistoricalStockInfo? value) => _items[index] = value;
+
+    @override
+    void add(HistoricalStockInfo? element) => _items.add(element);
+
     void _add(String month, String day, String year, double c, double v, double o, double h, double l) {
         var date = year + "-" + month + "-" + day;
         var index = this.length + 1;

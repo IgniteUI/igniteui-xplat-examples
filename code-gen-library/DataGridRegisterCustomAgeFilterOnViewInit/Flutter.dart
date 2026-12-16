@@ -2,8 +2,9 @@
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
 import 'package:igniteui_flutter_grid/src/igf-filter-operand.dart';
 import 'package:igniteui_flutter_grid/src/EditorType.dart';
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class DataGridRegisterCustomAgeFilterOnViewInit {
   //begin eventHandler

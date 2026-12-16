@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Double_$type, TypeInfo;
 
@@ -40,7 +40,24 @@ class ScatterHighDensityItem implements IReflectableData {
     }
 }
 
-class ScatterHighDensityData extends ArrayList<ScatterHighDensityItem?> {
+class ScatterHighDensityData extends ListBase<ScatterHighDensityItem?> {
+    final List<ScatterHighDensityItem?> _items = <ScatterHighDensityItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    ScatterHighDensityItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, ScatterHighDensityItem? value) => _items[index] = value;
+
+    @override
+    void add(ScatterHighDensityItem? element) => _items.add(element);
+
     static math.Random random = math.Random();
 
     ScatterHighDensityData() {

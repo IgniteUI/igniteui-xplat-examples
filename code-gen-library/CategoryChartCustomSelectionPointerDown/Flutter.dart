@@ -1,9 +1,10 @@
 //begin imports
 import 'package:igniteui_flutter_charts/src/igf-category-chart.dart' show IgfCategoryChartState;
 import 'package:igniteui_flutter_charts/src/igf-domain-chart-series-pointer-event-args.dart' show IgfDomainChartSeriesPointerEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 import './SelectableData.dart' show SelectableDataItem;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //begin eventHandler
 void categoryChartCustomSelectionPointerDown(Object? sender, IgfDomainChartSeriesPointerEventArgsState args) {
     var chart = CodeGenHelper.getDescription<IgfCategoryChartState>("content")!;

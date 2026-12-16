@@ -5,8 +5,9 @@ import 'package:igniteui_flutter_gauges/src/igf-linear-gauge.dart' show IgfLinea
 import 'package:igniteui_flutter_gauges/src/igf-linear-graph-range.dart' show IgfLinearGraphRangeState;
 import 'package:igniteui_flutter_gauges/src/LinearGraphNeedleShape.dart' show LinearGraphNeedleShape;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-button-click-event-args.dart' show IgfPropertyEditorPropertyDescriptionButtonClickEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class LinearGaugeAnimateToGauge2
 {
@@ -52,13 +53,13 @@ class LinearGaugeAnimateToGauge2
         gauge.backingStrokeThickness = 0;
 
         gauge.ranges!.clear();
-        gauge.ranges!.add(_range(100, 125, ui.Color.fromARGB(0xFF, 0x00, 0x78, 0xC8)));
-        gauge.ranges!.add(_range(125, 150, ui.Color.fromARGB(0xFF, 0x00, 0x99, 0xFF)));
-        gauge.ranges!.add(_range(150, 175, ui.Color.fromARGB(0xFF, 0x21, 0xA7, 0xFF)));
-        gauge.ranges!.add(_range(175, 200, ui.Color.fromARGB(0xFF, 0x45, 0xB9, 0xFF)));
+        gauge.ranges!.add(_linearGaugeAnimateToGauge2Range(100, 125, ui.Color.fromARGB(0xFF, 0x00, 0x78, 0xC8)));
+        gauge.ranges!.add(_linearGaugeAnimateToGauge2Range(125, 150, ui.Color.fromARGB(0xFF, 0x00, 0x99, 0xFF)));
+        gauge.ranges!.add(_linearGaugeAnimateToGauge2Range(150, 175, ui.Color.fromARGB(0xFF, 0x21, 0xA7, 0xFF)));
+        gauge.ranges!.add(_linearGaugeAnimateToGauge2Range(175, 200, ui.Color.fromARGB(0xFF, 0x45, 0xB9, 0xFF)));
     }
 
-    IgfLinearGraphRangeState _range(double startValue, double endValue, ui.Color color) {
+    IgfLinearGraphRangeState _linearGaugeAnimateToGauge2Range(double startValue, double endValue, ui.Color color) {
         var range = IgfLinearGraphRangeState();
         range.startValue = startValue;
         range.endValue = endValue;

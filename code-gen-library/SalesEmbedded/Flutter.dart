@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Double_$type, String_$type, TypeInfo;
 
@@ -116,7 +116,24 @@ class SalesEmbeddedItem implements IReflectableData {
     }
 }
 
-class SalesEmbedded extends ArrayList<SalesEmbeddedItem?> {
+class SalesEmbedded extends ListBase<SalesEmbeddedItem?> {
+    final List<SalesEmbeddedItem?> _items = <SalesEmbeddedItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    SalesEmbeddedItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, SalesEmbeddedItem? value) => _items[index] = value;
+
+    @override
+    void add(SalesEmbeddedItem? element) => _items.add(element);
+
     // The rows all name the same thirteen fields in the same order, so they
     // read as calls rather than as a thousand repeated initialisers.
     void _item(String country, String product, String unitsSold, double manufacturingPrice, double salePrice, double grossSales, double discounts, double sales, double cogs, double profit, String date, String monthName, String year) {

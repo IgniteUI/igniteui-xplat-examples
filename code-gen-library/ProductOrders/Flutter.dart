@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, String_$type, TypeInfo;
 
@@ -178,7 +178,24 @@ class ProductOrdersGenerator {
     }
 }
 
-class ProductOrders extends ArrayList<ProductOrdersItem?> {
+class ProductOrders extends ListBase<ProductOrdersItem?> {
+    final List<ProductOrdersItem?> _items = <ProductOrdersItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    ProductOrdersItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, ProductOrdersItem? value) => _items[index] = value;
+
+    @override
+    void add(ProductOrdersItem? element) => _items.add(element);
+
     ProductOrders([int count = 100]) {
         const List<String> names = <String>[
             "Intel CPU", "AMD CPU",

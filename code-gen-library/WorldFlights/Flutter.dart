@@ -1,13 +1,13 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart';
 import 'package:igniteui_flutter_core/src/List\$1.dart';
 import 'package:igniteui_flutter_core/src/Point.dart';
 import 'package:igniteui_flutter_core/src/reflection.dart'
     show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart'
     show Base, TypeInfo, Double_$type, String_$type;
-import 'package:igniteui_flutter_library/WorldCities.dart';
+import './WorldCities.dart';
 
 class FlightAirport implements IReflectableData {
   final WorldCitiesItem city;
@@ -186,7 +186,7 @@ class WorldFlightConnections {
 
   static List<WorldFlight> _buildFlights() {
     final cities = [
-      for (final city in WorldCities().asArray()) FlightAirport(city!)
+      for (final city in WorldCities()) FlightAirport(city!)
     ];
     cities.sort((a, b) => b.pop.compareTo(a.pop));
     final routes = <String>{};
@@ -276,7 +276,26 @@ class WorldFlightConnections {
   }
 }
 
-class WorldFlights extends ArrayList<WorldFlight?> {
-  WorldFlights() : super(List<WorldFlight?>.of(WorldFlightConnections.flights));
+class WorldFlights extends ListBase<WorldFlight?> {
+  final List<WorldFlight?> _items = <WorldFlight?>[];
+
+  @override
+  int get length => _items.length;
+
+  @override
+  set length(int value) => _items.length = value;
+
+  @override
+  WorldFlight? operator [](int index) => _items[index];
+
+  @override
+  void operator []=(int index, WorldFlight? value) => _items[index] = value;
+
+  @override
+  void add(WorldFlight? element) => _items.add(element);
+
+  WorldFlights() {
+      _items.addAll(WorldFlightConnections.flights);
+  }
 }
 //end data

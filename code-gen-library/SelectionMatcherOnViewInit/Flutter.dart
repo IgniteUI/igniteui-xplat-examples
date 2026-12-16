@@ -3,9 +3,9 @@ import 'package:igniteui_flutter_charts/src/igf-category-chart.dart' show IgfCat
 import 'package:igniteui_flutter_charts/src/igf-chart-selection.dart' show IgfChartSelectionState;
 import 'package:igniteui_flutter_charts/src/igf-data-chart.dart' show IgfDataChartState;
 import 'package:igniteui_flutter_charts/src/igf-series-matcher.dart' show IgfSeriesMatcherState;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class SelectionMatcherOnViewInit
 {
@@ -18,7 +18,7 @@ class SelectionMatcherOnViewInit
             ? content.selectedSeriesItems!
             : (content as IgfDataChartState).selectedSeriesItems!;
 
-        var data = CodeGenHelper.findByName<ArrayList<Object?>>("energyRenewableConsumption")!;
+        var data = CodeGenHelper.findByName<List<Object?>>("energyRenewableConsumption")!;
 
         var matcher = IgfSeriesMatcherState();
         var selection = IgfChartSelectionState();

@@ -3,22 +3,24 @@ import 'package:igniteui_flutter_core/src/FilterFactory.dart';
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description.dart';
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart';
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class DataGridApplyFilterExpressions {
   //begin eventHandler
   void dataGridApplyFilterExpressions(Object? sender,
       IgfPropertyEditorPropertyDescriptionChangedEventArgsState args) {
     final grid = CodeGenHelper.getDescription<IgfDataGridState>('content')!;
-    Object? value(String name) => CodeGenHelper
-        .findByName<IgfPropertyEditorPropertyDescriptionState>(name)!.primitiveValue;
-    final text = value('FilterTextEditor')?.toString() ?? '';
+    final columnEditor = CodeGenHelper.findByName<IgfPropertyEditorPropertyDescriptionState>('FilterColumnEditor')!;
+    final modeEditor = CodeGenHelper.findByName<IgfPropertyEditorPropertyDescriptionState>('FilterModeEditor')!;
+    final textEditor = CodeGenHelper.findByName<IgfPropertyEditorPropertyDescriptionState>('FilterTextEditor')!;
+    final text = textEditor.primitiveValue?.toString() ?? '';
     grid.filterExpressions!.clear();
     if (text.isEmpty) return;
-    final column = FilterFactory().property(value('FilterColumnEditor') as String)!.toUpper();
+    final column = FilterFactory().property(columnEditor.primitiveValue as String)!.toUpper();
     final expression = text.toUpperCase();
-    switch (value('FilterModeEditor')) {
+    switch (modeEditor.primitiveValue) {
       case 'StartsWith':
         grid.filterExpressions!.add(column!.startsWith1(expression));
         break;

@@ -13,8 +13,9 @@ import 'package:igniteui_flutter_core/src/type.dart' show Delegate, EventArgs, E
 import 'package:igniteui_flutter_maps/src/igf-geographic-tile-series.dart' show IgfGeographicTileSeriesState;
 import 'package:igniteui_flutter_maps/src/igf-tile-generator-map-imagery.dart' show IgfTileGeneratorMapImageryState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapDisplayHeatImageryOnViewInit {
     //begin eventHandler

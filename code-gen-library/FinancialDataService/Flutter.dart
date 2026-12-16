@@ -1,15 +1,17 @@
 //begin async data
+import 'dart:collection' show ListBase;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Double_$type, String_$type, TypeInfo;
 
 // The keys stay as the C# and TypeScript spell them: a data item defined in
 // code keeps its own casing across platforms, and these are the names the
 // member paths in the descriptions ask for. Here they are also the keys the
-// fetched JSON carries, so the two line up.
+// fetched JSON carries, so the two line up. Each is answered camel cased too,
+// as the Flutter sample asks for it (a member path is camel cased on Flutter,
+// as on the web) and as a data item the sample writes out answers it.
 class FinancialDataDetails implements IReflectableData {
     String? category = null;
     String? type = null;
@@ -92,76 +94,112 @@ class FinancialDataDetails implements IReflectableData {
     Object? getValue(String? propertyName) {
         switch (propertyName) {
             case "Category":
+            case "category":
                 return this.category;
             case "Type":
+            case "type":
                 return this.type;
             case "Spread":
+            case "spread":
                 return this.spread;
             case "Open":
+            case "open":
                 return this.open;
             case "Price":
+            case "price":
                 return this.price;
             case "Buy":
+            case "buy":
                 return this.buy;
             case "Sell":
+            case "sell":
                 return this.sell;
             case "Change":
+            case "change":
                 return this.change;
             case "ChangePercent":
+            case "changePercent":
                 return this.changePercent;
             case "Volume":
+            case "volume":
                 return this.volume;
             case "High":
+            case "high":
                 return this.high;
             case "Low":
+            case "low":
                 return this.low;
             case "YearlyHigh":
+            case "yearlyHigh":
                 return this.yearlyHigh;
             case "YearlyLow":
+            case "yearlyLow":
                 return this.yearlyLow;
             case "YearlyStart":
+            case "yearlyStart":
                 return this.yearlyStart;
             case "YearlyChange":
+            case "yearlyChange":
                 return this.yearlyChange;
             case "Settlement":
+            case "settlement":
                 return this.settlement;
             case "Contract":
+            case "contract":
                 return this.contract;
             case "Region":
+            case "region":
                 return this.region;
             case "Country":
+            case "country":
                 return this.country;
             case "Risk":
+            case "risk":
                 return this.risk;
             case "Sector":
+            case "sector":
                 return this.sector;
             case "Currency":
+            case "currency":
                 return this.currency;
             case "Security":
+            case "security":
                 return this.security;
             case "Issuer":
+            case "issuer":
                 return this.issuer;
             case "Maturity":
+            case "maturity":
                 return this.maturity;
             case "IndGroup":
+            case "indGroup":
                 return this.indGroup;
             case "IndSector":
+            case "indSector":
                 return this.indSector;
             case "IndCategory":
+            case "indCategory":
                 return this.indCategory;
             case "CpnTyp":
+            case "cpnTyp":
                 return this.cpnTyp;
             case "Cpn":
+            case "cpn":
                 return this.cpn;
             case "KRD_3YR":
+            case "kRD_3YR":
                 return this.krd3YR;
             case "KRD_5YR":
+            case "kRD_5YR":
                 return this.krd5YR;
             case "KRD_1YR":
+            case "kRD_1YR":
                 return this.krd1YR;
             case "ZV_SPREAD":
+            case "zV_SPREAD":
                 return this.zvSpread;
             case "ID":
+            case "iD":
                 return this.id;
         }
         return null;
@@ -170,118 +208,171 @@ class FinancialDataDetails implements IReflectableData {
     void setValue(String? propertyName, Object? value) {
         switch (propertyName) {
             case "Category":
+            case "category":
                 this.category = value as String?;
                 break;
             case "Type":
+            case "type":
                 this.type = value as String?;
                 break;
             case "Spread":
+            case "spread":
                 this.spread = (value as num).toDouble();
                 break;
             case "Open":
+            case "open":
                 this.open = (value as num).toDouble();
                 break;
             case "Price":
+            case "price":
                 this.price = (value as num).toDouble();
                 break;
             case "Buy":
+            case "buy":
                 this.buy = (value as num).toDouble();
                 break;
             case "Sell":
+            case "sell":
                 this.sell = (value as num).toDouble();
                 break;
             case "Change":
+            case "change":
                 this.change = (value as num).toDouble();
                 break;
             case "ChangePercent":
+            case "changePercent":
                 this.changePercent = (value as num).toDouble();
                 break;
             case "Volume":
+            case "volume":
                 this.volume = (value as num).toDouble();
                 break;
             case "High":
+            case "high":
                 this.high = (value as num).toDouble();
                 break;
             case "Low":
+            case "low":
                 this.low = (value as num).toDouble();
                 break;
             case "YearlyHigh":
+            case "yearlyHigh":
                 this.yearlyHigh = (value as num).toDouble();
                 break;
             case "YearlyLow":
+            case "yearlyLow":
                 this.yearlyLow = (value as num).toDouble();
                 break;
             case "YearlyStart":
+            case "yearlyStart":
                 this.yearlyStart = (value as num).toDouble();
                 break;
             case "YearlyChange":
+            case "yearlyChange":
                 this.yearlyChange = (value as num).toDouble();
                 break;
             case "Settlement":
+            case "settlement":
                 this.settlement = value as String?;
                 break;
             case "Contract":
+            case "contract":
                 this.contract = value as String?;
                 break;
             case "Region":
+            case "region":
                 this.region = value as String?;
                 break;
             case "Country":
+            case "country":
                 this.country = value as String?;
                 break;
             case "Risk":
+            case "risk":
                 this.risk = value as String?;
                 break;
             case "Sector":
+            case "sector":
                 this.sector = value as String?;
                 break;
             case "Currency":
+            case "currency":
                 this.currency = value as String?;
                 break;
             case "Security":
+            case "security":
                 this.security = value as String?;
                 break;
             case "Issuer":
+            case "issuer":
                 this.issuer = value as String?;
                 break;
             case "Maturity":
+            case "maturity":
                 this.maturity = value as String?;
                 break;
             case "IndGroup":
+            case "indGroup":
                 this.indGroup = value as String?;
                 break;
             case "IndSector":
+            case "indSector":
                 this.indSector = value as String?;
                 break;
             case "IndCategory":
+            case "indCategory":
                 this.indCategory = value as String?;
                 break;
             case "CpnTyp":
+            case "cpnTyp":
                 this.cpnTyp = value as String?;
                 break;
             case "Cpn":
+            case "cpn":
                 this.cpn = value as String?;
                 break;
             case "KRD_3YR":
+            case "kRD_3YR":
                 this.krd3YR = (value as num).toDouble();
                 break;
             case "KRD_5YR":
+            case "kRD_5YR":
                 this.krd5YR = (value as num).toDouble();
                 break;
             case "KRD_1YR":
+            case "kRD_1YR":
                 this.krd1YR = (value as num).toDouble();
                 break;
             case "ZV_SPREAD":
+            case "zV_SPREAD":
                 this.zvSpread = (value as num).toDouble();
                 break;
             case "ID":
+            case "iD":
                 this.id = (value as num).toDouble();
                 break;
         }
     }
 }
 
-class FinancialDataService extends ArrayList<FinancialDataDetails?> {
+class FinancialDataService extends ListBase<FinancialDataDetails?> {
+    final List<FinancialDataDetails?> _items = <FinancialDataDetails?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    FinancialDataDetails? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, FinancialDataDetails? value) => _items[index] = value;
+
+    @override
+    void add(FinancialDataDetails? element) => _items.add(element);
+
     // HttpClient out of dart:io rather than a package: the emitted library
     // depends on the product packages and intl, and nothing else, and the
     // Flutter host this serves is a desktop app.

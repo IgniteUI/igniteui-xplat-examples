@@ -1,8 +1,9 @@
 //begin imports
 import 'package:igniteui_flutter_charts/src/igf-data-pie-chart.dart' show IgfDataPieChartState;
 import 'package:igniteui_flutter_core/src/igf-number-format-specifier.dart' show IgfNumberFormatSpecifierState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class TestsAddDataPieNumberFormatter
 {

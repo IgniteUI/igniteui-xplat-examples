@@ -1,0 +1,29 @@
+name: sample
+description: An Ignite UI for Flutter sample.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=2.18.5 <4.0.0'
+  flutter: '>=3.0.0'
+
+# The Ignite UI packages, by version, as an app depends on them. A local build points them at
+# locally built packages with a pubspec_overrides.yaml beside this file, which is not part of the
+# sample.
+dependencies:
+  flutter:
+    sdk: flutter
+  # What the library's handler items reach for beyond Flutter: formatting, and opening links.
+  intl: '^0.19.0'
+  url_launcher: '^6.3.0'
+  igniteui_flutter_core: ^0.0.1
+  igniteui_flutter_charts: ^0.0.1
+  igniteui_flutter_gauges: ^0.0.1
+  igniteui_flutter_maps: ^0.0.1
+  igniteui_flutter_inputs: ^0.0.1
+  igniteui_flutter_layouts: ^0.0.1
+  igniteui_flutter_grid: ^0.0.1
+  igniteui_flutter_dashboards: ^0.0.1
+
+flutter:
+  uses-material-design: true

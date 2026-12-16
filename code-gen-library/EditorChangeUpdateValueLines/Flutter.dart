@@ -4,8 +4,9 @@ import 'package:igniteui_flutter_charts/src/ValueLayerValueMode.dart' show Value
 import 'package:igniteui_flutter_core/src/registrar.dart' show TypeRegistrar;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description.dart' show IgfPropertyEditorPropertyDescriptionState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart' show IgfPropertyEditorPropertyDescriptionChangedEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class EditorChangeUpdateValueLines
 {

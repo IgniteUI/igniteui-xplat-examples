@@ -8,6 +8,23 @@
       ]
     },
     {
+      "name": "Flutter",
+      "exclusions": [
+        { "reason": "excluding web grids", "path": "grids\\hierarchical-grid\\" },
+        { "reason": "excluding web grids", "path": "grids\\pivot-grid\\" },
+        { "reason": "excluding web grids", "path": "grids\\tree-grid\\" },
+        { "reason": "excluding web grids", "path": "grids\\grid\\" },
+        { "reason": "Flutter has no FinancialChart", "path": "charts\\financial-chart\\" },
+        { "reason": "Flutter has no DataGridToolbar or ColumnChooser", "path": "grids\\data-grid\\column-chooser-picker.json" },
+        { "reason": "Flutter has no DataGridToolbar or ColumnChooser", "path": "grids\\data-grid\\column-chooser-toolbar.json" },
+        { "reason": "Flutter has no DataGridToolbar or ColumnChooser", "path": "grids\\data-grid\\column-pinning-toolbar.json" },
+        { "reason": "Flutter XamDataChart has no PanModifier or DragModifier", "path": "charts\\data-chart\\chart-navigation.json" },
+        { "reason": "Flutter charts have no SynchronizeHorizontally or SynchronizeVertically", "path": "charts\\data-chart\\chart-synchronization.json" },
+        { "reason": "Flutter charts have no SynchronizeHorizontally or SynchronizeVertically", "path": "maps\\geo-map\\synchronization.json" },
+        { "reason": "Flutter has no ODataVirtualDataSource", "path": "grids\\data-grid\\binding-remote-data.json" }
+      ]
+    },
+    {
       "name": "WinUI",
       "exclusions": [
         { "reason": "excluding web grids",            "path": "grids\\hierarchical-grid\\" },

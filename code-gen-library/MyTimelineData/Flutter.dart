@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, Int_$type, String_$type, TypeInfo;
 
@@ -63,7 +63,24 @@ class MyTimelineInfo implements IReflectableData {
     }
 }
 
-class MyTimelineData extends ArrayList<MyTimelineInfo?> {
+class MyTimelineData extends ListBase<MyTimelineInfo?> {
+    final List<MyTimelineInfo?> _items = <MyTimelineInfo?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    MyTimelineInfo? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, MyTimelineInfo? value) => _items[index] = value;
+
+    @override
+    void add(MyTimelineInfo? element) => _items.add(element);
+
     MyTimelineData() {
         this.add(MyTimelineInfo()..index = 0..label = "0"..value = 10.0..date = DateTime.parse("2000-01-11"));
         this.add(MyTimelineInfo()..index = 1..label = "1"..value = 40.0..date = DateTime.parse("2000-01-12"));

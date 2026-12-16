@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/MathUtilCore.dart' show MathUtilCore;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, String_$type, TypeInfo;
@@ -236,7 +236,24 @@ class RealEstateDataGenerator {
     }
 }
 
-class RealEstateData extends ArrayList<RealEstateDataItem?> {
+class RealEstateData extends ListBase<RealEstateDataItem?> {
+    final List<RealEstateDataItem?> _items = <RealEstateDataItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    RealEstateDataItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, RealEstateDataItem? value) => _items[index] = value;
+
+    @override
+    void add(RealEstateDataItem? element) => _items.add(element);
+
     RealEstateData([int count = 100]) {
         const List<String> property = <String>["Townhouse", "Single", "Condo", "Villa"];
         const List<String> emails = <String>["estates.com", "remax.com", "zillow.com", "realtor.com", "coldwell.com"];

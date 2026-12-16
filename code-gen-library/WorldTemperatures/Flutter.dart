@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show TypeInfo, Double_$type;
 
@@ -54,7 +54,24 @@ class WorldLocation implements IReflectableData {
 ///
 /// Every tenth degree Celsius, and every fifth point along each contour -- which is what the
 /// shapefile these came from works out to once thinned.
-class WorldTemperatures extends ArrayList<WorldLocation?> {
+class WorldTemperatures extends ListBase<WorldLocation?> {
+    final List<WorldLocation?> _items = <WorldLocation?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    WorldLocation? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, WorldLocation? value) => _items[index] = value;
+
+    @override
+    void add(WorldLocation? element) => _items.add(element);
+
     void _add(double lon, double lat, double value) {
         this.add((WorldLocation()
             ..lon = lon

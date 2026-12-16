@@ -13,7 +13,7 @@ import "package:igniteui_flutter_core/src/type.dart" show Base, String_$type;
 // construction from a type, so it takes that fallback every time: the rows go in
 // as dictionaries, which is a shape the data source already reads -- the same
 // one objectToDictionary hands back for an item the test host has to describe.
-Object? testsUpdateLibraryScatterShapeData(ArrayList<Object?>? origData, JsonDictionaryObject? options) {
+Object? testsUpdateLibraryScatterShapeData(List<Object?>? origData, JsonDictionaryObject? options) {
     var updateType = options == null ? null : options.getString("updateType");
     switch (updateType) {
         case "addItems":
@@ -24,7 +24,7 @@ Object? testsUpdateLibraryScatterShapeData(ArrayList<Object?>? origData, JsonDic
     return null;
 }
 
-Object? _removeItems(ArrayList<Object?>? origData, Object? itemsToRemove) {
+Object? _removeItems(List<Object?>? origData, Object? itemsToRemove) {
     if (origData == null) {
         return origData;
     }
@@ -47,7 +47,7 @@ Object? _removeItems(ArrayList<Object?>? origData, Object? itemsToRemove) {
     return origData;
 }
 
-Object? _addItems(ArrayList<Object?>? origData, Object? newData) {
+Object? _addItems(List<Object?>? origData, Object? newData) {
     if (origData == null) {
         return origData;
     }

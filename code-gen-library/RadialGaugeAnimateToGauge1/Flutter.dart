@@ -10,8 +10,9 @@ import 'package:igniteui_flutter_gauges/src/RadialGaugeNeedleShape.dart' show Ra
 import 'package:igniteui_flutter_gauges/src/RadialGaugePivotShape.dart' show RadialGaugePivotShape;
 import 'package:igniteui_flutter_gauges/src/RadialGaugeScaleOversweepShape.dart' show RadialGaugeScaleOversweepShape;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-button-click-event-args.dart' show IgfPropertyEditorPropertyDescriptionButtonClickEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class RadialGaugeAnimateToGauge1
 {
@@ -50,11 +51,11 @@ class RadialGaugeAnimateToGauge1
         gauge.font = const flutterWidgets.TextStyle(fontSize: 15);
 
         gauge.ranges!.clear();
-        gauge.ranges!.add(_range(0, 5, ui.Color.fromARGB(0xFF, 0xA4, 0xBD, 0x29), 0.3, 0.9));
-        gauge.ranges!.add(_range(5, 10, ui.Color.fromARGB(0xFF, 0xF8, 0x62, 0x32), 0.3, 0.9));
+        gauge.ranges!.add(_radialGaugeAnimateToGauge1Range(0, 5, ui.Color.fromARGB(0xFF, 0xA4, 0xBD, 0x29), 0.3, 0.9));
+        gauge.ranges!.add(_radialGaugeAnimateToGauge1Range(5, 10, ui.Color.fromARGB(0xFF, 0xF8, 0x62, 0x32), 0.3, 0.9));
     }
 
-    IgfRadialGaugeRangeState _range(double startValue, double endValue, ui.Color color, double inner, double outer) {
+    IgfRadialGaugeRangeState _radialGaugeAnimateToGauge1Range(double startValue, double endValue, ui.Color color, double inner, double outer) {
         var range = IgfRadialGaugeRangeState();
         range.startValue = startValue;
         range.endValue = endValue;

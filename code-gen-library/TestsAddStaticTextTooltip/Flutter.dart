@@ -5,8 +5,9 @@ import 'package:igniteui_flutter_charts/src/igf-chart-series-event-args.dart' sh
 import 'package:igniteui_flutter_charts/src/igf-data-chart.dart' show IgfDataChartState;
 import 'package:igniteui_flutter_charts/src/igf-series.dart' show IgfSeriesState;
 import 'package:igniteui_flutter_core/src/ChartToolTipAdapter.dart' show ChartToolTipUpdatingEventArgs;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class TestsAddStaticTextTooltip
 {

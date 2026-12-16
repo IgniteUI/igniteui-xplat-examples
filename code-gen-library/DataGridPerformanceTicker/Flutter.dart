@@ -1,13 +1,15 @@
 //begin imports
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart';
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
 import 'package:igniteui_flutter_grid/src/ColumnSortDescription.dart' show ColumnSortDescription;
 import 'package:igniteui_flutter_grid/src/igf-column-sort-description.dart' show IgfColumnSortDescriptionState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import 'package:igniteui_flutter_library/DataGridSampleCells.dart';
 //end imports
+
+// Declared by the DataGridSampleCells supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './DataGridSampleCells.dart';
+
 
 //begin supportingTypes
 class DataGridPerformanceTicker {
@@ -19,8 +21,8 @@ class DataGridPerformanceTicker {
   int toChangePerInterval = 200;
   bool get isTimerTicking => _timer != null;
 
-  void start() {
-    final target = CodeGenHelper.getDescription<IgfDataGridState>('content')!;
+  /// [isShown] is whether the sample still shows [target]: the updates stop once it is replaced.
+  void start(IgfDataGridState target, bool Function() isShown) {
     if (isTimerTicking && identical(_grid, target)) return;
     stop();
     if (timerStep <= 0 || interval <= 0 || toChangePerInterval < 0) {
@@ -32,8 +34,7 @@ class DataGridPerformanceTicker {
     var elapsed = 0;
     var wasMounted = target.mounted;
     _timer = Timer.periodic(Duration(milliseconds: step), (timer) {
-      if ((wasMounted && !target.mounted) ||
-          !identical(CodeGenHelper.getDescription<IgfDataGridState>('content'), target)) {
+      if ((wasMounted && !target.mounted) || !isShown()) {
         stop();
         return;
       }
@@ -44,9 +45,7 @@ class DataGridPerformanceTicker {
       if (update) elapsed %= interval;
       final source = target.dataSource;
       final List<Object?> rows;
-      if (source is ArrayList) {
-        rows = source.asArray().cast<Object?>();
-      } else if (source is List) {
+      if (source is List) {
         rows = source.cast<Object?>();
       } else {
         throw StateError('Unsupported performance data source: ${source.runtimeType}');

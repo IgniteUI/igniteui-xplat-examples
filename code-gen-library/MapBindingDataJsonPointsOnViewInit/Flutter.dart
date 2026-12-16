@@ -5,11 +5,12 @@ import 'package:igniteui_flutter_charts/src/MarkerType.dart' show MarkerType;
 import 'package:igniteui_flutter_core/src/IgfBrush.dart' show IgfSolidColorBrush;
 import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-symbol-series.dart' show IgfGeographicSymbolSeriesState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //begin testing
 import 'package:igniteui_flutter_core/src/GlobalQueuedWorkState.dart' show GlobalQueuedWorkState;
 //end testing
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapBindingDataJsonPointsOnViewInit
 {

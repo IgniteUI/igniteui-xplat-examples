@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Date_$type, Double_$type, TypeInfo;
 
@@ -67,7 +67,24 @@ class StockItem implements IReflectableData {
     }
 }
 
-class StockGoogle extends ArrayList<StockItem?> {
+class StockGoogle extends ListBase<StockItem?> {
+    final List<StockItem?> _items = <StockItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    StockItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, StockItem? value) => _items[index] = value;
+
+    @override
+    void add(StockItem? element) => _items.add(element);
+
     void _add(DateTime date, double open, double high, double low, double close, double volume) {
         this.add((StockItem()
             ..date = date

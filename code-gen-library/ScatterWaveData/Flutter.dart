@@ -1,6 +1,6 @@
 //begin data
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
 import 'package:igniteui_flutter_core/src/reflection.dart'
     show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart'
@@ -50,7 +50,24 @@ class ScatterWaveItem implements IReflectableData {
   }
 }
 
-class ScatterWaveData extends ArrayList<ScatterWaveItem?> {
+class ScatterWaveData extends ListBase<ScatterWaveItem?> {
+  final List<ScatterWaveItem?> _items = <ScatterWaveItem?>[];
+
+  @override
+  int get length => _items.length;
+
+  @override
+  set length(int value) => _items.length = value;
+
+  @override
+  ScatterWaveItem? operator [](int index) => _items[index];
+
+  @override
+  void operator []=(int index, ScatterWaveItem? value) => _items[index] = value;
+
+  @override
+  void add(ScatterWaveItem? element) => _items.add(element);
+
   ScatterWaveData() {
     // Two full turns, sampled every ten degrees, expose both curves' axis crossings.
     for (var degrees = -360; degrees <= 360; degrees += 10) {

@@ -15,8 +15,9 @@ import 'package:igniteui_flutter_core/src/number.dart' show NumberUtil;
 import 'package:igniteui_flutter_core/src/JsonDictionaryValue.dart';
 import 'package:igniteui_flutter_core/src/proxies.dart' show IgFlutterExternalProxy;
 import 'package:igniteui_flutter_core/src/type.dart' show Action$1;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class TestsDoughnutTooltips {
     //begin eventHandler

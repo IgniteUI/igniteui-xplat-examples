@@ -100,8 +100,11 @@ abstract class DataGridSampleCells {
     final item = args.cellInfo!.rowItem;
     args.content = Column(mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${value(item, 'Street')}', style: font),
-          Text('${value(item, 'City')}, ${value(item, 'Country')}', style: font)
+          // One line each, clipped at the cell's edge, as the GTK labels and the XAML TextBlocks
+          // are: Flutter's Text wraps by default, and a wrapped address outgrows the row.
+          Text('${value(item, 'Street')}', style: font, softWrap: false, overflow: TextOverflow.clip),
+          Text('${value(item, 'City')}, ${value(item, 'Country')}', style: font,
+              softWrap: false, overflow: TextOverflow.clip)
         ]);
   }
 

@@ -6,8 +6,9 @@ import 'package:igniteui_flutter_gauges/src/igf-radial-gauge.dart'
     show IgfRadialGaugeState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart'
     show IgfPropertyEditorPropertyDescriptionChangedEventArgsState;
-import 'libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'libraryManager.dart' show CodeGenHelper;
 
 class RadialGaugeSetSize {
   //begin eventHandler

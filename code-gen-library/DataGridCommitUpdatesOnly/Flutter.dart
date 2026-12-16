@@ -2,8 +2,9 @@
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart' show IgfDataGridState;
 import 'package:igniteui_flutter_grid/src/igf-grid-data-committing-event-args.dart' show IgfGridDataCommittingEventArgsState;
 import 'package:igniteui_flutter_core/src/TransactionType.dart' show TransactionType;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class DataGridCommitUpdatesOnly {
     //begin eventHandler

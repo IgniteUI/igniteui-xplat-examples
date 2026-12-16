@@ -1,6 +1,9 @@
 //begin imports
-import './TestSupportingTypes.dart' show TestSupportingValue;
 //end imports
+
+// Declared by the TestSupportingTypes supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './TestSupportingTypes.dart' show TestSupportingValue;
 //begin eventHandler
 void testUsesSupportingTypes() {
     print(TestSupportingValue.describe());

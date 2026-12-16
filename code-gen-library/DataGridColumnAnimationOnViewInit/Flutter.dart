@@ -1,8 +1,9 @@
 //begin imports
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
 import 'package:igniteui_flutter_grid/src/ColumnShowingAnimationMode.dart';
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class DataGridColumnAnimationOnViewInit {
   //begin eventHandler

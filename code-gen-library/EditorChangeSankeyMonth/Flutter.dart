@@ -5,8 +5,9 @@ import 'package:igniteui_flutter_charts/src/igf-sankey-series.dart'
     show IgfSankeySeriesState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart'
     show IgfPropertyEditorPropertyDescriptionChangedEventArgsState;
-import 'libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'libraryManager.dart' show CodeGenHelper;
 
 class EditorChangeSankeyMonth {
   //begin eventHandler

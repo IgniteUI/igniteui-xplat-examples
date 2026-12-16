@@ -19,8 +19,9 @@ import 'package:igniteui_flutter_charts/src/igf-category-y-axis.dart' show IgfCa
 import 'package:igniteui_flutter_charts/src/igf-numeric-x-axis.dart' show IgfNumericXAxisState;
 import 'package:igniteui_flutter_charts/src/igf-numeric-y-axis.dart' show IgfNumericYAxisState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart' show IgfPropertyEditorPropertyDescriptionChangedEventArgsState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class EditorChangeStackedSeriesType {
     //begin eventHandler

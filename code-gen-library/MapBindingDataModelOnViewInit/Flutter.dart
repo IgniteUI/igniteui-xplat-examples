@@ -5,9 +5,13 @@ import 'package:igniteui_flutter_core/src/IgfBrush.dart' show IgfSolidColorBrush
 import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeographicMapState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-polyline-series.dart' show IgfGeographicPolylineSeriesState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-symbol-series.dart' show IgfGeographicSymbolSeriesState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
-import './MapGeodesics.dart' show MapGeodesics;
 //end imports
+
+// Declared by the MapGeodesics supporting item, which this item requires: in a generated sample
+// those declarations are written beside the component, so there is no import of them there.
+import './MapGeodesics.dart' show MapGeodesics;
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class MapBindingDataModelOnViewInit
 {

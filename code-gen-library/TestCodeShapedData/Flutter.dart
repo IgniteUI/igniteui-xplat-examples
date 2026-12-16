@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Double_$type, String_$type, TypeInfo;
 
@@ -40,7 +40,24 @@ class TestCodeShapedDataItem implements IReflectableData {
     }
 }
 
-class TestCodeShapedData extends ArrayList<TestCodeShapedDataItem?> {
+class TestCodeShapedData extends ListBase<TestCodeShapedDataItem?> {
+    final List<TestCodeShapedDataItem?> _items = <TestCodeShapedDataItem?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    TestCodeShapedDataItem? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, TestCodeShapedDataItem? value) => _items[index] = value;
+
+    @override
+    void add(TestCodeShapedDataItem? element) => _items.add(element);
+
     TestCodeShapedData() {
         this.add((TestCodeShapedDataItem()
             ..name = "first"

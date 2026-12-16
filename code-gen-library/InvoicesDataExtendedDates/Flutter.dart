@@ -1,5 +1,5 @@
 //begin data
-import 'package:igniteui_flutter_core/src/ArrayList.dart' show ArrayList;
+import 'dart:collection' show ListBase;
 import 'package:igniteui_flutter_core/src/reflection.dart' show IReflectableData;
 import 'package:igniteui_flutter_core/src/type.dart' show Boolean_$type, Date_$type, Double_$type, Int_$type, String_$type, TypeInfo;
 
@@ -119,7 +119,24 @@ class Invoice implements IReflectableData {
     }
 }
 
-class InvoicesDataExtendedDates extends ArrayList<Invoice?> {
+class InvoicesDataExtendedDates extends ListBase<Invoice?> {
+    final List<Invoice?> _items = <Invoice?>[];
+
+    @override
+    int get length => _items.length;
+
+    @override
+    set length(int value) => _items.length = value;
+
+    @override
+    Invoice? operator [](int index) => _items[index];
+
+    @override
+    void operator []=(int index, Invoice? value) => _items[index] = value;
+
+    @override
+    void add(Invoice? element) => _items.add(element);
+
     InvoicesDataExtendedDates() {
         this.add(Invoice()
             ..productID = 1

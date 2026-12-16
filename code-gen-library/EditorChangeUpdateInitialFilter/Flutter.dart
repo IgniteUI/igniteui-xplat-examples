@@ -1,8 +1,9 @@
 //begin imports
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description-changed-event-args.dart' show IgfPropertyEditorPropertyDescriptionChangedEventArgsState;
 import 'package:igniteui_flutter_charts/src/igf-category-chart.dart' show IgfCategoryChartState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
+import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 
 class EditorChangeUpdateInitialFilter
 {

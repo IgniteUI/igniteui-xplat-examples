@@ -1,7 +1,7 @@
 //begin imports
 import 'package:igniteui_flutter_charts/src/igf-ring-series.dart' show IgfRingSeriesState;
 import 'package:igniteui_flutter_layouts/src/igf-property-editor-property-description.dart' show IgfPropertyEditorPropertyDescriptionState;
-import 'package:igniteui_flutter_library/EnergyGlobalDemand.dart' show EnergyGlobalDemandItem;
+import './EnergyGlobalDemand.dart' show EnergyGlobalDemandItem;
 //end imports
 
 //begin supportingTypes
@@ -13,7 +13,9 @@ class DoughnutChartSelectionReadout {
             return;
         }
         final item = data[index] as EnergyGlobalDemandItem;
-        field.primitiveValue = '${item.Category} — ${item.Value.toStringAsFixed(0)}%';
+        // By member name, which every generated item answers in the data's own casing and in
+        // camel case alike: the library keeps the one, a sample's data has the other.
+        field.primitiveValue = '${item.getValue('Category')} — ${(item.getValue('Value') as num).toStringAsFixed(0)}%';
     }
 }
 //end supportingTypes

@@ -4,8 +4,8 @@ import 'package:igniteui_flutter_maps/src/igf-geographic-map.dart' show IgfGeogr
 import 'package:igniteui_flutter_maps/src/igf-geographic-polyline-series.dart' show IgfGeographicPolylineSeriesState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-shape-series.dart' show IgfGeographicShapeSeriesState;
 import 'package:igniteui_flutter_maps/src/igf-geographic-symbol-series.dart' show IgfGeographicSymbolSeriesState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 //end imports
+
 
 //begin supportingTypes
 /// What each of the three shapefiles becomes once it has loaded: records turned into data, bound to
@@ -19,7 +19,7 @@ class MapMultipleShapesReaders
 {
     //begin readPolygons
     /// Country shapes, with the fields the tooltip shows taken from the .DBF file.
-    void readPolygons(IgfShapeDataSourceState sds) {
+    void readPolygons(IgfShapeDataSourceState sds, IgfGeographicMapState map) {
         var geoPolygons = <Map<String, Object?>>[];
         // parsing shapefile data and creating geo-polygons
         for (var record in sds.getPointData()) {
@@ -33,7 +33,6 @@ class MapMultipleShapesReaders
             });
         }
 
-        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
         var polygonSeries = map.series![0] as IgfGeographicShapeSeriesState;
         polygonSeries.dataSource = geoPolygons;
     }
@@ -41,7 +40,7 @@ class MapMultipleShapesReaders
 
     //begin readPolylines
     /// Connections between places, each record one path.
-    void readPolylines(IgfShapeDataSourceState sds) {
+    void readPolylines(IgfShapeDataSourceState sds, IgfGeographicMapState map) {
         var geoPolylines = <Map<String, Object?>>[];
         // parsing shapefile data and creating geo-polylines
         for (var record in sds.getPointData()) {
@@ -57,7 +56,6 @@ class MapMultipleShapesReaders
             });
         }
 
-        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
         var lineSeries = map.series![1] as IgfGeographicPolylineSeriesState;
         lineSeries.dataSource = geoPolylines;
     }
@@ -65,7 +63,7 @@ class MapMultipleShapesReaders
 
     //begin readPoints
     /// Cities with a known population, one point per record.
-    void readPoints(IgfShapeDataSourceState sds) {
+    void readPoints(IgfShapeDataSourceState sds, IgfGeographicMapState map) {
         var geoLocations = <Map<String, Object?>>[];
         // parsing shapefile data and creating geo-locations
         for (var record in sds.getPointData()) {
@@ -84,7 +82,6 @@ class MapMultipleShapesReaders
             }
         }
 
-        var map = CodeGenHelper.getDescription<IgfGeographicMapState>("content")!;
         for (var i = 0; i < map.series!.count; i++) {
             final symbolSeries = map.series![i];
             if (symbolSeries is IgfGeographicSymbolSeriesState && symbolSeries.name == "symbolSeries") {
