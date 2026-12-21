@@ -21,7 +21,7 @@ namespace Infragistics.Samples
             //begin testing
             // The test hosts install a seeded randomness source, so that every run on every platform
             // generates the same data.
-            var source = TestRandomness.Instance.TestRandomnessSource;
+            var source = Infragistics.Core.TestRandomness.Instance.TestRandomnessSource;
             if (source != null)
             {
                 nextDouble = source.GetGenerator("ScatterHighDensityData").NextDouble;

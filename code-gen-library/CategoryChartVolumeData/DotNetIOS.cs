@@ -32,7 +32,7 @@ public static class CategoryChartVolumeData
         // every platform generates the same walk.
         Func<double> nextDouble = random.NextDouble;
         //begin testing
-        var source = TestRandomness.Instance.TestRandomnessSource;
+        var source = Infragistics.Core.TestRandomness.Instance.TestRandomnessSource;
         if (source != null)
         {
             nextDouble = source.GetGenerator("CategoryChartVolumeData").NextDouble;
