@@ -35,14 +35,15 @@ public class TestsAddStaticTextTooltip
         {
             series.ChartToolTipUpdating += (sender, args) =>
             {
-                var cv = args.CurrentView;
-                if (cv == null)
+                // The view handed in can be one the series made, such as its tooltip template's
+                // view; replace anything that is not our own text block.
+                var label = args.CurrentView as TextBlock;
+                if (label == null)
                 {
-                    var label = new TextBlock();
-                    cv = label;
-                    args.CurrentView = cv;
+                    label = new TextBlock();
+                    args.CurrentView = label;
                 }
-                ((TextBlock)cv).Text = "text";
+                label.Text = "text";
             };
         }
     }
