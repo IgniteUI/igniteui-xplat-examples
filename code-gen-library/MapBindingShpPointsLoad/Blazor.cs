@@ -12,6 +12,7 @@ public void MapBindingShpPointsLoad()
 {
     var root = "https://static.infragistics.com/xplatform/shapes/";
     var readers = CodeGenHelper.GetSharedSupporting<MapMultipleShapesReaders>("MapMultipleShapesReaders");
+    var map = CodeGenHelper.GetDescription<IgbGeographicMap>("content");
 
     var sds = new IgbShapeDataSource()
     {
@@ -26,10 +27,10 @@ public void MapBindingShpPointsLoad()
     sds.ImportCompleted += (sender, args) =>
     {
         //begin testing
-        try { readers.ReadPoints(sender, args); }
+        try { readers.ReadPoints(sender, args, map); }
         //end testing
         //begin notTesting
-        readers.ReadPoints(sender, args);
+        readers.ReadPoints(sender, args, map);
         //end notTesting
         //begin testing
         finally { work.NotifyWorkCompleted(channel); }

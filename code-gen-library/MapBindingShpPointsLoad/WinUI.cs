@@ -13,6 +13,7 @@ public void MapBindingShpPointsLoad()
 {
     var root = "https://static.infragistics.com/xplatform/shapes/";
     var readers = CodeGenHelper.GetSharedSupporting<MapMultipleShapesReaders>("MapMultipleShapesReaders");
+    var map = CodeGenHelper.GetDescription<XamGeographicMap>("content");
 
     var sds = new ShapefileConverter();
     //begin testing
@@ -27,7 +28,7 @@ public void MapBindingShpPointsLoad()
         {
         //end testing
             if (args.Error != null) throw args.Error;
-            readers.ReadPoints(sender, args);
+            readers.ReadPoints(sender, args, map);
         //begin testing
         }
         finally { work.NotifyWorkCompleted(channel); }

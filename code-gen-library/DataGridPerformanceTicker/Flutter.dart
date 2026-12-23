@@ -5,7 +5,6 @@ import 'package:igniteui_flutter_core/src/ArrayList.dart';
 import 'package:igniteui_flutter_grid/src/igf-data-grid.dart';
 import 'package:igniteui_flutter_grid/src/ColumnSortDescription.dart' show ColumnSortDescription;
 import 'package:igniteui_flutter_grid/src/igf-column-sort-description.dart' show IgfColumnSortDescriptionState;
-import 'package:igniteui_flutter_library/libraryManager.dart' show CodeGenHelper;
 import 'package:igniteui_flutter_library/DataGridSampleCells.dart';
 //end imports
 
@@ -19,8 +18,8 @@ class DataGridPerformanceTicker {
   int toChangePerInterval = 200;
   bool get isTimerTicking => _timer != null;
 
-  void start() {
-    final target = CodeGenHelper.getDescription<IgfDataGridState>('content')!;
+  /// Starts ticking the given grid's rows: the handler that starts it has the grid.
+  void start(IgfDataGridState target) {
     if (isTimerTicking && identical(_grid, target)) return;
     stop();
     if (timerStep <= 0 || interval <= 0 || toChangePerInterval < 0) {
@@ -32,8 +31,7 @@ class DataGridPerformanceTicker {
     var elapsed = 0;
     var wasMounted = target.mounted;
     _timer = Timer.periodic(Duration(milliseconds: step), (timer) {
-      if ((wasMounted && !target.mounted) ||
-          !identical(CodeGenHelper.getDescription<IgfDataGridState>('content'), target)) {
+      if (wasMounted && !target.mounted) {
         stop();
         return;
       }
