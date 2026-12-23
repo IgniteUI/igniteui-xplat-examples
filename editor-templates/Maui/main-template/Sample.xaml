@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="Sample.Sample"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:Sample"
+    xmlns:ig="http://schemas.infragistics.com/maui"
+    <!-- ifdef charts -->
+    xmlns:igCharts="http://schemas.infragistics.com/maui/charts"
+    <!-- endifdef charts -->
+    <!-- ifdef maps -->
+    xmlns:igMaps="http://schemas.infragistics.com/maui/maps"
+    <!-- endifdef maps -->
+    <!-- ifdef data-grids -->
+    xmlns:igDataGrids="http://schemas.infragistics.com/maui/grids"
+    <!-- endifdef data-grids -->
+    <!-- ifdef gauges -->
+    xmlns:igGauges="http://schemas.infragistics.com/maui/gauges"
+    <!-- endifdef gauges -->
+    <!-- ifdef inputs -->
+    xmlns:igInputs="http://schemas.infragistics.com/maui/inputs"
+    <!-- endifdef inputs -->
+    <!-- ifdef layouts -->
+    xmlns:igLayouts="http://schemas.infragistics.com/maui/layouts"
+    <!-- endifdef layouts -->
+    <!-- ifdef dashboards -->
+    xmlns:igDashboards="http://schemas.infragistics.com/maui/dashboards"
+    <!-- endifdef dashboards -->
+    <!-- ifdef navigation -->
+    xmlns:igNavigation="http://schemas.infragistics.com/maui/navigation"
+    <!-- endifdef navigation -->
+    >
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <VerticalStackLayout>
+        <!-- ifdef editor -->
+        <Grid>
+          <!-- insert editor -->
+          <!-- end editor-->
+        </Grid>
+        <!-- endifdef editor -->
+        <!-- ifdef legend -->
+        <Grid>
+          <!-- insert legend -->
+          <!-- end legend -->
+        </Grid>
+        <!-- endifdef legend -->
+        <!-- ifdef aboveContent -->
+        <Grid>
+          <!-- insert aboveContent -->
+          <!-- end aboveContent -->
+        </Grid>
+        <!-- endifdef aboveContent -->
+        <!-- ifdef aboveContentLeft, aboveContentRight -->
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <!-- ifdef aboveContentLeft -->
+          <Grid Grid.Column="0" HorizontalOptions="Start" Margin="10,0,0,0">
+            <!-- insert aboveContentLeft -->
+            <!-- end aboveContentLeft -->
+          </Grid>
+          <!-- endifdef aboveContentLeft -->
+          <!-- ifdef aboveContentRight -->
+          <Grid Grid.Column="1" HorizontalOptions="End" Margin="0,0,10,0">
+            <!-- insert aboveContentRight -->
+            <!-- end aboveContentRight -->
+          </Grid>
+          <!-- endifdef aboveContentRight -->
+        </Grid>
+        <!-- endifdef aboveContentLeft, aboveContentRight -->
+      </VerticalStackLayout>
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <!-- ifdef leftContent -->
+        <Grid Grid.Column="0">
+          <!-- insert leftContent -->
+          <!-- end leftContent -->
+        </Grid>
+        <!-- endifdef leftContent -->
+        <Grid Grid.Column="1" x:Name="ContentRoot">
+          <!-- ifdef contentBottom -->
+          <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+          </Grid.RowDefinitions>
+          <!-- endifdef contentBottom -->
+          <!-- insert content -->
+          <!-- end content -->
+          <!-- ifdef contentBottom -->
+          <Grid Grid.Row="1">
+            <!-- insert contentBottom -->
+            <!-- end contentBottom -->
+          </Grid>
+          <!-- endifdef contentBottom -->
+        </Grid>
+        <!-- ifdef rightContent -->
+        <Grid Grid.Column="2">
+          <!-- insert rightContent -->
+          <!-- end rightContent -->
+        </Grid>
+        <!-- endifdef rightContent -->
+      </Grid>
+      <!-- ifdef belowContent -->
+      <Grid Grid.Row="2">
+        <!-- insert belowContent -->
+        <!-- end belowContent -->
+      </Grid>
+      <!-- endifdef belowContent -->
+    </Grid>
+</ContentView>

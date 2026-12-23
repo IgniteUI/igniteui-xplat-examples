@@ -7,6 +7,8 @@ namespace Infragistics.Samples
     using System.Net.Http;
     using System.Threading.Tasks;
     using Infragistics.Core;
+    // MAUI's implicit usings bring in Microsoft.Maui.Graphics, which has a Point of its own.
+    using Point = Infragistics.Core.Point;
     using Newtonsoft.Json.Linq;
 
     // Every seat on the aircraft: its polygon, and what the sample colours it by -- which cabin class

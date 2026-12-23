@@ -1,0 +1,115 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Sample</RootNamespace>
+    <AssemblyName>main-template</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ApplicationTitle>Sample</ApplicationTitle>
+    <ApplicationId>com.infragistics.samples.maui</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+    <!-- Sources are listed explicitly below, including generated library files; the XAML pages,
+         resources and platform files are found by MAUI's own conventions. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- The Infragistics packages this sample is built against. -->
+    <InfragisticsMauiVersion Condition="'$(InfragisticsMauiVersion)' == ''">26.1.1000-alpha.25</InfragisticsMauiVersion>
+  </PropertyGroup>
+
+  <!-- The implicit usings, less Microsoft.Maui.Controls: the samples' code is written against the
+       Infragistics MAUI brushes (Infragistics.Maui.SolidColorBrush and the rest), as the library
+       items it carries are, and MAUI's controls namespace has types of those names too. The files
+       that use MAUI's controls import it themselves. -->
+  <ItemGroup>
+    <Using Remove="Microsoft.Maui.Controls" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <!-- Library data items parse JSON with it. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!-- Infragistics references: the whole MAUI product, as the samples browser references it. -->
+  <ItemGroup Condition="'$(InfragisticsMauiSource)' == ''">
+    <PackageReference Include="Infragistics.Maui.DataVisualization.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Charts.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.DataGrid.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Layouts.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Inputs.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Gauges.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Dashboards.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.TreeMap.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Sparkline.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.Maps.Trial" Version="$(InfragisticsMauiVersion)" />
+    <PackageReference Include="Infragistics.Maui.ZoomSlider.Trial" Version="$(InfragisticsMauiVersion)" />
+  </ItemGroup>
+
+  <!-- Or the MAUI projects of a dev-tools working tree, when $(InfragisticsMauiSource) names its
+       Source folder (e.g. /p:InfragisticsMauiSource=c:\work\dev-tools\XPlatform\Main\Source). -->
+  <ItemGroup Condition="'$(InfragisticsMauiSource)' != ''">
+    <ProjectReference Include="$(InfragisticsMauiSource)\DataVisualization.Maui\DV.Shared.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\DataChart.Maui\DataChart.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Grid.Maui\Grid.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Layouts.Maui\Layouts.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Inputs.Maui\Inputs.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Gauges.Maui\Gauges.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Dashboards.Maui\Dashboards.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\TreeMap.Maui\TreeMap.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Sparkline.Maui\Sparkline.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\GeographicMap.Maui\GeographicMap.Maui.csproj" />
+    <ProjectReference Include="$(InfragisticsMauiSource)\Zoomslider.Maui\Zoomslider.Maui.csproj" />
+  </ItemGroup>
+  <!-- The MAUI projects' Windows head references the WinUI projects, which need their own target
+       framework kept on the references the MSIX tooling follows (see that file). -->
+  <Import Project="$(InfragisticsMauiSource)\Maui\Infragistics.Maui.WinUIReferences.targets" Condition="'$(InfragisticsMauiSource)' != ''" />
+
+  <ItemGroup>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MainPage.xaml.cs">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Sample.xaml.cs">
+      <DependentUpon>Sample.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MauiProgram.cs" />
+    <Compile Include="SampleViewModel.cs" />
+    <!--insert vmLibraryProjectFiles-->
+    <!--end vmLibraryProjectFiles-->
+  </ItemGroup>
+
+  <!-- Each head's own sources, which EnableDefaultCompileItems would otherwise pick by folder. -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <Compile Include="Platforms\Android\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <Compile Include="Platforms\iOS\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <Compile Include="Platforms\MacCatalyst\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <Compile Include="Platforms\Windows\**\*.cs" />
+  </ItemGroup>
+
+</Project>

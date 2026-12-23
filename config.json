@@ -36,6 +36,29 @@
       ]
     },
     {
+      "name": "Maui",
+      "exclusions": [
+        { "reason": "excluding web grids", "path": "grids\\hierarchical-grid\\" },
+        { "reason": "excluding web grids", "path": "grids\\pivot-grid\\" },
+        { "reason": "excluding web grids", "path": "grids\\tree-grid\\" },
+        { "reason": "excluding web grids", "path": "grids\\grid\\" },
+        { "reason": "excluding web grids", "path": "charts\\financial-chart\\" },
+        { "reason": "MAUI has no DataGridToolbar or ColumnChooser", "path": "grids\\data-grid\\column-chooser-picker.json" },
+        { "reason": "MAUI has no DataGridToolbar or ColumnChooser", "path": "grids\\data-grid\\column-chooser-toolbar.json" },
+        { "reason": "MAUI has no DataGridToolbar or ColumnChooser", "path": "grids\\data-grid\\column-pinning-toolbar.json" },
+        { "reason": "MAUI XamDataGrid has no ColumnMovingMode or ColumnMovingSeparatorWidth (XamSuppressWidgetMember)", "path": "grids\\data-grid\\column-moving.json" },
+        { "reason": "MAUI XamDataGrid has no ColumnMovingMode or ColumnMovingSeparatorWidth (XamSuppressWidgetMember)", "path": "grids\\data-grid\\overview.json" },
+        { "reason": "MAUI XamDataGrid has no ColumnResizingMode, ColumnResizingAnimationMode or ColumnResizingSeparatorWidth (XamSuppressWidgetMember)", "path": "grids\\data-grid\\column-resizing.json" },
+        { "reason": "MAUI XamDataChart has no PanModifier or DragModifier", "path": "charts\\data-chart\\chart-navigation.json" },
+        { "reason": "MAUI series have no DashArray", "path": "charts\\data-chart\\data-annotation-multiple-with-overlay-text.json" },
+        { "reason": "MAUI TemplateColumn has no Template", "path": "charts\\sparkline\\grid.json" },
+        { "reason": "supporting shapefile readers are emitted outside Sample, so their map lookups do not resolve", "path": "maps\\geo-map\\binding-multiple-shapes.json" },
+        { "reason": "supporting shapefile readers are emitted outside Sample, so their map lookups do not resolve", "path": "maps\\geo-map\\binding-shp-file.json" },
+        { "reason": "supporting shapefile readers are emitted outside Sample, so their map lookups do not resolve", "path": "maps\\geo-map\\binding-shp-points.json" },
+        { "reason": "the supporting ticker is emitted outside Sample, so its grid lookup does not resolve", "path": "grids\\data-grid\\performance.json" }
+      ]
+    },
+    {
       "name": "WPF",
       "exclusions": [
         { "reason": "published beta renderer is missing WPF data annotation strip metadata", "path": "charts\\data-chart\\data-annotation-strip-layer.json" },
