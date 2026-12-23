@@ -18,7 +18,7 @@ using System.ComponentModel;
 public class MapShpFileReaders
 {
     /// <summary>Each record is one cable route, with the fields the database holds beside it.</summary>
-    public void ReadRoutes(object sender, AsyncCompletedEventArgs e)
+    public void ReadRoutes(object sender, AsyncCompletedEventArgs e, GeographicMapView map)
     {
         var sds = sender as ShapeDataSource;
         var geoRoutes = new List<object>();
@@ -35,7 +35,6 @@ public class MapShpFileReaders
             });
         }
 
-        var map = CodeGenHelper.GetDescription<GeographicMapView>("content");
         var lineSeries = map.Series[0] as GeographicPolylineSeries;
         lineSeries.DataSource = geoRoutes;
     }

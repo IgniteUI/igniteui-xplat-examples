@@ -465,8 +465,8 @@ test('adapts current Blazor collection and tooltip context APIs', () => {
     const map = emitProject(
         fs.readFileSync(path.join(examplesRoot, 'samples/maps/geo-map/binding-multiple-shapes.json'), 'utf8'),
         'Blazor', { examplesRoot });
-    assert.match(map.files['App.razor'], /sdsPolygons\.ImportCompleted \+= readers\.ReadPolygons/);
-    assert.match(map.files['App.razor'], /sdsLocations\.ImportCompleted \+= readers\.ReadPoints/);
+    assert.match(map.files['App.razor'], /sdsPolygons\.ImportCompleted \+= \(s, e\) => readers\.ReadPolygons\(s, e, map\)/);
+    assert.match(map.files['App.razor'], /sdsLocations\.ImportCompleted \+= \(s, e\) => readers\.ReadPoints\(s, e, map\)/);
     assert.match(map.files['App.razor'], /record\.FieldValues\["POPULATION"\]/);
     assert.match(map.files['App.razor'], /record\.Points\[0\]\[0\]\.Y/);
     assert.match(map.files['App.razor'], /symbolSeries\.DataSource = geoLocations/);

@@ -1,4 +1,5 @@
 //begin imports
+using Infragistics.Maui.Controls.Grids;
 using System;
 //end imports
 
@@ -7,6 +8,6 @@ using System;
 //Maui: System.Action
 public void DataGridPerformanceTickerOnViewInit()
 {
-    CodeGenHelper.GetSharedSupporting<DataGridPerformanceTicker>("DataGridPerformanceTicker").Start();
+    CodeGenHelper.GetSharedSupporting<DataGridPerformanceTicker>("DataGridPerformanceTicker").Start(CodeGenHelper.GetDescription<XamDataGrid>("content"));
 }
 //end eventHandler
